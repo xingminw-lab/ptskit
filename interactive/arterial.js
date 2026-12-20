@@ -30,8 +30,12 @@ function arterialModel(seed=2026) {
     for (let i=0;i<period;i++) {
       const t=mod(b-red+i), rate=a[t], open=i>=red;
       const g=open ? i-red+1 : 0;
-      const release=open ? 1-p[0] : 0;
-      const through=open ? rate*p[0] : 0;
+      // Summing the occupied states avoids tiny negative releases when a
+      // numerically empty queue has p[0] slightly greater than one.
+      let release=0;
+      if(open)for(let k=1;k<=green;k++)release+=p[k];
+      release=Math.min(1,release);
+      const through=open ? rate*(1-release) : 0;
       out[t]=Math.min(1,release+through);
       stops+=rate-through;
 
@@ -49,7 +53,7 @@ function arterialModel(seed=2026) {
         moves[t]=move;
       }
 
-      for(let k=green;k>0;k--)p[k]+=rate*(p[k-1]-p[k]);
+      for(let k=green;k>0;k--)p[k]=(1-rate)*p[k]+rate*p[k-1];
       p[0]*=1-rate;
       if(open) {
         p[0]+=p[1];

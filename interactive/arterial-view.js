@@ -17,7 +17,7 @@ function arterial(root) {
     '<div class="split-labels"><b>南向　F ↓ A</b><span>相位差调整</span><b>北向　A ↑ F</b></div>'+
     '<div class="paired">'+panel(0)+'<div class="sliders">'+[5,4,3,2,1,0].map(row).join('')+'</div>'+panel(1)+'</div>'+
     '<div class="legend density"><span><i></i>边概率　0 → 1</span><span><i style="background:#008368"></i>绿灯</span>'+
-    '<span class="bandkey"><i style="background:#b7eec8"></i>绿波带</span><span><i style="background:#ca5b54"></i>红灯</span><span class="samplekey">橙色为单轮样本</span></div>'+
+    '<span class="bandkey"><i style="background:#b7eec8"></i>绿波带</span><span><i style="background:#ca5b54"></i>红灯</span></div>'+
     '<div class="comparison"></div><div class="note"></div>'+
     '<details class="extra"><summary>方案对照与图层</summary>'+
     '<div class="settings controls"><label>配时<select class="preset">'+
@@ -26,7 +26,7 @@ function arterial(root) {
     '<option value="3">南向绿波</option><option value="4">北向绿波</option>'+
     '<option value="6" disabled>手动调整</option></select></label>'+
     '<label>图层<select class="overlay"><option value="0">完整时空图</option>'+
-    '<option value="1">仅停车</option><option value="2">叠加单轮轨迹</option></select></label>'+
+    '<option value="1">仅停车</option></select></label>'+
     '<label><input type="checkbox" class="bands">绿波带</label>'+
     '<button type="button" class="play">演示</button></div>'+
     '<div class="bandinfo"></div><div class="fine foot"></div></details>';
@@ -111,34 +111,19 @@ function arterial(root) {
       stroke(0,yy,width,yy,'#ce5752',2.6);
       for(let j=-1;j<3;j++)stroke(x(b+j*T),yy,x(b+j*T+m.green),yy,'#008368',2.8);
     });
-    if(get('overlay').value==='2') {
-      for(const {legs} of observed.paths[d].traces){
-        ctx.beginPath();
-        const first=legs[0];
-        ctx.moveTo(x(first.at-first.cells/4),y(m.sites[first.id]-up*first.cells));
-        for(const {id,at,leave,rank} of legs){
-          const pos=m.sites[id];
-          ctx.lineTo(x(at-rank/4),y(pos-up*rank));
-          ctx.lineTo(x(leave-rank/4),y(pos-up*rank));
-          ctx.lineTo(x(leave),y(pos));
-        }
-        ctx.lineTo(x(legs.at(-1).leave+8),y(m.sites[last.id]+up*32));
-        ctx.globalAlpha=.83;ctx.strokeStyle='#d0631d';ctx.lineWidth=1.8;ctx.stroke();
-      }
-    }
     ctx.globalAlpha=1;
   }
 
   function refresh(){
     if(layer===3 && !observed.paths[0].rows.length)observed=m.replay(plan,0,true);
     toggles('layer',layer);
-    get('samplekey').hidden=get('overlay').value!=='2';
     get('bandkey').hidden=!showBand;
     get('bandinfo').hidden=!showBand;
     draw(0);draw(1);
   }
   function update(p) {
     plan=p.slice();
+    document.querySelector('[data-experiment=fullCycle]')?.dispatchEvent(new CustomEvent('timing',{detail:plan}));
     prediction=m.forecast(plan);
     observed=m.replay(plan,0,layer===3);
     const key=presets.findIndex(arr=>arr.join()===plan.join());
@@ -188,6 +173,10 @@ function arterial(root) {
     update(presets[index]);
   };
   root.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>{layer=+b.dataset.layer;refresh()});
+  root.addEventListener('relative-plan',e=>{
+    stop();showBand=false;get('bands').checked=false;
+    update(e.detail);
+  });
   get('reset').onclick=reset;
   get('play').onclick=()=>{
     if(timer){stop();return}

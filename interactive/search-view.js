@@ -7,6 +7,7 @@ function offsetSearch(root) {
         '</select></label>'+range('index','相位差调整',0,44))+
     legend([B,'南向'],[O,'北向'],[T,'双向加权'],[D,'竖线为当前方案'])+
     chart('response')+'<div class="numbers"></div><div class="note"></div>'+
+    '<div class="controls"><button type="button" class="apply">在双向时空图中查看当前方案</button></div>'+
     '<details class="extra"><summary>贝叶斯优化对照</summary>'+
     '<p class="fine">在同一条综合代价曲线上，只向搜索程序提供已选点的代价。增加评估次数，观察下一个候选点如何变化。</p>'+
     ctl(range('budget','评估次数',3,45)+'<button type="button" class="step">下一次</button>')+
@@ -84,6 +85,12 @@ function offsetSearch(root) {
   }
   function reset(){get('extra').open=false;get('pair').value=3;change()}
   get('reset').onclick=reset;get('pair').onchange=change;
+  get('apply').onclick=()=>{
+    const ab=document.querySelector('[data-experiment=arterial]');
+    ab.dispatchEvent(new CustomEvent('relative-plan',{detail:rows[+get('index').value].plan}));
+    const link=document.createElement('a');link.href='#arterial';
+    root.append(link);link.click();link.remove();
+  };
   get('index').oninput=render;get('budget').oninput=surrogate;
   get('extra').ontoggle=surrogate;
   get('step').onclick=()=>{get('budget').stepUp();surrogate()};

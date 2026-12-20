@@ -107,3 +107,64 @@ body:has(.experiment.large){overflow:hidden}
 .experiment[data-experiment=offsetSearch] .controls>label:last-child{width:100%;flex:1 0 100%}
 }
 @media print{.experiment .response svg{max-height:292px}}
+
+.experiment .controls .duration{flex:0 0 auto}
+.experiment .slotNow{min-width:4em}
+.experiment[data-experiment=pts] label:has(input){min-width:min(100%,253px)}
+@media(max-width:650px){
+ .experiment[data-experiment=pts] .controls label{flex-basis:100%}
+ .experiment[data-experiment=pts] .controls .duration{flex-basis:100%}
+ .experiment .duration select{flex:1}
+ .experiment[data-experiment=residual] label{flex-wrap:wrap}
+}
+
+.experiment .observation{font-size:14px;line-height:1.7;background:#e6f2f2;padding:8px 12px;border-left:3px solid #007d72}
+.experiment .timeNow{min-width:4.8em}
+@media print{.experiment .observation{font-size:12px;line-height:1.55}}
+.experiment .events{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.experiment .events button{display:flex;flex-direction:column;align-items:center;padding:8px 2px;min-width:0}
+.experiment .events button[aria-pressed=true]{background:#eef9f6;color:#055e54;border:2px solid #00796f;padding:7px 1px}
+.experiment .events b{font-size:17px}
+.experiment .events strong{font-size:14px;font-weight:600}
+.experiment .events svg{display:block;max-height:120px}
+.experiment .events span{color:#49697e}
+.experiment .input-stats{border-top:0;margin:4px 0 9px}
+.experiment[data-experiment=likelihood] label{flex-wrap:wrap}
+@media(max-width:560px){.experiment .events{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.experiment .events button{display:flex!important}.experiment .events svg{max-height:100px}.experiment .events strong{font-size:13px}}
+
+.experiment .follow{display:inline-block;margin-top:10px;font-size:14px;font-weight:600;color:#006b64}
+@media print{.experiment .follow{display:none}}
+
+.study-title{font:600 23px/1.45 "Songti SC","STSong",serif;color:#123853;margin:16px 0 10px}
+.study-menu{display:flex;gap:20px;flex-wrap:wrap;border-bottom:1px solid #cccfd4;margin-bottom:16px}
+.study-menu a{font:500 15px/1.55 "PingFang SC",sans-serif;text-decoration:none;color:#446378;padding:6px 0 9px;border-bottom:3px solid transparent}
+.study-menu a[aria-current=page]{border-color:#00796f;color:#00665c;font-weight:600}
+.study,.study-page{scroll-margin-top:58px}
+.experiment .events small{font:12px/1.6 "PingFang SC",sans-serif;color:#34576b}
+@media screen{
+ .study-off{display:none!important}
+ .study-page>h2,.study-page header,.study-page footer{display:none}
+ .study-page .study-title{margin-top:0}
+ .study-page>p:first-of-type{font-size:.93em}
+ .study-page .experiment{margin-top:11px}
+ .study-page .experiment .labhead strong{font-size:16px}
+}
+@media(max-width:640px){
+ .study-menu{gap:4px 10px;display:grid;grid-template-columns:1fr 1fr}
+ .study-menu a{font-size:14px;text-align:center}
+ .study-title{font-size:21px}
+}
+@media print{.study{display:none}}
+
+.experiment .record{display:grid;grid-template-columns:repeat(10,1fr);margin:4px 0 9px;grid-gap:3px}
+.experiment .record span{display:block;text-align:center;font-size:13px;padding:3px 0;background:#e8eff5;border-radius:4px;line-height:1.4;color:#375775}
+.experiment .record small{font-size:11px;display:block}
+.experiment .record .future{background:#eef3f6;color:#8594a2}
+.experiment .record .hit{background:#f9e2ce;color:#883600;font-weight:600}
+.experiment .record [aria-current]{box-shadow:inset 0 0 0 1.6px var(--accent)}
+.study-next{margin:18px 0 0;display:flex;justify-content:space-between;gap:16px;font:500 14px/1.55 "PingFang SC",sans-serif}
+.study-next a{color:#016f69;text-decoration:none}
+.study-next a:last-child{margin-left:auto}
+@media(max-width:580px){.experiment .record{grid-template-columns:repeat(5,1fr)}.experiment .record span{min-height:37px}}
+@media print{.study-next{display:none}.experiment[data-experiment=realtime] .plot svg{max-height:195px}.experiment[data-experiment=realtime] .plotpair svg{max-height:180px}}

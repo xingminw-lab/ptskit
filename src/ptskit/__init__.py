@@ -63,9 +63,9 @@ def simulate(n=320, seed=2026, red=12, a=.5, phi=.15):
         yield reports, last, position
 
 
-def infer(records, use_rank, red=12):
-    """Flat prior on 49 x 49 grid. Marginal 90% equal-tail intervals."""
-    n, m, k, unseen = len(records)*red, 0, 0, 0
+def infer(records, use_rank, red=12, *, extra=(0, 0)):
+    """Rank data plus optional (opportunities, reports) with no rank information."""
+    n, m, k, unseen = len(records)*red + extra[0], extra[1], 0, 0
     for reports, last, position in records:
         m += reports
         k += position-reports
