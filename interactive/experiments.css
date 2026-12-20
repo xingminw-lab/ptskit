@@ -33,70 +33,11 @@
 .experiment .bydir>*:nth-child(4n+1){text-align:left}
 .experiment .bydir>*:nth-child(-n+4){font-size:13px;color:#486376}
 
-.experiment[data-experiment=arterial]{--center:18%;--height:clamp(315px,31vw,410px)}
-.experiment .split-labels,.experiment .paired{display:grid;grid-template-columns:minmax(0,1fr) var(--center) minmax(0,1fr)}
-.experiment .split-labels{align-items:center;font-size:14px;line-height:1.5;text-align:center;margin:12px 0 6px}
-.experiment .split-labels span{color:var(--accent);font-size:13px}
-.experiment .paired{height:var(--height);margin-bottom:30px}
-.experiment .side,.experiment .sliders{position:relative;height:100%;min-height:0}
-.experiment .side canvas{display:block;width:100%;height:100%;border:1px solid #a4b8c3;position:absolute;inset:0}
-.experiment .shift{display:block;position:absolute;width:100%;min-width:0;transform:translateY(-50%);text-align:center;color:#144868;line-height:1;font-size:13px}
-.experiment .shift output{color:#00695c}
-.experiment .shift input[type=range]{display:block;margin:0 auto;min-width:0;min-height:20px;width:85%;height:22px;touch-action:pan-y}
 .experiment .ticks{position:absolute;inset:100% 0 auto 0;color:#496273;font-size:12px;line-height:22px}
 .experiment .ticks span{position:absolute}
 .experiment .ticks span:nth-child(2){left:33.33%;transform:translateX(-50%)}
 .experiment .ticks span:nth-child(3){left:66.67%;transform:translateX(-50%)}
 .experiment .ticks span:last-child{right:0}
-.experiment .density span:first-child i{width:50px;background:linear-gradient(to right,#fff,#12334b);border:1px solid #ccdae3}
-.experiment .density span.samplekey{color:#ab4e16}
-.experiment .switcher{display:flex;align-items:center;gap:7px}
-.experiment .switcher .expand{margin-left:auto}
-.experiment .switcher .choices{gap:0}
-.experiment .switcher .choices button:first-child{border-radius:5px 0 0 5px}
-.experiment .switcher .choices button:last-child{border-radius:0 5px 5px 0}
-.experiment .switcher .expand,.experiment .switcher .reset{border:none;background:none;padding-inline:5px}
-.experiment .extra{margin-top:10px;padding-top:8px;border-top:1px solid #d4e1e9;font-size:14px}
-.experiment .extra summary{cursor:pointer;color:#125777;font-weight:500}
-.experiment .settings label{flex:none;min-width:0;gap:6px}
-.experiment .settings select{background:white;padding:4px 6px;color:#183e5a;border:1px solid #c6d8e2;border-radius:5px;font:inherit}
-.experiment .settings input[type=checkbox]{accent-color:var(--accent)}
-.experiment .comparison .bydir>*:nth-last-child(-n+4){border-top:1px solid #d9e4eb;padding-top:4px;color:#075d5d;font-weight:600}
-@media(max-width:480px){
-.experiment .switcher{gap:2px}
-.experiment .switcher button{font-size:13px;padding:5px 7px}
-.experiment .comparison .bydir{font-size:12px;grid-template-columns:1.35fr 1fr 1fr 1fr}
-.experiment .comparison .bydir>*:nth-child(-n+4){font-size:11px}
-}
-@media print{
-.experiment .switcher,.experiment .extra,.experiment[data-experiment=arterial] .note{display:none}
-}
-@media screen{
-.experiment.large{position:fixed;inset:2vh 2vw;z-index:1200;padding:18px 3vw;margin:0;overflow:auto;box-shadow:0 0 0 100vw #102939ac}
-.experiment[data-experiment=arterial].large{--height:clamp(360px,55vh,830px);--center:16%}
-.experiment.large .labhead{justify-content:start}
-.experiment.large .controls{display:inline-flex;vertical-align:middle;margin:8px 14px 2px 0;gap:9px;flex-wrap:wrap}
-
-body:has(.experiment.large){overflow:hidden}
-}
-@media screen and (max-width:650px){
-.experiment[data-experiment=arterial],.experiment[data-experiment=arterial].large{--center:24%;--height:342px}
-.experiment .split-labels,.experiment .split-labels span,.experiment .shift{font-size:11px}
-.experiment .ticks{font-size:10px}
-.experiment .shift input[type=range]{width:92%}
-.experiment .bydir{padding:6px;font-size:13px}
-.experiment .bydir>*:nth-child(-n+4){font-size:12px}
-.experiment[data-experiment=arterial] .numbers b{font-size:14px}
-.experiment .shift input[type=range]{height:26px}
-.experiment .ticks span:last-child{letter-spacing:-.4px}
-}
-@media print{
-.experiment[data-experiment=arterial]{--height:298px}
-.experiment .shift input{display:none!important}
-.experiment .bydir{font-size:12px;padding:4px 10px}
-.experiment .split-labels{margin:5px 0}
-.experiment .paired{margin-bottom:24px}
-}
 
 .experiment .pair{color:var(--ocean);background:white;border:1px solid #bdd1de;border-radius:5px;padding:5px 10px;font:inherit}
 .experiment[data-experiment=offsetSearch] .controls>label:first-child{flex:0 0 auto}
@@ -121,17 +62,8 @@ body:has(.experiment.large){overflow:hidden}
 .experiment .observation{font-size:14px;line-height:1.7;background:#e6f2f2;padding:8px 12px;border-left:3px solid #007d72}
 .experiment .timeNow{min-width:4.8em}
 @media print{.experiment .observation{font-size:12px;line-height:1.55}}
-.experiment .events{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
-.experiment .events button{display:flex;flex-direction:column;align-items:center;padding:8px 2px;min-width:0}
-.experiment .events button[aria-pressed=true]{background:#eef9f6;color:#055e54;border:2px solid #00796f;padding:7px 1px}
-.experiment .events b{font-size:17px}
-.experiment .events strong{font-size:14px;font-weight:600}
-.experiment .events svg{display:block;max-height:120px}
-.experiment .events span{color:#49697e}
 .experiment .input-stats{border-top:0;margin:4px 0 9px}
 .experiment[data-experiment=likelihood] label{flex-wrap:wrap}
-@media(max-width:560px){.experiment .events{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media print{.experiment .events button{display:flex!important}.experiment .events svg{max-height:100px}.experiment .events strong{font-size:13px}}
 
 .experiment .follow{display:inline-block;margin-top:10px;font-size:14px;font-weight:600;color:#006b64}
 @media print{.experiment .follow{display:none}}
@@ -157,14 +89,49 @@ body:has(.experiment.large){overflow:hidden}
 }
 @media print{.study{display:none}}
 
-.experiment .record{display:grid;grid-template-columns:repeat(10,1fr);margin:4px 0 9px;grid-gap:3px}
-.experiment .record span{display:block;text-align:center;font-size:13px;padding:3px 0;background:#e8eff5;border-radius:4px;line-height:1.4;color:#375775}
-.experiment .record small{font-size:11px;display:block}
-.experiment .record .future{background:#eef3f6;color:#8594a2}
-.experiment .record .hit{background:#f9e2ce;color:#883600;font-weight:600}
-.experiment .record [aria-current]{box-shadow:inset 0 0 0 1.6px var(--accent)}
-.study-next{margin:18px 0 0;display:flex;justify-content:space-between;gap:16px;font:500 14px/1.55 "PingFang SC",sans-serif}
-.study-next a{color:#016f69;text-decoration:none}
-.study-next a:last-child{margin-left:auto}
-@media(max-width:580px){.experiment .record{grid-template-columns:repeat(5,1fr)}.experiment .record span{min-height:37px}}
-@media print{.study-next{display:none}.experiment[data-experiment=realtime] .plot svg{max-height:195px}.experiment[data-experiment=realtime] .plotpair svg{max-height:180px}}
+.experiment [hidden]{display:none!important}
+.experiment select{max-width:100%;font:inherit;font-size:14px;border:1px solid #c6d8e2;border-radius:5px;background:white;color:var(--ocean);padding:5px 7px}
+.experiment .numbers{display:block;line-height:1.9}
+.experiment .numbers b{display:inline;color:#095968;margin:0 0 0 .45em;font-size:1.09em}
+.experiment .numbers span{font-size:14px;display:inline-block;margin-right:1.3em}
+.experiment .record{color:#486376;font-size:14px}
+.experiment .compare{margin-top:10px;font-size:14px}
+.experiment .compare summary{color:#00695c;cursor:pointer}
+.experiment .strip{position:relative;height:clamp(300px,39vw,418px);margin:14px 6px 30px 25px}
+.experiment .strip canvas{position:absolute;inset:0;display:block;width:100%;height:100%;border:1px solid #bccfd9}
+.experiment .cross{position:absolute;left:-23px;font-size:14px;transform:translateY(-50%);color:#45657a}
+.experiment .cross.chosen{font-weight:700;color:#006e60}
+.experiment label.wavecheck{min-width:0;flex:none;gap:4px;cursor:pointer}
+.experiment .wavecheck input{accent-color:var(--accent)}
+.experiment .adjustNow{min-width:3.8em}
+.experiment .chart svg{max-height:370px}
+.experiment .plot svg{margin:auto}
+.experiment[data-experiment=uq] .plot svg{max-height:392px}
+.experiment .follow{display:inline-block;font-size:14px;text-decoration:none;margin-top:9px;color:#006e60}
+@media screen{
+.experiment{background:white;border:0;border-top:2px solid #22766f;border-bottom:1px solid #d2e1e7;margin:26px 0;border-radius:0;padding:17px 0 16px}
+.experiment .chart{margin:12px 0}
+.experiment .labhead strong{font-size:18px;font-weight:550}
+.experiment .fine{font-size:14px;line-height:1.7}
+.experiment .note{font-size:14px;line-height:1.7}
+.experiment .observation{background:#f1f7f7;border:0;padding:10px 13px;font-size:15px}
+.experiment .controls{margin:13px 0}
+.experiment .nextframe,.experiment .infer{color:white;background:#175577}
+}
+@media(max-width:620px){
+.experiment .controls{gap:7px}
+.experiment .controls label{flex-wrap:wrap}
+.experiment .numbers span{margin-right:.8em;font-size:13px}
+.experiment .chart svg text{font-size:19px}
+.experiment[data-experiment=uq] .chart svg text{font-size:13px}
+.experiment .strip{height:285px}
+.experiment select{font-size:13px}
+}
+@media print{
+.experiment .chart svg{max-height:289px}
+.experiment .strip{height:334px}
+.experiment .compare,.experiment .follow,.experiment .controls{display:none!important}
+.experiment .numbers span{font-size:12px}
+.experiment .numbers b{font-size:13px}
+.experiment[data-experiment=uq] .plot svg{max-height:302px}
+}

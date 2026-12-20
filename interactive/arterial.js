@@ -100,6 +100,21 @@ function arterialModel(seed=2026) {
   const simulate=typeof pointQueue==='function'?pointQueue:require('./point-queue.js');
   const {streams,replay}=simulate({input,seed,cycles,period,green,links,order,aggregate});
 
+  // Empirical two-slot table for the first stop line. Times are absolute
+  // slots, including the cyclic boundary, and must be paired by period.
+  function pairAtEntry(entry,first=14){
+    const flags=new Uint8Array(cycles);
+    for(const t of entry){
+      const phase=mod(t);
+      if(phase!==first && phase!==first+1)continue;
+      const c=(Math.floor(t/period)%cycles+cycles)%cycles;
+      flags[c]|=phase===first?2:1;
+    }
+    const counts=[0,0,0,0];
+    for(const flag of flags)counts[flag]++;
+    const n1=counts[2]+counts[3],n2=counts[1]+counts[3],both=n1*n2/cycles;
+    return {counts,independent:[cycles-n1-n2+both,n2-both,n1-both,both]};
+  }
   function travel(d,i) {
     return Math.abs(sites[i]-sites[order[d][0]])/4;
   }
@@ -159,6 +174,6 @@ function arterialModel(seed=2026) {
     return plan;
   }
   return {period,green,red,links,sites,length,base,mod,signed,order,cycles,
-          input,streams,approach,forecast,replay,wave,improve,travel,band,maxBand};
+          input,streams,approach,forecast,replay,pairAtEntry,wave,improve,travel,band,maxBand};
 }
 if(typeof module!=='undefined' && module.exports)module.exports=arterialModel;

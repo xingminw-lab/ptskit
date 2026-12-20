@@ -63,4 +63,10 @@ function twoCycles(extra=0) {
     (i>=8 && i<12?extra:0));
 }
 
-if(typeof module!=='undefined' && module.exports)module.exports={queueDiagram,twoCycles};
+// Synthetic two-cycle variation. Keep the original Fig. 1 sequence available
+// separately in twoCycles() for comparison with the supplement.
+function carryLesson(extra=0){
+  const fixed=[1,3,4,5,6,7,14,16];
+  return Array.from({length:16},(_,i)=>fixed.includes(i+1)?1:i>=8&&i<12?extra:0);
+}
+if(typeof module!=='undefined' && module.exports)module.exports={queueDiagram,twoCycles,carryLesson};

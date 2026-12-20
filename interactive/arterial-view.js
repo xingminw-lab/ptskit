@@ -1,48 +1,27 @@
-// Mirrored physical time-space diagrams share the same six signal clocks.
-function arterial(root) {
-  const m=arterialModel(), letters='ABCDEF', T=m.period;
-  const trial=m.forecast(m.base), baseline=m.replay(m.base);
-  const presets=[m.base,m.maxBand(),m.maxBand(0),m.wave(0),m.wave(1)];
-  const row=i=>'<label class="shift" style="top:'+100*(1-m.sites[i]/m.length)+'%">'+
-    '<span>'+letters[i]+'　<output></output></span><input type="range" class="offset'+i+
-    '" min="-44" max="44" step="2" aria-label="'+letters[i]+' 附加相位差（秒）"></label>';
-  function panel(d) {
-    return '<div class="side side'+d+'"><canvas role="img" aria-label="'+
-      (d?'北向':'南向')+'概率时空图，显示三个周期"></canvas>'+
-      '<div class="ticks"><span>0</span><span>90</span><span>180</span><span>270 s</span></div></div>';
-  }
-  root.innerHTML=
-    '<div class="switcher">'+buttons('layer',[[0,'PTS 预测'],[3,'逐车仿真']])+
-    '<button type="button" class="expand">放大</button><button type="button" class="reset">重置</button></div>'+
-    '<div class="split-labels"><b>南向　F ↓ A</b><span>相位差调整</span><b>北向　A ↑ F</b></div>'+
-    '<div class="paired">'+panel(0)+'<div class="sliders">'+[5,4,3,2,1,0].map(row).join('')+'</div>'+panel(1)+'</div>'+
-    '<div class="legend density"><span><i></i>边概率　0 → 1</span><span><i style="background:#008368"></i>绿灯</span>'+
-    '<span class="bandkey"><i style="background:#b7eec8"></i>绿波带</span><span><i style="background:#ca5b54"></i>红灯</span></div>'+
-    '<div class="comparison"></div><div class="note"></div>'+
-    '<details class="extra"><summary>方案对照与图层</summary>'+
-    '<div class="settings controls"><label>配时<select class="preset">'+
-    '<option value="0">原方案</option><option value="5">PTS 双向延误搜索</option>'+
-    '<option value="1">最大等宽绿波 Ⅰ</option><option value="2">最大等宽绿波 Ⅱ</option>'+
-    '<option value="3">南向绿波</option><option value="4">北向绿波</option>'+
-    '<option value="6" disabled>手动调整</option></select></label>'+
-    '<label>图层<select class="overlay"><option value="0">完整时空图</option>'+
-    '<option value="1">仅停车</option></select></label>'+
-    '<label><input type="checkbox" class="bands">绿波带</label>'+
-    '<button type="button" class="play">演示</button></div>'+
-    '<div class="bandinfo"></div><div class="fine foot"></div></details>';
-  const get=key=>root.querySelector('.'+key);
-  const toggles=(key,n)=>root.querySelectorAll('[data-'+key+']').forEach(b=>{
-    b.setAttribute('aria-pressed',String(+b.dataset[key]===n));
-  });
-  const fmt=x=>x.toFixed(1);
-  const bias=x=>(x>.049?'+':'')+fmt(Math.abs(x)<.05?0:x);
-  const width=510,height=580;
-  const x=t=>width*t/(3*T);
-  const y=position=>height*(1-position/m.length);
-  let plan, prediction, observed, layer=0, timer, showBand=false;
-
+// One common signal clock, plan and canvas. Switching directions retains offsets.
+function arterial(root){
+ const m=arterialModel(),letters='ABCDEF',T=m.period;
+ const presets=[m.base,m.maxBand(),m.maxBand(0),m.wave(0),m.wave(1),m.improve(m.base)];
+ const options=[[0,'原方案'],[1,'最大绿波带 Ⅰ'],[2,'最大绿波带 Ⅱ'],[5,'PTS 配时'],[3,'南向绿波'],[4,'北向绿波'],[6,'手动调整']];
+ const sites=Array.from(letters,(name,i)=>[i,name+' 路口']);
+ const keys=sites.map(([i])=>'<span class="cross" style="top:'+100*(1-m.sites[i]/m.length)+'%">'+letters[i]+'</span>').join('');
+ root.innerHTML=hd('北向车队　A → F')+
+  ctl(menu('direction',[[1,'北向 A → F'],[0,'南向 F → A']],'行驶方向')+menu('preset',options,'信号方案')+
+   '<label class="wavecheck"><input type="checkbox" class="bands">绿波带</label>')+
+  '<div class="strip">'+keys+'<canvas class="route" role="img"></canvas>'+
+  '<div class="ticks"><span>0</span><span>90</span><span>180</span><span>270 秒</span></div></div>'+
+  ctl(menu('site',sites,'调整路口')+range('adjust','相位差',-44,44,2))+
+  '<div class="observation" aria-live="polite"></div><div class="note"></div>'+
+  '<details class="compare"><summary>逐车核对</summary><p class="direct-result"></p>'+
+  '<button type="button" class="layer">查看逐车聚合图</button></details>';
+ const get=key=>root.querySelector('.'+key);
+ const fmt=x=>x.toFixed(1);
+ const width=795,height=510,x=t=>width*t/(3*T),y=position=>height*(1-position/m.length);
+ const trial=m.forecast(m.base,false);
+ let plan,prediction,observed,layer=0,showBand=false;
+ get('preset').querySelector('[value="6"]').disabled=true;
   function draw(d) {
-    const canvas=get('side'+d).querySelector('canvas');
+    const canvas=get('route');
     const viewport=window.matchMedia('print').matches?{width,height}:canvas.getBoundingClientRect();
     canvas.width=Math.max(1,Math.round(viewport.width*2));
     canvas.height=Math.max(1,Math.round(viewport.height*2));
@@ -67,7 +46,7 @@ function arterial(root) {
         ctx.beginPath();
         ctx.moveTo(x(start),y1);ctx.lineTo(x(end),y1);
         ctx.lineTo(x(end+run),y2);ctx.lineTo(x(start+run),y2);ctx.closePath();
-        ctx.fillStyle='#c2f0cd';ctx.fill();
+        ctx.globalAlpha=1;ctx.fillStyle='#96e6b7';ctx.fill();
         for(const t of [start,end])stroke(x(t),y1,x(t+run),y2,'#48ae71',1.55);
       }
     }
@@ -88,7 +67,7 @@ function arterial(root) {
     for(const row of rows) {
       const site=m.sites[row.id];
       for(let t=0;t<T;t++) {
-        if(get('overlay').value!=='1')bundle(t,row.moves[t],site);
+        bundle(t,row.moves[t],site);
         // Merge consecutive time slots of the same occupancy at a fixed cell.
         for(let n=1;n<=m.green;n++) {
           const p=row.holds[t][n];
@@ -103,104 +82,70 @@ function arterial(root) {
     }
     // Continue discharges beyond the last stop line to the edge of the view.
     const last=rows.at(-1);
-    if(get('overlay').value!=='1')last.out.forEach((p,t)=>{
+    last.out.forEach((p,t)=>{
       for(let j=-1;j<3;j++)stroke(x(t+j*T),y(m.sites[last.id]),x(t+j*T+8),y(m.sites[last.id]+up*32),ink,1.65,p);
     });
     plan.forEach((b,i)=>{
       const yy=y(m.sites[i]);
-      stroke(0,yy,width,yy,'#ce5752',2.6);
-      for(let j=-1;j<3;j++)stroke(x(b+j*T),yy,x(b+j*T+m.green),yy,'#008368',2.8);
+      stroke(0,yy,width,yy,'#ce5752',4.4);
+      for(let j=-1;j<3;j++)stroke(x(b+j*T),yy,x(b+j*T+m.green),yy,'#008368',4.6);
     });
     ctx.globalAlpha=1;
   }
 
-  function refresh(){
-    if(layer===3 && !observed.paths[0].rows.length)observed=m.replay(plan,0,true);
-    toggles('layer',layer);
-    get('bandkey').hidden=!showBand;
-    get('bandinfo').hidden=!showBand;
-    draw(0);draw(1);
-  }
-  function update(p) {
-    plan=p.slice();
-    document.querySelector('[data-experiment=fullCycle]')?.dispatchEvent(new CustomEvent('timing',{detail:plan}));
-    prediction=m.forecast(plan);
-    observed=m.replay(plan,0,layer===3);
-    const key=presets.findIndex(arr=>arr.join()===plan.join());
-    get('preset').value=String(key<0?6:key);
-    plan.forEach((b,i)=>{
-      const off=2*m.signed(b-m.base[i]), el=get('offset'+i);
-      el.value=off;
-      el.parentNode.querySelector('output').textContent=(off>0?'+':'')+off+' 秒';
-      el.setAttribute('aria-valuetext',off+' 秒，实际开绿时刻 '+2*b+' 秒');
-    });
-    refresh();
-    let info='<div class="bydir"><span>绿波带</span><span>带宽</span><span>带内出发</span><span>途中不停</span>';
-    observed.paths.forEach((path,d)=>{
-      const band=m.band(plan,d), inside=path.entry.filter(band.contains).length;
-      info+='<b>'+(d?'北向 ↑':'南向 ↓')+'</b><b>'+2*band.width+' 秒</b><span>'+
-        percent(inside/path.entry.length)+'</span><span>'+percent(path.nonstop)+'</span>';
-    });
-    get('bandinfo').innerHTML=info+'</div>';
-    let html='<div class="bydir"><span>延误（秒/辆）</span><span>原方案 PTS</span><span>PTS 预测</span><span>逐车仿真</span>';
-    for(const d of [0,1,2]){
-      const value=r=>fmt(d===2?r.delay:r.paths[d].delay);
-      html+='<b>'+['南向 ↓','北向 ↑','双向加权'][d]+'</b><span>'+value(trial)+'</span><b>'+
-        value(prediction)+'</b><span>'+value(observed)+'</span>';
-    }
-    get('comparison').innerHTML=html+'</div>';
-    const delta=prediction.delay-trial.delay;
-    get('note').textContent=key===0?
-      '拖动中间的滑杆，两个方向的停车分布将同步更新。上方可切换至相同配时下的逐车仿真。':
-      '双向平均延误变化为 '+bias(delta)+' 秒/辆（PTS）和 '+bias(observed.delay-baseline.delay)+' 秒/辆（逐车仿真）。';
-    get('foot').textContent='双向平均停车次数为 '+prediction.stops.toFixed(2)+' 次/辆（PTS）和 '+
-      observed.stops.toFixed(2)+' 次/辆（逐车仿真）。'+(showBand?'带内出发与途中不停均按逐车仿真中首个路口放行的车辆统计。':'');
-  }
-  function stop(){
-    clearInterval(timer);timer=null;get('play').textContent='演示';
-  }
-  function reset(){
-    stop();layer=0;showBand=false;get('bands').checked=false;get('overlay').value='0';
-    get('extra').open=false;update(m.base);
-  }
-  get('bands').onchange=e=>{showBand=e.target.checked;update(plan)};
-  get('overlay').onchange=refresh;
-  presets.push(m.improve(m.base));
-  get('preset').onchange=e=>{
-    stop();
-    const index=+e.target.value;
-    showBand=get('bands').checked=index>=1 && index<=4;
-    update(presets[index]);
-  };
-  root.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>{layer=+b.dataset.layer;refresh()});
-  root.addEventListener('relative-plan',e=>{
-    stop();showBand=false;get('bands').checked=false;
-    update(e.detail);
-  });
-  get('reset').onclick=reset;
-  get('play').onclick=()=>{
-    if(timer){stop();return}
-    update(m.base);
-    get('play').textContent='暂停';
-    const seq=[[5,10],[4,4],[3,-13],[0,10],[1,-19],[2,8]];
-    let j=0;
-    timer=setInterval(()=>{
-      const [id,target]=seq[j], next=plan.slice(), delta=m.signed(plan[id]-m.base[id]);
-      next[id]=m.mod(next[id]+Math.sign(target-delta));update(next);
-      if(m.signed(plan[id]-m.base[id])===target && ++j===seq.length)stop();
-    },170);
-  };
-  for(let i=0;i<6;i++)get('offset'+i).oninput=e=>{
-    stop();const next=plan.slice();next[i]=m.mod(m.base[i]+Number(e.target.value)/2);update(next);
-  };
-  function expand(large){
-    root.classList.toggle('large',large);
-    get('expand').textContent=large?'收起':'放大';
-    get('expand').setAttribute('aria-expanded',String(large));
-  }
-  get('expand').onclick=()=>expand(!root.classList.contains('large'));
-  document.addEventListener('keydown',e=>{if(e.key==='Escape' && root.classList.contains('large'))expand(false)});
-  new ResizeObserver(()=>{if(plan)refresh()}).observe(get('paired'));
-  hooks.push(()=>{expand(false);reset()});
-  reset();
+
+ function refresh(){
+   const d=+get('direction').value,i=+get('site').value,off=2*m.signed(plan[i]-m.base[i]);
+   const dir=d?'北向':'南向',other=d?'南向':'北向';
+   showBand=get('bands').checked;
+   const bands=2*m.band(plan,d).width;
+   const name=dir+(d?'　A → F':'　F → A')+(layer?'　逐车聚合':'　概率时空图');
+   root.querySelector('.labhead strong').textContent=name;
+   get('route').setAttribute('aria-label',name+'，横轴为干线时钟，纵轴为沿线六个路口');
+   root.querySelectorAll('.cross').forEach((el,k)=>el.classList.toggle('chosen',i===k));
+   value(get,'adjust',off,(off>0?'+':'')+off+' 秒');
+   get('adjust').setAttribute('aria-label',letters[i]+' 路口相位差（秒）');
+   const key=presets.findIndex(a=>a.every((t,k)=>t===plan[k]));
+   get('preset').value=String(key===-1?6:key);
+   if(layer&&!observed.paths[0].rows.length)observed=m.replay(plan,0,true);
+   draw(d);
+   const point=letters[i]+' 在第 '+plan[i]*2+' 秒开绿。';
+   const current=layer?observed:prediction;
+   const affected=dir+'全程车均延误为 <b>'+fmt(current.paths[d].delay)+' 秒</b>，'+other+'为 '+fmt(current.paths[1-d].delay)+' 秒。';
+   const both='双向加权平均延误为 '+fmt(current.delay)+' 秒/辆。';
+   const band=showBand?(bands?dir+'连续绿波带宽 '+bands+' 秒。':dir+'没有贯穿全线的绿波带。'):'';
+   get('observation').innerHTML=point+affected+band+both;
+   const delta=prediction.paths[d].delay-trial.paths[d].delay;
+   get('note').textContent=key===0?'斜线表示行驶，横线表示停车。沿线红绿灯每 90 秒重复一次。把 C 调到 +8 秒，再换方向看同一次调整。':
+     key===1||key===2?'两套方案的双向等宽绿波带都达到 8 秒。切换 Ⅰ、Ⅱ，观察落在绿波带外的车队。':
+     '与原方案相比，'+dir+'车均延误'+(Math.abs(delta)<.05?'基本不变。':(delta<0?'减少 ':'增加 ')+fmt(Math.abs(delta))+' 秒。');
+   get('layer').textContent=layer?'返回概率时空图':'查看逐车聚合图';
+   const pair=m.pairAtEntry(observed.paths[1].entry);
+   get('direct-result').textContent='逐车传递 1,024 轮合成车队，双向延误为 '+fmt(observed.delay)+' 秒/辆。只传放行概率，得到 '+fmt(prediction.delay)+' 秒/辆。'+
+      (d?'B 在第 48、50 秒接连来车的有 '+pair.counts[3]+' 轮。若将两次到达视为独立，期望为 '+fx(pair.independent[3],1)+' 轮。':'');
+ }
+ function sharePlan(){
+   document.querySelector('[data-experiment=fullCycle]')?.dispatchEvent(new CustomEvent('timing',{detail:plan.slice()}));
+ }
+ root.closest('section')?.querySelector('a[href="#fullCycle"]')?.addEventListener('click',sharePlan);
+ function update(p){
+   plan=p.slice();
+   prediction=m.forecast(plan);
+   observed=m.replay(plan,0,layer===3);
+   if(!document.querySelector('#wr-outline'))sharePlan();
+   refresh();
+ }
+ function choose(k){get('bands').checked=!!k;update(presets[k])}
+ function reset(){
+   get('direction').value='1';get('site').value='2';get('compare').open=false;layer=0;choose(0);
+ }
+ get('adjust').oninput=e=>{const i=+get('site').value,next=plan.slice();next[i]=m.mod(m.base[i]+Number(e.target.value)/2);update(next)};
+ get('site').onchange=get('direction').onchange=get('bands').onchange=refresh;
+ get('preset').onchange=e=>choose(+e.target.value);
+ get('layer').onclick=()=>{layer=layer===3?0:3;refresh()};
+ get('compare').ontoggle=()=>{if(!get('compare').open&&layer){layer=0;refresh()}};
+ get('reset').onclick=reset;
+ root.addEventListener('relative-plan',e=>{get('bands').checked=true;update(e.detail)});
+ new ResizeObserver(()=>{if(plan)draw(+get('direction').value)}).observe(get('strip'));
+ hooks.push(reset);reset();
 }

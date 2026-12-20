@@ -3,25 +3,30 @@
 function connectStudies(){
  const byName=name=>document.querySelector('[data-experiment="'+name+'"]');
  const article=!!document.querySelector('#wr-outline');
+ if(document.body.hasAttribute('data-solo'))return;
+ if(article){
+   // In the column the reader simply scrolls. Each example owns its selection.
+   for(const key of ['filter','realtime'])byName(key).querySelector('.follow').hidden=true;
+   return;
+ }
+ if(byName('filter')&&byName('realtime')){
+  const link=(from,to,src,dst)=>byName(from).querySelector('.follow').onclick=()=>{
+    const choice=byName(to).querySelector(dst);
+    choice.value=byName(from).querySelector(src).value;choice.dispatchEvent(new Event('change'));
+  };
+  link('filter','realtime','.choice','.caseId');link('realtime','filter','.caseId','.choice');
+ }
  const onStudyChange=id=>{if(id==='arterial')requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')))};
  const panels=new Map(),studies=[];
  const add=(title,labels,ids,initial=0)=>{
    const views=ids.map(byName);
    if(!views.every(Boolean))return;
-   const pages=views.map(v=>article?v.closest('section'):v);
+   const pages=views;
    const keys=pages.map(v=>v.id);
    const dock=document.createElement('div');
    dock.className='study';
    dock.innerHTML='<div class="study-title">'+title+'</div><div class="study-menu">'+
      keys.map((k,j)=>'<a href="#'+k+'">'+labels[j]+'</a>').join('')+'</div>';
-   if(article)pages.forEach((page,j)=>{
-     const row=document.createElement('div');
-     row.className='study-next';
-     const dest=i=>'<a href="#'+keys[i]+'">'+(i<j?'← '+labels[i]:labels[i]+' →')+'</a>';
-     row.innerHTML=(j?dest(j-1):'')+(j+1<keys.length?dest(j+1):'');
-     const footer=page.querySelector('footer');
-     if(footer)footer.before(row);else page.append(row);
-   });
    const anchor=pages[initial];
    const parent=anchor.parentElement;
    const slots=pages.map(el=>{
@@ -42,8 +47,7 @@ function connectStudies(){
        else tabs[j].removeAttribute('aria-current');
      }
      onStudyChange(ids[i]);views[i].dispatchEvent(new Event("redraw"));
-     if(article)pages[i].querySelector('header').after(dock);
-     else pages[i].before(dock);
+     pages[i].before(dock);
    }
    function screen(){
      for(const page of pages)home.before(page);
@@ -54,34 +58,15 @@ function connectStudies(){
      pages.forEach((page,j)=>{slots[j].after(page);page.classList.remove('study-page','study-off')});
    }
    screen();
-   keys.forEach((key,i)=>panels.set(key,()=>{activate(i);return article?pages[i]:dock}));
+   keys.forEach((key,i)=>panels.set(key,()=>{activate(i);return dock}));
    studies.push({screen,paper});
  };
  add('实验一　单路口的交通状态估计',['轨迹观测与似然','极大似然估计','贝叶斯参数估计','实时排队长度'],['filter','likelihood','uq','realtime']);
- add('实验二　双向干线信号协调',['单路口完整周期','双向干线时空图','相位差响应曲线'],['fullCycle','arterial','offsetSearch']);
- add('跨周期排队与二次停车',['逐车轨迹与排队车辆数','联合分布与概率时空图'],['carry','residual']);
- if(article && byName('newell')){
-   const demo=byName('newell'), page=demo.closest('section');
-   const holder=document.createElement('section');
-   holder.id='single';
-   holder.innerHTML='<header></header><p>第 22 周期的第三辆车在第 3 格停车。左图沿物理时间读取轨迹，右图保留同一个停车事件，改用投影时间。</p>';
-   const mark=document.createComment('original projection');
-   demo.before(mark);
-   const snapshot=demo.querySelector('.plotpair').cloneNode(true);
-   snapshot.className='projection-static';
-   const see=document.createElement('a');
-   see.href='#single';see.className='follow';see.textContent='查看坐标变换与概率时空图 →';
-   function screen(){
-     mark.after(snapshot,see);holder.querySelector('p').after(demo);
-     byName('pts').closest('section').before(holder);
-   }
-   function paper(){mark.after(demo);holder.remove();snapshot.remove();see.remove()}
-   screen();
-   studies.push({screen,paper});
- }
- add('实验一　单路口的车辆运动与排队',['车辆轨迹','概率时空图'],['newell','pts'],1);
+ add('实验二　双向干线信号协调',['双向干线与最大绿波带','单路口完整周期','相位差响应曲线'],['arterial','fullCycle','offsetSearch']);
+ add('跨周期排队与二次停车',['车辆轨迹','概率时空图'],['carry','residual']);
+ add('单路口的车辆运动与排队',['车辆轨迹','概率时空图'],['newell','pts'],1);
  function focus(key){
-   if(key==="moment")key="likelihood";
+   if(key==="moment"){key="likelihood";}
    if(key==="six")key="pts";
    if(!panels.has(key))return;
    const el=panels.get(key)();

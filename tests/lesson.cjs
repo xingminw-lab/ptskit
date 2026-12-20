@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {queueDiagram,twoCycles}=require('../interactive/residual.js');
+const {queueDiagram,twoCycles,carryLesson}=require('../interactive/residual.js');
 const {replayReports,physicalProbe,opening}=require('../interactive/observations.js');
 const total=a=>a.reduce((s,x)=>s+x,0);
 function close(x,y){assert.ok(Math.abs(x-y)<1e-10,x+' != '+y)}
@@ -40,11 +40,11 @@ test('Fig. 1: full cycle queues, stopping cells, arrivals, transfers and departu
   assert.equal(total(rows.map(r=>total(r.again))),2);
 });
 test('Five segment probabilities agree with enumerating second-red trajectories',()=>{
-  for(const p of [0,.2,.5,.95,1]){
-    const rows=queueDiagram(4,4,twoCycles(p),17);
+  for(const generate of [twoCycles,carryLesson])for(const p of [0,.2,.5,.95,1]){
+    const rows=queueDiagram(4,4,generate(p),17);
     checkConservation(rows);
     const paths=Array.from({length:16},(_,bits)=>{
-      const a=twoCycles();let w=1;
+      const a=generate();let w=1;
       for(let i=0;i<4;i++){a[8+i]=bits>>i&1;w*=a[8+i]?p:1-p}
       return {w,rows:queueDiagram(4,4,a,17)};
     });
@@ -209,4 +209,26 @@ test('Conditional early return at C holds end of green fixed',()=>{
   close(rows.at(-1).delay,total(m.forecast(m.base).paths.map(p=>p.rows.find(r=>r.id===2).delay))/21);
   const reported=returnOptions(m,queueDiagram,[0,0,1]);
   assert.deepEqual(reported.map(o=>o.clear),[0,0,1]);
+});
+
+test('Two cycles in Appendix B preserve both transfers and all departures',()=>{
+  const rows=queueDiagram(4,4,carryLesson(),16);
+  checkConservation(rows);
+  assert.deepEqual(rows.filter(r=>r.a).map(r=>r.t),[1,3,4,5,6,7,14,16]);
+  assert.deepEqual(rows.slice(7,10).map(r=>r.cycle?[r.r,r.q]:[r.q,0]),[[2,0],[1,1],[0,2]]);
+  assert.equal(rows[7].wait[5]+rows[7].wait[6],2);
+  assert.equal(rows[8].again[1]+rows[9].again[2],2);
+  assert.equal(total(rows.map(r=>r.b)),8);
+  assert.equal(rows.at(-1).total[0],1);
+});
+test('Two consecutive discharges at A keep their marginal counts and lose dependence if resampled',()=>{
+  const m=network(), entries=m.replay(m.base).paths[1].entry;
+  assert.equal(m.input[1][15],0);
+  const result=m.pairAtEntry(entries);
+  assert.deepEqual(result,{counts:[256,0,440,328],independent:[174,82,522,246]});
+  for(const c of [result.counts,result.independent]){
+    assert.equal(total(c),1024);
+    assert.equal(c[2]+c[3],768);
+    assert.equal(c[1]+c[3],328);
+  }
 });
