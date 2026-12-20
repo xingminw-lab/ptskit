@@ -22,6 +22,21 @@ def encode(points):
     raise ValueError("Incomplete track")
 
 
+def experiment_draws(n=320, seed=3635):
+    """Arrival and reporting thresholds for common-random-number experiments.
+
+    Consume original report draws only on arrivals, just as sample() does.
+    An independent stream fills counterfactual report draws for missing cars.
+    """
+    rng, extra = Random(seed), Random(seed+1000003)
+    for _ in range(n):
+        row = []
+        for _slot in SLOTS:
+            u = rng.random()
+            row.append((u, rng.random() if u < .5 else extra.random()))
+        yield row
+
+
 def sample(n=320, seed=3635):
     """Keep hidden arrivals separate from (projection, stop cell, delay) reports."""
     rng = Random(seed)

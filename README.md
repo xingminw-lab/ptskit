@@ -21,7 +21,9 @@ python3 interactive/build.py
 
 每个案例都能单独打开。`outputs/filter.html` 从第 22 周期的一次停车推断排队，`outputs/realtime.html` 按时钟逐步重放。两页可以各自选择周期。
 
-打开 `outputs/arterial.html` 可拖动六个路口相位差并比较两种最大等宽绿波带。第 2.7 节比较原方案同一批车辆在 A 的第 28 与 30 秒的联合放行和独立假设。第 2.6 节区间实验以 12000 至 12399 为种子，每组在同一批记录中取前 20、80 和 320 个周期。
+在 `outputs/six.html` 中选择任一行驶段或等待段，核对八种到达历史。十步版本见 `outputs/pts.html`，可逐步编辑到达概率。两种版本都由同一递推与独立逐车计数器给出结果。
+
+打开 `outputs/arterial.html` 可拖动六个路口相位差并比较两种最大等宽绿波带。第 4.3 节比较原方案同一批车辆在 A 的第 28 与 30 秒的联合放行和独立假设。第 3.6 节区间实验以 12000 至 12399 为种子，每组在同一批记录中取前 20、80 和 320 个周期。
 
 浏览器打开 `outputs/gallery.html`，即可离线拖动、播放或切换实验。页面由同一组函数生成，无需服务器。输出目录不进版本库。
 
@@ -40,6 +42,8 @@ node examples/offset-scan.cjs --rows 2026
 | 文件 | 内容与核对方法 |
 | --- | --- |
 | `src/ptskit/__init__.py` | 坐标变换、概率递推、矩估计、停车位置更新、双参数后验、两路口联合与独立传播 |
+| `interactive/pts-view.js`、`pts-sample.js` | 行驶与等待概率、排队分布、到达序列枚举和逐车抽样 |
+| `interactive/inference.js` | 合成车队、上报事件与两种信息条件下的后验 |
 | `src/ptskit/lesson.py` | 十步周期、逐车定位记录、停车排位、极大似然与参数后验 |
 | `interactive/observations.js`、`interactive/lesson-view.js` | 按时间截断轨迹，提取停车或直通报告，更新排队分布 |
 | `interactive/experiments.js`、`interactive/studies.js` | 单路口 PTS、估计过程、双路口对照和视图联动 |

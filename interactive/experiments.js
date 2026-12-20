@@ -21,7 +21,7 @@ const ctl=s=>'<div class="controls">'+s+'</div>';
 const player='<button class="play primary" type="button">播放</button>';
 const chart=(n='plot')=>'<div class="chart '+n+'"></div>';
 const end='<div class="numbers"></div><div class="note"></div>';
-// Each lesson draws one figure. Changing a view never resamples the cycle.
+// Related views keep their sample and clock when changing coordinates.
 const menu=(key,items,title)=>'<select class="'+key+'" aria-label="'+title+'">'+
  items.map(([i,name])=>'<option value="'+i+'">'+name+'</option>').join('')+'</select>';
 function distribution(p,t,before){
@@ -68,58 +68,6 @@ function value(get,id,v,label){
 function select(root,id,key) {
   root.querySelectorAll('[data-'+id+']').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset[id]===key)));
 }
-function pts(root) {
- const theory=queueDiagram(4,6,seq(10,i=>opportunities.includes(i+1)?.5:0),4);
- const observed=data.cycles.map(a=>queueDiagram(4,6,a,4));
- const empirical=theory.map((row,i)=>{
-   const result={t:i+1};
-   for(const k of ['enter','exit','wait','total']){
-     result[k]=seq(k==='total'?3:5,j=>sum(observed.map(h=>h[i][k][j]||0))/observed.length);
-   }
-   result.q=mean(result.total);return result;
- });
- const s=setup(root,hd('单路口概率时空图')+'<div class="fine">初始空队。第 1、3、5、10 步各有一次独立的到达机会。每个绿灯步最多放行一辆。</div>'+
-   ctl(buttons('source',[[0,'模型预测'],[1,'80 周期聚合']])+
-     menu('view',[[1,'物理时空图'],[0,'Newell 坐标'],[2,'排队分布']],'图示'))+
-   ctl(range('slot','查看步号',1,10)+player)+
-   legend([B,'行驶概率'],[T,'等待概率'])+chart()+end,
-   {source:0,slot:5,view:1},(m,get,put)=>{
-   const t=m.slot,n=4,L=10,physical=m.view===1;
-   value(get,'slot',t,t+' / 10');select(root,'source',m.source);get('view').value=m.view;get('legend').hidden=m.view===2;
-   const rows=m.source?empirical:theory;
-   const values=rows[t-1].total;
-   const start=0,duration=2*L+.2;
-   const S=sec=>47+(sec-start)*617/duration;
-   const X=(i,k=0)=>S(2*i-(physical?k*.5:0)),Y=k=>274-222*k/n;
-   const wide=6.3,tick=Math.ceil(L/12);
-   let g=text(45,24,physical?'上游距离（米）':'空间格号 n',D,14,'start',600)+
-     text(664,24,'停止线处的三角形标记第 '+t+' 步',F,12,'end');
-   for(let j=0;j<=n;j+=tick)g+=line(47,Y(j),664,Y(j))+text(39,Y(j)+4,physical?7.5*j:j,F,12,'end');
-   if(start<=0)g+=text(S(0),307,'0',F,12);
-   for(const row of rows){
-     const i=row.t;
-     if(tick===1||i%tick===0||i===L) {
-       g+=line(X(i),52,X(i),274,'#e4edf1',.85)+text(X(i),307,physical?2*i:i,F,12);
-     }
-     const prev=i===1&&!physical?47:X(i-1);
-     g+=box(prev+.45,280,X(i)-prev-.9,5,i<=4?R:T,.6);
-     for(let k=1;k<=n;k++){
-       const move=row.enter[k]+row.exit[k],hold=row.wait[k];
-       if(move>1e-6)g+=line(X(i,k),Y(k),X(i,k-1),Y(k-1),B,wide,'opacity="'+move+'"');
-       if(hold>1e-6)g+=line(X(i,k),Y(k),X(i+1,k),Y(k),T,wide,'opacity="'+hold+'"');
-     }
-   }
-   g+='<path fill="'+D+'" d="M'+X(t)+' 286l-4 6h8z"/>';
-   g+=text(355,330,physical?'物理时刻（秒）':'投影时刻（步）');
-   put('plot',m.view===2?distribution(values,t):svg(704,338,g,'信号周期内的行驶与等待概率'));
-   put('numbers',stats(['第 '+t+' 步平均排队',fx(mean(values),3)+' 辆'],['空队概率',percent(values[0])],['整周期平均延误',fx(2*sum(rows.map(row=>row.q))/sum(rows.map(row=>row.exit[1])))+' 秒/辆']));
-   put('note',(m.source?'用 80 轮完整合成轨迹逐段统计，有限样本会有波动。':'到达概率 50%，深色表示较高概率。')+
-     (m.view===2?'横轴为放行后尚未通过的车辆数。':'青色横线越长，停车等待时间越久。'));
- });
- root.querySelectorAll('[data-source]').forEach(b=>b.onclick=()=>s.set({source:+b.dataset.source}));
- s.sequence(m=>{m.slot=m.slot%10+1;return m.slot===10},400);
-}
-
 // Stable defaults for reading. Cross-case handoff requires an explicit link.
 const linkedCase=document.body.hasAttribute('data-solo')&&location.hash.match(/^#case-([0-3])$/);
 const initialCase=linkedCase?+linkedCase[1]:3;
@@ -129,16 +77,16 @@ function filter(root) {
  const {prior,events}=opening(data.history.a,data.history.phi);
  const pred=[0,0,0];
  for(const e of events)e.post.slice(0,3).forEach((v,k)=>pred[k]+=e.likelihood*v);
- const panel=setup(root,hd('开绿后第一步的观测')+
+ setup(root,hd('开绿后第一步的观测')+
    '<div class="fine">前 8 秒为红灯，前四步均无报告。现在是第 10 秒，绿灯允许一辆车通过。每辆车停车占用 7.5 米。</div>'+
-   ctl(caseMenu('choice')+
-   '<button type="button" class="infer"></button>')+chart()+
+   ctl(caseMenu('choice')+'<span class="outcome"></span>')+
+   '<div class="report-pair">'+chart()+'<div class="updated"></div></div>'+
    '<div class="observation"></div><div class="note"></div><a class="follow" href="#realtime">回放这一周期的队长估计 →</a>',
-   {choice:initialCase,posterior:false},(m,get,put)=>{
+   {choice:initialCase},(m,get,put)=>{
      const i=m.choice,ev=events[i],sample=data.cases[i];
      get('choice').value=i;
      if(document.body.hasAttribute('data-solo'))get('follow').href='realtime.html#case-'+i;
-     get('infer').textContent=m.posterior?'返回车辆轨迹':'查看排队概率 →';
+     put('outcome',labels[i]+'　·　该观测的条件概率 '+percent(ev.likelihood,3));
      const report=sample.probes.map(track=>observe(track,5)).find(r=>r.event);
      const n=report?.event[1]||0,x=7.5*n,t=10-x/15;
      const X=t=>68+48*t,Y=d=>265-2.25*d;
@@ -153,50 +101,26 @@ function filter(root) {
        for(const [u,v] of pts)z+=dot(u,v,3.3,B);
        z+=dot(X(t),Y(x),6,O)+text(X(t)-27,Y(x)+(n?7:-6),n?x+' 米处停车':'直接通过',O,15,'end',600);
      }else z+=text(305,151,'截至第 10 秒，没有收到车辆轨迹',F,15);
-     put('plot',m.posterior?distribution(ev.post,5,pred):svg(704,328,z,labels[i]+'的观测轨迹'));
+     if(n)z+=line(X(t),Y(x),X(10),Y(0),O,2,'stroke-dasharray="4 4"');
+     put('plot',svg(704,328,z,labels[i]+'的观测轨迹'));
+     put('updated','<table><caption>第 5 步末的排队分布</caption><thead><tr><th>排队</th><th>观测前</th><th>观测后</th></tr></thead><tbody>'+
+       seq(3,k=>'<tr class="'+(ev.post[k]===1?'included':'')+'"><td>'+k+' 辆</td><td>'+percent(pred[k],2)+'</td><td>'+percent(ev.post[k]||0,2)+'</td></tr>').join('')+'</tbody></table>');
      const eventText=['没有收到报告。可能没有车来，也可能来车没有上报。','上报车在第 10 秒直接过线。它到达时前方没有排队。','第 9 秒，车停在上游 15 米，前面有一辆车。','第 8.5 秒，车停在上游 22.5 米，前面有两辆车。'];
      const outcome=['未上报的车辆可能已经到达，因此排队长度仍有不确定性。','这一步放走上报车，队列为空。','两辆车放走一辆，步末还剩一辆。','三辆车放走一辆，步末还剩两辆。'];
-     put('observation',eventText[i]+(m.posterior?outcome[i]:i>1?'若保持 15 米/秒行驶，它将在第 10 秒抵达停止线。因此这条观测归入第 5 步。':''));
+     put('observation',eventText[i]+(i>1?'若保持 15 米/秒行驶，它将在第 10 秒抵达停止线。因此这条观测归入第 5 步。':'')+outcome[i]);
      const reason=i>0?'来车且上报的概率为 10%，此前排队 '+(i-1)+' 辆的概率为 '+percent(prior[i-1],2)+'。两者相乘，得到 '+percent(ev.likelihood,3)+'。':'有 10% 的概率收到报告，因此本步无报告的概率为 90%。';
-     put('note',m.posterior?'结合这条记录，步末排队两辆的概率从 '+percent(pred[2],2)+' 变为 '+percent(ev.post[2],2)+'。':reason);
+     put('note',reason+'结合这条记录，本步末排队两辆的概率从 '+percent(pred[2],2)+' 变为 '+percent(ev.post[2],2)+'。');
    });
- panel.get('choice').onchange=()=>panel.set({choice:+panel.get('choice').value,posterior:false});
- panel.get('infer').onclick=()=>panel.set({posterior:!panel.m.posterior});
 }
 
-function uq(root){
- setup(root,hd('到达概率与渗透率的联合后验')+
- '<div class="fine">每周期有四次来车机会。沿用同一批合成记录，深色表示更可能的参数组合。橙色十字为真值（0.50，0.20）。</div>'+
- ctl(menu('detail',[[0,'仅报告数'],[1,'加入停车和直通信息']],'观测信息')+buttons('choice',[[20,'20 周期'],[80,'80 周期'],[320,'320 周期']]))+
- chart()+end,{choice:80,detail:1},(m,get,put)=>{
-  select(root,'choice',m.choice);get('detail').value=m.detail;
-  const b=data.grids[m.choice+'-'+m.detail];
-  function view(z,label){
-   const x=i=>50.5+5*i,y=i=>276.5-5*i;
-   let g=text(174,22,label,D,15,'middle',600)+box(48,30,250,250,'#f0f5f6');
-   z.heat.forEach((v,i)=>{if(v)g+=box(x(Math.floor(i/49)),y(i%49)-4,5.1,5.1,B,0,Math.sqrt(v/255))});
-   for(let k=0;k<=5;k++){
-     g+=text(48+50*k,297,fx(k/5),F,12)+text(40,284-50*k,fx(k/5),F,12,'end');
-   }
-   const tx=x(24)+2.5,ty=y(9)-1.5;
-   g+=line(tx-7,ty,tx+7,ty,O,2.4)+line(tx,ty-7,tx,ty+7,O,2.4);
-   g+=text(174,319,'到达概率 a',D,13)+text(20,25,'φ',D,16);
-   return svg(342,326,g,label+'的参数联合后验');
-  }
-  put('plot',view(b,m.detail?'加入停车位置或直通信息':'只看报告数'));
-  put('numbers',stats(['报告',b.reports+' 份'],['到达概率后验均值',percent(b.a[0])],['渗透率后验均值',percent(b.phi[0])]));
-  const ci=v=>v.slice(1).map(x=>percent(x)).join(' 至 ');
-  put('note','到达概率的 90% 可信区间为 '+ci(b.a)+'，渗透率的区间为 '+ci(b.phi)+'。'+(m.detail?'停车排位约束了未上报的来车数。':'沿深色弯带，两项参数的乘积接近。'));
- });
-}
 function realtime(root){
  const s=setup(root,hd('实时排队长度估计')+
    '<div class="fine">单车道每步 2 秒，前四步红灯，第 5 步开始每步最多放一辆。第 1、3、5、10 步可能来车。估计时只用已上报的停车或直通事件。</div>'+
    ctl(caseMenu('caseId')+
-   player+range('time','观测至',1,10))+
+   range('time','观测至',1,10)+'<button type="button" class="truth">核对合成真值</button>')+
    '<div class="record"></div>'+chart()+'<div class="observation" aria-live="polite"></div>'+
-   '<div class="note"></div>'+ctl('<button type="button" class="nextframe"></button><button type="button" class="truth">核对合成真值</button>')+
-   '<a class="follow" href="#filter">核对本周期的观测似然 →</a>',{caseId:initialCase,time:5,truth:false,frame:0},(m,get,put)=>{
+   '<div class="note"></div>'+
+   '<a class="follow" href="#filter">核对本周期的观测似然 →</a>',{caseId:initialCase,time:5,truth:false},(m,get,put)=>{
    const q=data.history.k/data.history.u;
    const sample=data.cases[m.caseId];
    if(document.body.hasAttribute('data-solo'))get('follow').href='filter.html#case-'+m.caseId;
@@ -205,31 +129,29 @@ function realtime(root){
    const rows=replayReports(received,m.time,data.history.a,data.history.phi);
    let actual=0;
    if(m.truth)rows.forEach((v,i)=>{actual=Math.max(0,actual+sample.arrivals[i]-Number(i>=4));v.count=actual});
-   root.querySelector('.labhead strong').textContent='第 '+sample.id+' 周期 · '+['车端轨迹','停车投影','实时排队长度'][m.frame];
+   root.querySelector('.labhead strong').textContent='第 '+sample.id+' 周期 · 车端观测与实时排队长度';
    const reports=rows.filter(r=>r.report!==null).map(r=>({t:r.t,n:r.report}));
    value(get,'time',m.time,'第 '+m.time+' 步 · '+m.time*2+' 秒');
    get('caseId').value=m.caseId;
-   get('truth').hidden=m.frame===1;
    get('truth').textContent=m.truth?'隐藏合成真值':'核对合成真值';
-   get('nextframe').textContent=['查看停车投影 →','查看队长估计 →','返回车辆轨迹'][m.frame];
    const last=reports.at(-1);
    const clock=m.time*2;
    const recording=probes.some(o=>o.fixes.length);
    const hit=rows.at(-1).report;
-   put('record',m.frame===0?'每半秒记录一次位置。橙点标出首次停车或直接通过的位置。':m.frame===1?'第 '+m.time+' 步 · '+(hit===null?'无新增上报事件':hit?'第 '+hit+' 格停车':'直接通过'):'第 '+m.time+' 步 · 已收到 '+reports.length+' 次上报事件');
-   function drawReport(mapped){
-     const X=x=>62+x*(mapped?59:29.5),Y=n=>274-18.5*n;
-     let z=text(61,26,mapped?'上游格号':'距停止线（米）',D,15,'start',600);
-     for(let j=0;j<=12;j+=3)z+=line(62,Y(j),652,Y(j))+text(52,Y(j)+5,mapped?j:j*7.5,F,13,'end');
-     for(let j=0;j<=10;j+=2){
-       const x=X(mapped?j:2*j);
-       z+=line(x,Y(12),x,Y(0))+text(x,300,mapped?j:2*j,F,13);
+   put('record','第 '+m.time+' 步 · '+(hit===null?'本步无新增停车或直通报告':hit?'收到第 '+hit+' 格停车报告':'上报车直接通过'));
+   function drawReport(){
+     const X=x=>62+x*29.5,Y=n=>274-18.5*n;
+     let z=text(61,26,'距停止线（米）',D,15,'start',600);
+     z+=text(645,26,'已观测至第 '+clock+' 秒',F,14,'end');
+     for(let j=0;j<=12;j+=3)z+=line(62,Y(j),652,Y(j))+text(52,Y(j)+5,j*7.5,F,13,'end');
+     for(let j=0;j<=10;j++){
+       const x=X(2*j);
+       z+=line(x,Y(12),x,Y(0))+text(x,300,2*j,F,13);
      }
-     z+=box(62,277,236,5,R)+box(298,277,354,5,T)+text(357,322,mapped?'投影步号':'物理时刻（秒）',F,14);
-     const xx=X(mapped?m.time:clock);
+     z+=box(62,277,236,5,R)+box(298,277,354,5,T)+text(357,322,'物理时刻（秒）',F,14);
+     const xx=X(clock);
      z+=line(xx,42,xx,274,'#a4bac5',1.5,'stroke-dasharray="4 4"');
      const points=fixes=>fixes.map(([s,x])=>[X(s),Y(x/7.5)]);
-     if(!mapped){
        if(m.truth)for(const ref of sample.reference){
          const cut=points(ref.filter(([s])=>s<=clock&&s>=0));
          if(cut.length)z+=path(cut,F,1.65,'stroke-dasharray="4 3"');
@@ -245,67 +167,43 @@ function realtime(root){
            z+=dot(...xy,4.7,O)+text(xy[0]-28,xy[1]+(n?4:-8),n?fx(n*7.5,1)+' 米':'直接通过',O,14,'end',600);
          }
        }
-     }
-     if(mapped)for(const {fixes,event} of probes){
-       if(!event)continue;
-       const [t,n]=event;
-       // Clip in projection time too. A stopped vehicle's physical clock
-       // precedes its projected clock. No projected segment beyond the cursor.
-       const projected=fixes.map(([s,x])=>[(s+x/15)/2,x/7.5]).filter(([u])=>u<=m.time);
-       for(let i=1;i<projected.length;i++){
-         const [u,k]=projected[i-1],[v,j]=projected[i];
-         z+=line(X(u),Y(k),X(v),Y(j),j===k?T:B,3);
-       }
-       z+=dot(X(t),Y(n),4.7,O)+text(X(t)-12,Y(n)-8,n?'第 '+n+' 格':'直接通过',O,14,'end',600);
-     }
-     if(mapped&&!last)z+=text(353,155,'尚无停车或直通记录',F,15);
-     if(!mapped&&!recording&&!m.truth)z+=text(350,155,'尚无网联汽车定位点',F,15);
-     return svg(704,338,z,mapped?'停车点的投影步号与格号':'截至当前时刻的上报轨迹');
+     if(!recording&&!m.truth)z+=text(355,155,'尚无网联汽车定位点',F,15);
+     return svg(704,333,z,'截至当前时刻的上报轨迹与投影');
    }
-   let msg=recording?'已经收到定位点，但车辆还在行驶。':'尚未收到车辆轨迹。';
+   let msg=recording?'已有定位点，尚未识别到停车或过线。':'尚未收到轨迹。';
    if(last){
      const u=2*last.t,d=7.5*last.n;
      msg=!last.n?'第 '+last.t+' 步，上报车直接通过停止线。':
-       m.frame===0?'第 '+fx(u-d/15,1)+' 秒，上报车停在距停止线 '+d+' 米处。每辆车占用 7.5 米，它前面有 '+(last.n-1)+' 辆。':
-       '自由流速度为 15 米/秒。停车点投影到第 '+u+' 秒（第 '+last.t+' 步），距停止线 '+d+' 米对应第 '+last.n+' 格。';
+       '第 '+fx(u-d/15,1)+' 秒，上报车在上游 '+d+' 米停车。按自由流投影至第 '+u+' 秒，记为第 '+last.t+' 步的第 '+last.n+' 格停车。';
    }
    const estimate=rows.at(-1);
-   if(m.frame===2){
-     msg='第 '+m.time+' 步末，估计排队 <b>'+fx(estimate.y)+' 辆</b>。';
-     if(estimate.lo!==estimate.hi)msg+='10% 至 90% 分位数为 '+estimate.lo+' 至 '+estimate.hi+' 辆。';
-     if(estimate.report>0)msg+='上报车排在第 '+estimate.report+' 位，这一步放走一辆。';
+   msg+='第 '+m.time+' 步末，估计排队 <b>'+fx(estimate.y)+' 辆</b>。';
+   if(estimate.lo!==estimate.hi)msg+='10% 至 90% 分位数为 '+estimate.lo+' 至 '+estimate.hi+' 辆。';
+   if(estimate.report>0)msg+='上报车排在第 '+estimate.report+' 位，这一步放走一辆。';
      else if(estimate.report===0)msg+='上报车直接通过，确认队列为空。';
      else if(m.time===10)msg+='本例的队列在第 7 步末已经清空，最后一步即使来车也能直接通过。';
      else if(opportunities.includes(m.time))msg+='无报告时仍有 '+percent(q)+' 的概率来车。';
      if(m.truth)msg+='本步实际排队 '+actual+' 辆。';
-   }
    put('observation',msg);
-   const X=t=>40+t*63.6,Y=n=>206-49*n;
-   let g=text(15,21,'排队车辆数（辆）',D,14,'start',600)+
+   const X=t=>62+t*59,Y=n=>190-45*n;
+   let g=text(61,21,'排队车辆数（辆）',D,14,'start',600)+
      text(385,21,m.truth?'深蓝虚线为合成真值，仅供核对':'仅使用截至当前步收到的报告',F,12)+
-     box(40,209,254.4,5,R,1)+box(294.4,209,381.6,5,T,1);
-   for(let k=0;k<=3;k++)g+=line(40,Y(k),676,Y(k))+text(30,Y(k)+4,k,F,13,'end');
-   for(let k=0;k<=10;k++)g+=text(X(k),232,k,k===m.time?D:F,13,'middle',k===m.time?700:400);
+     box(62,193,236,5,R,1)+box(298,193,354,5,T,1);
+   for(let k=0;k<=3;k++)g+=line(62,Y(k),652,Y(k))+text(52,Y(k)+4,k,F,13,'end');
+   for(let k=0;k<=10;k++)g+=text(X(k),216,k,k===m.time?D:F,13,'middle',k===m.time?700:400);
    const points=key=>[[X(0),Y(0)],...rows.map((v,i)=>[X(i+1),Y(v[key])])];
    g+=path([...points('hi'),...points('lo').reverse()],'none',0).replace('fill="none"','fill="#c6e5e3"');
    g+=path(points('y'),T,3.2);
    if(m.truth)g+=path(points('count'),D,2.1,'stroke-dasharray="5 4"');
    rows.forEach((v,i)=>{g+=dot(X(i+1),Y(v.y),v.report!==null?5.7:3.8,v.report!==null?O:T)});
-   g+=text(359,250,'投影步号',F,13);
-   put('plot',m.frame===2?svg(704,257,g,'截至当前的排队长度估计'):drawReport(m.frame===1));
-   put('note',m.frame===2?'深绿线为估计均值，浅色带为分位区间，橙点标出上报事件。'+(m.truth?'虚线为合成真值。':''):
-     m.frame===1?'自由行驶段在投影时钟上成为竖线。队长估计只读取第一次停车或直通的记录。':
-     (m.truth?'灰色虚线为未上报车辆，估计时不可见。':(last?.n?'橙色虚线沿原速度延伸至停止线，交点表示自由流到达时刻。':'蓝色为行驶，青色为等待。底部灯带表示停止线处的信号。')));
+   g+=line(X(m.time),44,X(m.time),190,F,1.2,'stroke-dasharray="3 4"');
+   g+=text(359,238,'投影步号',F,13);
+   put('plot',drawReport()+svg(704,245,g,'截至当前的排队长度估计'));
+   put('note',(last?.n&&!m.truth?'上图橙色投影线将首次停车归入相应到达步。':'上图每半秒记录一次位置。')+'下图为排队估计均值和 10% 至 90% 分位区间，橙点为上报事件。'+(m.truth?'虚线为合成真值，不参与估计。':''));
  });
- // A printed page cannot advance from the physical track to the estimate.
- hooks.push(()=>s.set({caseId:3,time:10,frame:2,truth:false}));
+ hooks.push(()=>s.set({caseId:3,time:10,truth:false}));
  s.get('caseId').onchange=()=>s.set({caseId:+s.get('caseId').value,truth:false});
  s.get('truth').onclick=()=>s.set({truth:!s.m.truth});
- s.get('nextframe').onclick=()=>s.set({frame:(s.m.frame+1)%3,truth:false});
- const play=s.get('play');
- s.sequence(m=>{m.time=m.time%10+1;return m.time===10},1200);
- const toggle=play.onclick;
- play.onclick=()=>{if(play.textContent==='播放' && s.m.time===10)s.set({time:1});toggle()};
 }
 
 // Figures B1 and B2 use the same forward recursion. The shear is the
@@ -403,7 +301,7 @@ function residual(root){
 }
 
 /*ARTERIAL*/
-const labs={arterial,newell,pts,carry,residual,likelihood,fullCycle,filter,realtime,uq/*GALLERY*/};
+const labs={arterial,newell,six:pts,pts,carry,residual,likelihood,fullCycle,filter,realtime,uq/*GALLERY*/};
 document.querySelectorAll('[data-experiment]').forEach(root=>labs[root.dataset.experiment](root));
 connectStudies();
 window.addEventListener('beforeprint',()=>hooks.forEach(reset=>reset()));

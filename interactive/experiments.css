@@ -135,3 +135,85 @@
 .experiment .numbers b{font-size:13px}
 .experiment[data-experiment=uq] .plot svg{max-height:302px}
 }
+
+/* The plot and its marginal share a single selected time. */
+.experiment[data-experiment=newell]{padding:0;border:0;background:none}
+.experiment[data-experiment=newell] .plot{background:#f4f8fb}
+.experiment .arrange{font-size:13px;color:#46657a}
+.experiment .greenAt{float:right;color:#006c65;font-weight:600}
+.experiment .profile{display:grid;grid-template-columns:repeat(var(--steps),minmax(0,1fr));gap:2px;user-select:none;touch-action:none;margin-top:5px}
+.experiment .column{position:relative;display:block;font-size:13px;padding:0;border:0;border-radius:0;background:white;cursor:ns-resize}
+.experiment .column small{font-size:12px;line-height:21px;color:#154967}
+.experiment .column .well{display:block;height:56px;position:relative;background:linear-gradient(#f0f6f9 49%,#d7e3ec 50%,#f0f6f9 51%)}
+.experiment .well i{display:block;position:absolute;bottom:0;width:100%;background:#8ab3c9}
+.experiment .column.selected .well i{background:#24668a}
+.experiment .column.selected small{color:#004c5b;font-weight:700}
+.experiment .column .stepno{display:block;font-size:12px;border-top:4px solid;line-height:20px}
+.experiment .edge-fig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:13px 0 4px}
+.experiment .edge-fig svg{font-family:system-ui,sans-serif}
+.experiment .readline{color:#20495e;font-size:14px;line-height:1.65;background:#eff7f7;padding:9px 13px;margin:8px 0}
+.experiment details{font-size:14px;margin:10px 0}
+.experiment summary{color:#095774;cursor:pointer;font-weight:550}
+.experiment table{width:100%;border-collapse:collapse;margin:7px 0;font-size:13px;line-height:1.5}
+.experiment th,.experiment td{text-align:center;padding:4px 5px;border-bottom:1px solid #dfe9ee;font-variant-numeric:tabular-nums}
+.experiment th{background:#edf4f7;color:#254960;font-weight:550}
+.experiment td button{font-size:13px;border:0;padding:3px 6px}
+.experiment .included{background:#e6f4ef}
+.experiment .records{max-height:300px;overflow:auto}
+.experiment .records thead{position:sticky;top:0}
+.experiment .postpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.experiment .postpair svg{max-height:380px}
+.experiment .samplecount{font-size:14px;color:#14526a}
+.experiment .cycle-clock td{color:#17394d;border-bottom:3px solid #00816f}
+.experiment .cycle-clock td:nth-child(-n+5){border-bottom-color:#bd514d}
+.experiment .true-row td{color:#607785}
+.experiment .observed-row td{font-weight:600;color:#00675b;background:#f1f9f7}
+@media(max-width:600px){
+.experiment .profile{gap:1px}
+.experiment .column small{font-size:10px}
+.experiment .edge-fig{grid-template-columns:1fr;gap:2px}
+.experiment .qdist svg{height:auto}
+.experiment .arrange{font-size:12px}
+.experiment .greenAt{display:block;float:none}
+.experiment .postpair{gap:2px}
+.experiment .postpair .chart svg text{font-size:17px}
+.experiment .history td,.experiment .history th{font-size:11px;padding:3px 1px}
+.experiment .history th{width:44px}
+.experiment .history td{letter-spacing:-.6px}
+.experiment .matrix th,.experiment .matrix td,.experiment .matrix button,.experiment .records td{font-size:12px;padding:3px 1px}
+.experiment .records td:first-child{min-width:36px}
+}
+@media print{
+.experiment .column{display:block!important}
+.experiment .profile .column .well{height:29px}
+.experiment .arrange,.experiment .note,.experiment .readline{font-size:12px}
+.experiment .edit,.experiment .edges,.experiment .paths,.experiment .traces{display:none}
+.experiment .edge-fig svg{max-height:235px}
+.experiment .postpair svg{max-height:235px!important}
+.experiment .postpair .chart{margin:2px 0}
+.experiment .history td,.experiment .history th{padding:2px 4px;font-size:11px}
+#posterior .experiment{margin:6px 0}
+}
+
+
+.experiment .edge-fig{background:#f4f8fb;padding:10px 7px;gap:6px}
+.experiment .edge-fig svg{display:block;width:100%;font-variant-numeric:tabular-nums}
+.experiment .qdist{border-left:1px solid #d2e2eb}
+@media(max-width:720px){.experiment .edge-fig{grid-template-columns:1fr;padding:5px 0}.experiment .qdist{border-left:none;border-top:1px solid #d2e2eb}}
+
+.experiment .report-pair{display:grid;grid-template-columns:1.48fr 1fr;align-items:center;gap:12px}
+.experiment .updated caption{color:#17405b;font-size:15px;font-weight:600;padding-bottom:6px}
+.experiment .updated td,.experiment .updated th{font-size:14px;padding:7px 4px}
+.experiment .report-pair .plot text{font-size:18px}
+.experiment .outcome{font-weight:550;color:#006e65}
+.experiment[data-experiment=realtime] .plot{max-width:720px;margin:auto}
+.experiment .edge-fig [data-kind]:hover{stroke:#c05b28;stroke-opacity:.23}
+@media(max-width:710px){
+.experiment .report-pair{grid-template-columns:1fr;gap:0}
+.experiment .updated td,.experiment .updated th{font-size:13px;padding:4px}
+}
+@media print{
+.experiment[data-experiment=realtime] .plot{max-width:510px}
+.experiment .report-pair .plot text{font-size:19px}
+.experiment .report-pair .updated th,.experiment .report-pair .updated td{font-size:12px}
+}
