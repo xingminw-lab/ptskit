@@ -147,3 +147,9 @@ test('Stops count a positive wait once per approach, and pool both directions by
  }
  function modPeriod(t){const span=T*model.cycles;return ((t%span)+span)%span}
 });
+
+test('interactive FIFO ranks reproduce the full Newell replay for both directions',()=>{
+  for(const plan of [...variants,[0,0,0,0,0,0],[44,2,0,44,1,43]]){
+    assert.deepEqual(model.replay(plan,0,true,true),model.replay(plan,0,true));
+  }
+});

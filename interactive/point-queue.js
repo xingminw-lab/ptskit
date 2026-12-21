@@ -71,12 +71,12 @@ function pointQueue({input, seed=2026, cycles, period, green, links, order, aggr
     }
     return result;
   }
-  function replay(offsets, index=0, empirical=false) {
+  function replay(offsets, index=0, empirical=false, fifoOnly=false) {
     const paths=order.map((ids,d)=>{
       const first=streams[d], count=first.length;
       let times=first, delay=0, stops=0, entry;
       const traces=[], rows=[], waits=[], arrivalSlots=[];
-      for(let j=0;j<count;j++)if(Math.floor(first[j]/period)===index)traces.push({j,legs:[]});
+      for(let j=0;j<count;j++)if(typeof index==="function"?index(first[j]):Math.floor(first[j]/period)===index)traces.push({j,legs:[]});
       ids.forEach((id,k)=>{
         const travel=k?links[Math.min(id,ids[k-1])]:8;
         const arrivals=k?times.map(t=>t+travel):times;
@@ -95,8 +95,15 @@ function pointQueue({input, seed=2026, cycles, period, green, links, order, aggr
         last-=span;
         const boundary=last;
         const queue=pass();
-        const samples=empirical?byStep(arrivals,b):null;
-        const follower=newell(arrivals,b,4*travel);
+        const samples=empirical&&!fifoOnly?byStep(arrivals,b):null;
+        // With at most G arrivals and a clearing green, every departure
+        // before a delayed car in this green is a leader. Its waiting
+        // cell is thus the 1-based slot in that green. The interactive
+        // view skips the two redundant verifiers during a drag.
+        const follower=fifoOnly?{
+          leave:Float64Array.from(queue),
+          rank:Uint16Array.from(queue,(t,j)=>t===arrivals[j]?0:1+mod(t-b))
+        }:newell(arrivals,b,4*travel);
         times=follower.leave;
         if(!k)entry=times;
         if(last-span!==boundary)throw Error('Missing periodic boundary');
@@ -126,7 +133,8 @@ function pointQueue({input, seed=2026, cycles, period, green, links, order, aggr
           rows.push({id,cells,out,moves,holds});
         }
         for(const {j,legs} of traces) {
-          const at=arrivals[j]-index*period, leave=times[j]-index*period;
+          const shift=typeof index==="function"?0:index*period;
+          const at=arrivals[j]-shift, leave=times[j]-shift;
           // A stop's spatial rank is the position of its eventual service
           // slot in the green. An empty queue permits immediate passage.
           const rank=follower.rank[j];

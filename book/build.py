@@ -19,8 +19,8 @@ def english():
     core = core[core.index("const B="):core.index("function distribution")]
     view = source('arterial-view.js')
     translation = {
-        '两排共用入口需求和行程时间。浅绿带表示连续绿波。每个路口连续等待计一次停车，双向均值按车数加权。滑块显示相对原方案的调整量。':
-            'Each row is one plan. Green shading marks the continuous band. Waiting at one signal counts as one stop. Both rows use the same demand.',
+        '中间滑块标出各路口的开绿时刻（秒）。上下两排可分别调整，同排南北向同步。蓝线为行驶，橙线为等待，浅绿带为连续绿波。':
+            'Drag a center slider to change green onset (s) in both directions of one row. Blue shows motion, orange shows waiting, pale green shows the continuous band.',
         '双向干线配时方案对比':'Two-way coordination', '调整下排方案的路口':'Signal in lower plan',
         '下排相位差调整':'Lower plan shift', '下排方案的逐车核对':'Compare against vehicle replay',
         '双向车均延误':'Mean delay', '两行Mean delay相同。':'Equal mean delay. ',

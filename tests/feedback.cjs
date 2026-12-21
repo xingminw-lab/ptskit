@@ -1,40 +1,36 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {queueDiagram}=require('../interactive/residual');
+const corridor=require('../interactive/arterial');
 const feedbackCase=require('../interactive/feedback');
 const {validateLaw}=require('../interactive/lesson-view');
 const sim=require('../interactive/pts-sample')();
 const {clockSample,fitCycle,varianceByLag}=require('../interactive/cycle');
 const close=(x,y)=>assert.ok(Math.abs(x-y)<1e-8,x+' != '+y);
-test('fit sees only phase-folded probe records, including empty cycles',()=>{
- const f=feedbackCase(queueDiagram);
- assert.equal(f.obs.length,80);
- assert.ok(f.obs.some(a=>!a.length));
- assert.ok(f.obs.flat().every(v=>v.seen));
- for(let i=0;i<8;i++)close(f.demand[i],f.obs.flat().filter(c=>c.points[0][0]===i+1).length/(80*.2));
- const control=structuredClone(f.obs);
- control[0].shift();
- assert.notDeepEqual(f.fit(control),f.demand);
-});
-test('every offset preserves FIFO, clears each signal, and conserves predicted flow',()=>{
- const f=feedbackCase(queueDiagram);
- for(let g=9;g<=19;g++){
-  const result=f.predict(f.demand,g);
-  for(let i=0;i<3;i++){
-    const row=result.rows[i],start=f.signals(g)[i];
-    close(row.reduce((s,v)=>s+v.b,0),result.flow);
-    for(const v of row)if(v.t<=start||v.t>start+f.lengths[i])close(v.b,0);
-  }
-  for(let m=0;m<256;m++){
-    const a=Array.from({length:8},(_,i)=>i+1).filter(t=>m&(1<<(t-1))).map(t=>({t,seen:true}));
-    const vehicles=f.trace(a,g);
-    for(const [i,c] of vehicles.entries())for(const [k,[t,b]] of c.points.entries()){
-      assert.ok(t<=b&&b>f.signals(g)[k]&&b<=f.signals(g)[k]+f.lengths[k]);
-      if(i)assert.ok(vehicles[i-1].points[k][1]<b);
-      if(k)assert.equal(c.points[k-1][1]+f.L,t);
-    }
-  }
+test('folded probe edges and fitted demand come only from sampled cars',()=>{
+ const m=corridor(), f=feedbackCase(m,80,.15,.6);
+ close(f.fit,f.count/(80*.15*20));
+ assert.ok(f.raw.some(v=>v.legs.some(l=>l.rank>0)));
+ for(const {legs} of f.raw)for(const [i,l] of legs.entries()){
+   assert.equal(l.id,i);
+   if(i)assert.equal(l.at,legs[i-1].leave+m.links[i-1]);
+   assert.equal(l.rank>0,l.leave>l.at);
  }
- assert.ok(f.verify(12)<f.verify(f.base));
+ for(const row of f.rows)close(row.out.reduce((a,b)=>a+b),20*f.fit);
+ const all=feedbackCase(m,m.cycles,1,.6), check=m.replay(m.base,0,true).paths[1];
+ for(const [i,row] of all.rows.entries())for(const k of ['out','moves','holds'])assert.deepEqual(row[k],check.rows[i][k]);
+});
+test('six independent offsets keep the observed sample fixed and conserve calibrated flow',()=>{
+ const m=corridor(),f=feedbackCase(m,80,.15,.6);
+ const before=f.predict(m.base);
+ for(let i=0;i<6;i++)for(let b=0;b<m.period;b++){
+   const plan=m.base.slice();plan[i]=b;
+   for(const row of f.predict(plan).rows){
+     close(row.out.reduce((a,b)=>a+b),20*f.fit);
+     row.out.forEach((v,t)=>{if(m.mod(t-plan[row.id])>=m.green)close(v,0)});
+   }
+ }
+ assert.deepEqual(f.predict(m.base),before);
+ assert.equal(m.input[1].find(p=>p>0),.6);
 });
 test('arrival-weighted delay law equals exhaustive FIFO counts and queue area',()=>{
  for(let p of [.1,.25,.5,.85,1]){

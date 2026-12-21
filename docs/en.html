@@ -451,6 +451,60 @@
  #fullCycle .experiment .note{margin:4px 0}
 }
 
+/* The time and distance scales are shared by every view of the corridor. */
+.experiment:is([data-experiment=arterial],[data-experiment=benchmark],[data-experiment=overview]){container-type:inline-size}
+.experiment .route-grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(112px,17cqw,162px) minmax(0,1fr);grid-template-rows:auto clamp(326px,43cqw,430px);gap:6px 10px;padding-bottom:23px}
+.experiment .route-grid .direction-panel{display:grid;grid-row:1/3;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);min-width:0}
+.experiment .route-grid .direction-panel:first-child{grid-column:1}
+.experiment .route-grid .direction-panel:last-child{grid-column:3}
+.experiment .route-grid .strip{width:100%;margin:0;height:100%;aspect-ratio:auto}
+.experiment .route-grid .route-caption{padding:6px 0 0;align-self:end;display:block;font-size:13px;line-height:1.55}
+.experiment .route-grid .route-caption>span{display:flex;flex-wrap:wrap;gap:0 .7em}
+.experiment .offset-rail{position:relative;grid-column:2;grid-row:2;background:#f1f7f9;border-radius:6px}
+.experiment .offset-rail label{position:absolute;transform:translateY(-50%);inset-inline:3px;min-width:0;gap:4px;font-size:13px;line-height:1.2;padding:0 3px}
+.experiment .offset-rail label:focus-within,.experiment .offset-rail label:hover{background:#d9f0ed;border-radius:5px}
+.experiment .offset-rail input[type=range]{margin:0;min-width:0;width:100%;height:32px;cursor:ew-resize;touch-action:none}
+.experiment .offset-rail output{min-width:2ch;text-align:right}
+.experiment .strip canvas{border:0;outline:1px solid #dbe6ec}
+.experiment .route-key,.experiment .probe-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px}
+.experiment .probe-tools{background:#eff6f8;padding:7px 12px;margin:10px 0;font-size:14px}
+.experiment .probe-tools label{min-width:196px;gap:5px}
+.experiment .probe-tools input[type=range]{width:70px;margin:0}
+.experiment .probe-tools output{min-width:3em}
+.experiment .corridor-step{padding-top:12px}
+.experiment .route-key span,.experiment .estimate{color:#496577;font-size:14px}
+.experiment .estimate{background:#eff6f8;padding:8px 12px;margin:8px 0}
+.experiment .route-frame{display:grid;grid-template-columns:minmax(0,1fr) clamp(130px,20cqw,180px);gap:12px;margin:10px 0 28px 24px;grid-template-rows:clamp(328px,49cqw,458px)}
+.experiment .route-frame .strip{margin:0;height:100%;aspect-ratio:auto}
+.experiment .route-frame .offset-rail{grid-row:1}
+.experiment .corridor-step .cross{left:-21px;color:#254e66}
+@container (max-width:660px){
+ .experiment .route-frame{grid-template-columns:minmax(0,1fr) 82px;gap:6px}
+ .experiment .route-grid{gap:5px;grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr);grid-template-rows:auto 308px}
+ .experiment .route-grid .route-caption{font-size:11px}
+ .experiment .route-grid .route-caption>span{display:block}
+ .experiment .route-grid .route-caption>span i{display:block}
+ .experiment .offset-rail label{display:grid;grid-template-columns:1fr 1fr;font-size:11px;gap:0;transform:translateY(-26px)}
+ .experiment .offset-rail input[type=range]{grid-column:1/3;grid-row:2;height:26px}
+ .experiment .route-grid .ticks{font-size:10px}
+ .experiment .route-grid .ticks span:last-child{font-size:0}
+ .experiment .route-grid .ticks span:last-child:after{content:'270';font-size:10px}
+ .experiment .route-key span,.experiment .estimate{font-size:12px}
+ .experiment .probe-tools label{flex-basis:100%}
+}
+@media print{
+ .experiment .probe-tools,.experiment .offset-rail input[type=range]{display:none}
+ .experiment .route-frame{grid-template-columns:1fr 44px;grid-template-rows:136px;margin:3px 4px 17px 21px}
+ .experiment .corridor-step{padding-top:2px}
+ .experiment .route-key,.experiment .route-key span,.experiment .estimate{font-size:12px;line-height:1.35}
+ .experiment .estimate{padding:2px 4px;margin:3px 0}
+ .experiment .route-grid{grid-template-columns:1fr 44px 1fr;grid-template-rows:auto 168px;gap:3px 8px;padding-bottom:16px}
+ .experiment[data-experiment=benchmark] .route-grid{grid-template-rows:auto 151px}
+ .experiment .route-grid .route-caption{display:flex;font-size:10px;padding-top:2px}
+ .experiment .offset-rail label{display:flex;font-size:10px;justify-content:space-between;transform:translateY(-50%)}
+ .experiment .corridor-step .cross,.experiment .ticks{font-size:10px;line-height:16px}
+}
+
 *{box-sizing:border-box}
 body{margin:0;color:#19394e;background:#fff;font:17px/1.7 system-ui,sans-serif}
 main,nav{max-width:1020px;margin:auto;padding:0 24px}
@@ -980,12 +1034,12 @@ function pointQueue({input, seed=2026, cycles, period, green, links, order, aggr
     }
     return result;
   }
-  function replay(offsets, index=0, empirical=false) {
+  function replay(offsets, index=0, empirical=false, fifoOnly=false) {
     const paths=order.map((ids,d)=>{
       const first=streams[d], count=first.length;
       let times=first, delay=0, stops=0, entry;
       const traces=[], rows=[], waits=[], arrivalSlots=[];
-      for(let j=0;j<count;j++)if(Math.floor(first[j]/period)===index)traces.push({j,legs:[]});
+      for(let j=0;j<count;j++)if(typeof index==="function"?index(first[j]):Math.floor(first[j]/period)===index)traces.push({j,legs:[]});
       ids.forEach((id,k)=>{
         const travel=k?links[Math.min(id,ids[k-1])]:8;
         const arrivals=k?times.map(t=>t+travel):times;
@@ -1004,8 +1058,15 @@ function pointQueue({input, seed=2026, cycles, period, green, links, order, aggr
         last-=span;
         const boundary=last;
         const queue=pass();
-        const samples=empirical?byStep(arrivals,b):null;
-        const follower=newell(arrivals,b,4*travel);
+        const samples=empirical&&!fifoOnly?byStep(arrivals,b):null;
+        // With at most G arrivals and a clearing green, every departure
+        // before a delayed car in this green is a leader. Its waiting
+        // cell is thus the 1-based slot in that green. The interactive
+        // view skips the two redundant verifiers during a drag.
+        const follower=fifoOnly?{
+          leave:Float64Array.from(queue),
+          rank:Uint16Array.from(queue,(t,j)=>t===arrivals[j]?0:1+mod(t-b))
+        }:newell(arrivals,b,4*travel);
         times=follower.leave;
         if(!k)entry=times;
         if(last-span!==boundary)throw Error('Missing periodic boundary');
@@ -1035,7 +1096,8 @@ function pointQueue({input, seed=2026, cycles, period, green, links, order, aggr
           rows.push({id,cells,out,moves,holds});
         }
         for(const {j,legs} of traces) {
-          const at=arrivals[j]-index*period, leave=times[j]-index*period;
+          const shift=typeof index==="function"?0:index*period;
+          const at=arrivals[j]-shift, leave=times[j]-shift;
           // A stop's spatial rank is the position of its eventual service
           // slot in the green. An empty queue permits immediate passage.
           const rank=follower.rank[j];
@@ -1296,6 +1358,25 @@ function arterialModel(seed=2026) {
 }
 if(typeof module!=='undefined' && module.exports)module.exports=arterialModel;
 
+// Permanent slider nodes preserve focus and pointer capture during redraw.
+function offsetRail(m,k){
+  const en=document.documentElement.lang==='en';
+  return '<div class="offset-rail">'+m.sites.map((site,i)=>{
+    const name='ABCDEF'[i];
+    const label=(en?['Upper','Lower','Northbound'][k]+' '+name+' green onset (s)':['上排','下排','北向'][k]+name+' 开绿时刻（秒）');
+    return '<label style="top:'+100*(1-site/m.length)+'%"><b>'+name+'</b><input type="range" min="0" max="'+2*(m.period-1)+'" step="2" aria-label="'+label+'"><output></output></label>';
+  }).join('')+'</div>';
+}
+function syncRail(row,plan){
+  row.querySelectorAll('.offset-rail input').forEach((el,i)=>{
+    el.value=2*plan[i];el.nextElementSibling.value=el.value;
+  });
+}
+function bindRail(row,change){
+  row.querySelectorAll('.offset-rail input').forEach((el,i)=>{
+    el.oninput=()=>{el.nextElementSibling.value=el.value;change(i,+el.value/2)};
+  });
+}
 // Both language editions reuse the same plotter and data.
 function thresholdLabel(t) {
   return t?(document.documentElement.lang==='en'?'Wait > '+t+' s. ':'仅计超过 '+t+' 秒的等待。'):'';
@@ -1307,8 +1388,8 @@ function mountBenchmark({m,strip,presets,options,draw,fmt,root}){
     const en=document.documentElement.lang==='en', tr=(zh,eng)=>en?eng:zh;
     const units=tr(' 秒',' s'), stopUnit=tr(' 次/辆',' stops/veh');
     const label=[tr('PTS 边际递推','PTS marginals'),tr('蒙特卡洛','Monte Carlo')];
-    const menuItems=options.filter(([i])=>i!==6);
-    const row=i=>'<div class="plan-row"><div class="plan-title"><strong>'+label[i]+'</strong><span class="plan-avg"></span></div><div class="route-grid">'+strip(0,i)+strip(1,i)+'</div></div>';
+    const menuItems=options;
+    const row=i=>'<div class="plan-row"><div class="plan-title"><strong>'+label[i]+'</strong><span class="plan-avg"></span></div><div class="route-grid">'+strip(0,i)+offsetRail(m,i)+strip(1,i)+'</div></div>';
     host.innerHTML=hd(tr('同一配时下的双向车队','Two-way traffic under one timing plan'))+
       ctl(menu('test-plan',menuItems,tr('两种方法共用的配时','Common timing plan'))+
           range('cutoff',tr('停车须超过','Count waits over'),0,90,2))+
@@ -1319,25 +1400,31 @@ function mountBenchmark({m,strip,presets,options,draw,fmt,root}){
     const el=k=>host.querySelector('.'+k);
     const rows=[...host.querySelectorAll('.plan-row')];
     const plans=rows.map((r,i)=>({source:{value:i},canvases:[...r.querySelectorAll('canvas')],plain:true}));
-    let chosen, forecast, sample;
+    let chosen, forecast, sample, plan;
+    el('test-plan').querySelector('[value="6"]').disabled=true;
+    rows.forEach(row=>bindRail(row,(i,b)=>{
+      if(plan[i]===b)return;
+      plan=plan.slice();plan[i]=b;
+      el('test-plan').value='6';chosen=null;render();
+    }));
 
     function render(){
       const key=+el('test-plan').value,limit=+el('cutoff').value;
       if(chosen!==key){
         chosen=key;
-        const plan=presets[key];
+        if(key!==6)plan=presets[key].slice();
         forecast=m.forecast(plan);
-        sample=m.replay(plan,0,true);
+        sample=m.replay(plan,0,true,true);
         plans.forEach(o=>Object.assign(o,{plan,prediction:forecast,observed:sample}));
       }
       el('cutoffNow').textContent=limit+units;
-      el('trial-settings').textContent=el('test-plan').selectedOptions[0].textContent+
+      el('trial-settings').textContent=tr('两排共用开绿时刻（秒） · ','Linked green onset (s) · ')+el('test-plan').selectedOptions[0].textContent+
         tr(' · 1,024 周期 · 共 ',' · 1,024 cycles · ')+
         sample.paths.reduce((n,p)=>n+p.waits[0].length,0).toLocaleString('en-US')+
         tr(' 辆。连续等待超过 ',' cars. One stop for a continuous wait over ')+limit+units+tr(' 计一次。','.');
       const data=[forecast,sample],stats=data.map(d=>m.stopStats(d,limit));
       rows.forEach((row,i)=>{
-        const s=stats[i];
+        const s=stats[i];syncRail(row,plan);
         row.querySelector('.plan-avg').innerHTML=tr('双向车均延误 ','Delay ')+'<b>'+fmt(data[i].delay)+units+'</b>　'+tr('停车 ','')+'<b>'+s.stops.toFixed(2)+stopUnit+'</b>';
         row.querySelectorAll('.route-caption span').forEach((caption,d)=>{
           caption.textContent=fmt(data[i].paths[d].delay)+units+' · '+s.byDirection[d].toFixed(2)+stopUnit;
@@ -1374,39 +1461,10 @@ function mountBenchmark({m,strip,presets,options,draw,fmt,root}){
   if(testHost)benchmark(testHost);
 }
 
-// Each row owns its signal plan. Both directions and both rows use the same axes.
-function arterial(root){
- const m=arterialModel(),letters='ABCDEF',T=m.period;
- const presets=[m.base,m.maxBand(),m.maxBand(0),m.wave(0),m.wave(1),m.improve(m.base)];
- const options=[[0,'Base plan'],[1,'Max band Ⅰ'],[2,'Max band Ⅱ'],[5,'PTS plan'],[3,'Southbound wave'],[4,'Northbound wave'],[6,'Adjusted']];
- const sites=Array.from(letters,(name,i)=>[i,name+'']);
- const keys=sites.map(([i])=>'<span class="cross" style="top:'+100*(1-m.sites[i]/m.length)+'%">'+letters[i]+'</span>').join('');
- const dirs=['South F → A','North A → F'];
- const strip=(d,i)=>'<div class="direction-panel"><div class="route-caption"><b>'+dirs[d]+'</b><span></span></div>'+
-   '<div class="strip">'+keys+'<canvas class="route" role="img" aria-label="'+(i?'Lower':'Upper')+', '+dirs[d]+', 0 to 270 s"></canvas>'+
-   '<div class="ticks"><span>0</span><span>90</span><span>180</span><span>270 s</span></div></div></div>';
- const row=i=>'<div class="plan-row '+(i?'bottom-plan':'top-plan')+'">'+
-  '<div class="plan-title"><b class="paper-name"></b>'+
-  menu(i?'preset':'reference',options,(i?'Lower':'Upper')+' plan')+
-  menu('source',[[0,'PTS'],[1,'Replay']],(i?'Lower':'Upper')+' evaluation')+
-  '<span class="plan-avg"></span></div>'+
-  '<div class="route-grid">'+strip(0,i)+strip(1,i)+'</div></div>';
- root.innerHTML=hd('Two-way coordination')+
-  '<div class="fine">Each row is one plan. Green shading marks the continuous band. Waiting at one signal counts as one stop. Both rows use the same demand.</div>'+
-  row(0)+row(1)+
-  ctl(menu('site',sites,'Signal in lower plan')+range('adjust','Lower plan shift',-44,44,2)+
-   '<label class="wavecheck"><input type="checkbox" class="bands" checked>Green band</label>')+
-  '<div class="observation" aria-live="polite"></div>'+
-  '<details class="compare"><summary>Compare against vehicle replay</summary><p class="direct-result"></p></details>';
- const get=key=>root.querySelector('.'+key);
- const fmt=x=>x.toFixed(1);
+function routePainter(m,showBand){
+ const T=m.period;
  const width=795,height=510,x=t=>width*t/(3*T),y=position=>height*(1-position/m.length);
- const panels=[...root.querySelectorAll('.plan-row')].map(el=>({
-   el,selector:el.querySelector('select'),source:el.querySelector('.source'),
-   canvases:[...el.querySelectorAll('.route')]
- }));
- let showBand=true;
- function draw(d,panel){
+ return function draw(d,panel){
     const {plan,prediction,observed}=panel;
     const layer=+panel.source.value;
     const canvas=panel.canvases[d];
@@ -1416,7 +1474,7 @@ function arterial(root){
     const ctx=canvas.getContext('2d');
     ctx.scale(canvas.width/width,canvas.height/height);
     ctx.fillStyle='white';ctx.fillRect(0,0,width,height);
-    const up=d?1:-1, rows=(layer?observed:prediction).paths[d].rows;
+    const up=d?1:-1, rows=panel.traces?[]:(layer?observed:prediction).paths[d].rows;
     function stroke(x1,y1,x2,y2,color,size,weight=1) {
       if(weight<.001 || x2<0 || x1>width)return;
       ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=size;
@@ -1424,9 +1482,9 @@ function arterial(root){
       ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
     }
     for(let i=1;i<3;i++)stroke(x(i*T),0,x(i*T),height,'#acc0c9',1.3);
-    const ink='#12334b';
+    const ink='#1a557f', wait='#bd591a';
     const band=m.band(plan,d);
-    if(band.width && showBand && !panel.plain) {
+    if(band.width && showBand() && !panel.plain) {
       const a=m.order[d][0], b=m.order[d].at(-1);
       const run=m.travel(d,b), y1=y(m.sites[a]), y2=y(m.sites[b]);
       for(let j=-2;j<3;j++) {
@@ -1447,7 +1505,7 @@ function arterial(root){
         while(end+1<series.length && Math.abs(series[end+1]-p)<1e-8)end++;
         if(p>.001)for(let j=-1;j<=3;j++){
           const a=t+j*T;
-          stroke(x(a-end/4),y(site-up*end),x(a-(n-1)/4),y(site-up*(n-1)),ink,2,p);
+          stroke(x(a-end/4),y(site-up*end),x(a-(n-1)/4),y(site-up*(n-1)),ink,1.7,p);
         }
         n=end+1;
       }
@@ -1463,49 +1521,87 @@ function arterial(root){
           let end=t+1;
           while(end<T && Math.abs(row.holds[end][n]-p)<1e-8)end++;
           for(let j=-1;j<=3;j++){
-            stroke(x(t+j*T-n/4),y(site-up*n),x(end+j*T-n/4),y(site-up*n),ink,2.05,p);
+            stroke(x(t+j*T-n/4),y(site-up*n),x(end+j*T-n/4),y(site-up*n),wait,1.32,p);
           }
         }
       }
     }
     // Continue discharges beyond the last stop line to the edge of the view.
+    if(panel.traces)for(const {legs} of panel.traces){
+      for(const {id,at,leave,cells,rank} of legs){
+        const site=m.sites[id], yy=y(site-rank);
+        stroke(x(at-cells/4),y(site-cells),x(at-rank/4),yy,ink,1.9);
+        if(rank){
+          stroke(x(at-rank/4),yy,x(leave-rank/4),yy,wait,2.4);
+          stroke(x(leave-rank/4),yy,x(leave),y(site),ink,1.9);
+        }
+      }
+      const {id,leave}=legs.at(-1);
+      stroke(x(leave),y(m.sites[id]),x(leave+8),0,ink,1.9);
+    }
     const last=rows.at(-1);
-    last.out.forEach((p,t)=>{
-      for(let j=-1;j<3;j++)stroke(x(t+j*T),y(m.sites[last.id]),x(t+j*T+8),y(m.sites[last.id]+up*32),ink,2,p);
+    last?.out.forEach((p,t)=>{
+      for(let j=-1;j<3;j++)stroke(x(t+j*T),y(m.sites[last.id]),x(t+j*T+8),y(m.sites[last.id]+up*32),ink,1.7,p);
     });
     plan.forEach((b,i)=>{
       const yy=y(m.sites[i]);
-      stroke(0,yy,width,yy,'#ce5752',4.4);
-      for(let j=-1;j<3;j++)stroke(x(b+j*T),yy,x(b+j*T+m.green),yy,'#008368',4.6);
+      stroke(0,yy,width,yy,'#e18e8a',2);
+      for(let j=-1;j<3;j++)stroke(x(b+j*T),yy,x(b+j*T+m.green),yy,'#008368',3.2);
     });
     ctx.globalAlpha=1;
   }
-
-
-
+}
+// Each row owns its signal plan. Both directions and both rows use the same axes.
+function arterial(root){
+ const m=arterialModel(),letters='ABCDEF',T=m.period;
+ const presets=[m.base,m.maxBand(),m.maxBand(0),m.wave(0),m.wave(1),m.improve(m.base)];
+ const options=[[0,'Base plan'],[1,'Max band Ⅰ'],[2,'Max band Ⅱ'],[5,'PTS plan'],[3,'Southbound wave'],[4,'Northbound wave'],[6,'Adjusted']];
+ let site=2;
+ const dirs=['South F → A','North A → F'];
+ const strip=(d,i)=>'<div class="direction-panel"><div class="route-caption"><b>'+dirs[d]+'</b><span></span></div>'+
+   '<div class="strip"><canvas class="route" role="img" aria-label="'+(i?'Lower':'Upper')+', '+dirs[d]+', 0 to 270 s"></canvas>'+
+   '<div class="ticks"><span>0</span><span>90</span><span>180</span><span>270 s</span></div></div></div>';
+ const row=i=>'<div class="plan-row '+(i?'bottom-plan':'top-plan')+'">'+
+  '<div class="plan-title"><b class="paper-name"></b>'+
+  menu(i?'preset':'reference',options,(i?'Lower':'Upper')+' plan')+
+  menu('source',[[0,'PTS'],[1,'Replay']],(i?'Lower':'Upper')+' evaluation')+
+  '<span class="plan-avg"></span></div>'+
+  '<div class="route-grid">'+strip(0,i)+offsetRail(m,i)+strip(1,i)+'</div></div>';
+ root.innerHTML=hd('Two-way coordination')+
+  '<div class="fine">Drag a center slider to change green onset (s) in both directions of one row. Blue shows motion, orange shows waiting, pale green shows the continuous band.</div>'+
+  row(0)+row(1)+
+  ctl(
+   '<label class="wavecheck"><input type="checkbox" class="bands" checked>Green band</label>')+
+  '<div class="observation" aria-live="polite"></div>'+
+  '<details class="compare"><summary>Compare against vehicle replay</summary><p class="direct-result"></p></details>';
+ const get=key=>root.querySelector('.'+key);
+ const fmt=x=>x.toFixed(1);
+ const panels=[...root.querySelectorAll('.plan-row')].map(el=>({
+   el,selector:el.querySelector('select'),source:el.querySelector('.source'),
+   canvases:[...el.querySelectorAll('.route')]
+ }));
+ let showBand=true;
+ const draw=routePainter(m,()=>showBand);
  function sharePlan(){
    document.querySelector('[data-experiment=fullCycle]')?.dispatchEvent(new CustomEvent('timing',{detail:panels[1].plan.slice()}));
  }
  root.closest('section')?.querySelector('a[href="#fullCycle"]')?.addEventListener('click',sharePlan);
  let threshold=0;
- root.addEventListener('cutoff',e=>{threshold=e.detail;refresh()});
+ root.addEventListener('cutoff',e=>{if(threshold!==e.detail){threshold=e.detail;refresh()}});
  function refresh(){
-   const site=+get('site').value,bottom=panels[1],plan=bottom.plan;
-   const off=2*m.signed(plan[site]-m.base[site]);
+   const bottom=panels[1],plan=bottom.plan;
    showBand=get('bands').checked;
-   value(get,'adjust',off,(off>0?'+':'')+off+' s');
-   get('adjust').setAttribute('aria-label','Lower '+letters[site]+' shift from baseline (seconds)');
    for(const panel of panels){
      const {el,selector,source,plan,prediction}=panel;
      const sample=+source.value;
-     if(sample&&!panel.observed.paths[0].rows.length)panel.observed=m.replay(plan,0,true);
+     if(sample&&!panel.observed?.paths[0].rows.length)panel.observed=m.replay(plan,0,true,true);
      panel.current=sample?panel.observed:prediction;
      panel.metric=m.stopStats(panel.current,threshold);
      const key=presets.findIndex(a=>a.every((t,k)=>t===plan[k]));
      selector.value=String(key===-1?6:key);
      el.querySelector('.paper-name').textContent=selector.selectedOptions[0].textContent+' · '+source.selectedOptions[0].textContent;
      el.querySelector('.plan-avg').innerHTML='Mean delay <b>'+fmt(panel.current.delay)+' s</b>　Stops <b>'+panel.metric.stops.toFixed(2)+' stops/veh</b>';
-     el.querySelectorAll('.cross').forEach((c,j)=>c.classList.toggle('chosen',j%6===site));
+     syncRail(el,plan);
      el.querySelectorAll('.route-caption span').forEach((cap,d)=>{
        const bandwidth=2*m.band(plan,d).width;
        const path=panel.current.paths[d];
@@ -1518,13 +1614,19 @@ function arterial(root){
    const diff=bottom.metric.stops-panels[0].metric.stops;
    const stopChange=Math.abs(diff)<.005?'Similar stop counts. ':'Change in stops '+(diff<0?'−':'+')+'<b>'+Math.abs(diff).toFixed(2)+' stops</b>. ';
    get('observation').innerHTML=thresholdLabel(threshold)+'Lower '+letters[site]+' turns green at '+plan[site]*2+' s. '+change+stopChange+'Differences use unrounded values.';
+   if(get('compare').open)verifyReplay();
+ }
+ function verifyReplay(){
+   const bottom=panels[1];
+   bottom.observed??=m.replay(bottom.plan,0,false,true);
    const pair=m.pairAtEntry(bottom.observed.paths[1].entry);
    get('direct-result').textContent='Replay over 1,024 cycles gives '+fmt(bottom.observed.delay)+ ' s/vehicle and '+m.stopStats(bottom.observed,threshold).stops.toFixed(2)+' stops/veh. Marginal propagation gives '+fmt(bottom.prediction.delay)+' s/vehicle and '+m.stopStats(bottom.prediction,threshold).stops.toFixed(2)+' stops/veh. Consecutive northbound arrivals at B (48 and 50 s) occur in '+pair.counts[3]+' cycles. Under independence the expectation is '+fx(pair.independent[3],1)+' cycles.';
  }
+ get('compare').ontoggle=()=>{if(get('compare').open)verifyReplay()};
  function compute(panel,p){
    panel.plan=p.slice();
    panel.prediction=m.forecast(p);
-   panel.observed=m.replay(p,0,!!+panel.source.value);
+   panel.observed=+panel.source.value?m.replay(p,0,true,true):null;
  }
  function update(panel,p){
    compute(panel,p);
@@ -1532,7 +1634,7 @@ function arterial(root){
    refresh();
  }
  function reset(){
-   get('site').value='2';get('compare').open=false;get('bands').checked=true;
+   site=2;get('compare').open=false;get('bands').checked=true;
    for(const panel of panels)panel.source.value='0';
    compute(panels[0],presets[1]);update(panels[1],presets[5]);
  }
@@ -1541,12 +1643,12 @@ function arterial(root){
    panel.selector.onchange=()=>update(panel,presets[+panel.selector.value]);
    panel.source.onchange=refresh;
  }
- get('adjust').oninput=e=>{
-   const i=+get('site').value,next=panels[1].plan.slice();
-   next[i]=m.mod(m.base[i]+Number(e.target.value)/2);
-   update(panels[1],next);
- };
- get('site').onchange=get('bands').onchange=refresh;
+ panels.forEach((panel,k)=>bindRail(panel.el,(i,b)=>{
+   if(k)site=i;
+   const next=panel.plan.slice();next[i]=b;
+   if(panel.plan[i]!==b)update(panel,next);
+ }));
+ get('bands').onchange=refresh;
  get('reset').onclick=reset;
  root.addEventListener('relative-plan',e=>{get('bands').checked=true;update(panels[1],e.detail)});
  const resize=new ResizeObserver(()=>{for(const panel of panels)if(panel.plan)for(const d of [0,1])draw(d,panel)});
