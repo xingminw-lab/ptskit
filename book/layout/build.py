@@ -44,7 +44,7 @@ pages=[]
 # Grouped experiments have one navigation link, sometimes covering several
 # consecutive PDF sections. Check the actual headings before grouping them.
 next_section={}
-subviews={'hmm','notation','six','pts','events','fitcurve','posterior','playback'}
+subviews={'cycle','aggregate','fullCycle','dynamics','dependence','limits','residual','hmm','notation','six','pts','events','fitcurve','posterior','playback'}
 chapters={}
 number_pattern=r'(\d+)\.(\d+)(?:–(\d+)\.(\d+))?　'
 def check_number(group, number, counts, key):
@@ -77,7 +77,7 @@ for i,block in enumerate(raw.split('<!-- page|')[1:],1):
     if key not in subviews:
         parts.setdefault(group,[]).append((key,label))
     sections=[f'<section id="{key}" data-part="{group}" data-label="{label}"><header><span>网联汽车与交通信号</span><span>{group}</span></header>']
-    for alias in {'coords':['single'],'limits':['vision','qcc','decision'],'stationarity':['law']}.get(key,[]):
+    for alias in {'coords':['single','simulation'],'limits':['vision','qcc','decision'],'likelihood':['compute'],'notation':['symbols'],'optimization':['verification'],'stationarity':['law']}.get(key,[]):
         sections.append(f'<span id="{alias}" class="anchor"></span>')
     for b in re.split(r'\n\n+',body.strip()):
         b=b.strip()

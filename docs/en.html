@@ -382,7 +382,74 @@
 }
 @media print{.experiment[data-experiment=newell] .chart svg{max-height:343px}}
 
-@media print{.experiment[data-experiment=clockView] .chart svg{max-height:215px}}
+@media print{.experiment[data-experiment=clockView] .chart svg{max-height:266px}}
+
+/* One scale for the two methods. Always show both directions together. */
+.experiment .stop-figure{margin:12px 0 0;background:#f4f8fa;border-top:1px solid #bbd1db;padding:8px 12px;color:#193e55;font-size:14px;line-height:1.5}
+.experiment .dist-title{display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:5px;font-size:13px}
+.experiment .key-0{--bar:#205e8b}
+.experiment .key-1{--bar:#008478}
+.experiment .dist-title i{width:13px;height:9px;background:var(--bar);border-radius:1px}
+.experiment .stat-heading{font-weight:600;font-size:14px;padding:0 0 7px}
+.experiment .stat-axis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));height:78px;margin:0 0 48px 31px;border-block:1px solid #bfd2dc;position:relative;background:linear-gradient(transparent 49%,#d3e1e9 49%,#d3e1e9 50%,transparent 50%)}
+.experiment .axis-ticks{position:absolute;display:flex;flex-direction:column;justify-content:space-between;text-align:right;inset:-8px calc(100% + 6px) -8px auto;color:#546f80}
+.experiment .stat-axis b{font-size:12px;font-weight:500;line-height:16px}
+.experiment .site-pair{display:flex;position:relative;justify-content:center;gap:3px}
+.experiment .site-pair span{display:flex;height:100%;flex:0 0 38%;align-items:flex-end;justify-content:center}
+.experiment .site-pair i{background:var(--bar);width:72%;max-width:24px;display:block;border-radius:2px 2px 0 0}
+.experiment .site-pair b{position:absolute;top:calc(100% + 3px);font-weight:600;color:var(--bar)}
+.experiment .site-pair strong{position:absolute;top:calc(100% + 19px);font-size:13px;color:#324d64}
+.experiment .trial-result{font-size:13px;line-height:1.55;margin-top:8px;color:#3f5f71}
+@media screen and (max-width:675px){
+ .experiment[data-experiment=benchmark] .controls label{flex-basis:100%}
+ .experiment .stop-figure{padding:6px 2px}
+ .experiment .stat-axis{margin-left:22px;margin-bottom:57px}
+ .experiment .stat-axis b{font-size:11px}
+ .experiment .site-pair b{top:calc(100% + 2px);left:0;right:0;text-align:center}
+ .experiment .site-pair span+span b{top:calc(100% + 16px)}
+ .experiment .site-pair strong{top:calc(100% + 33px)}
+ .experiment .axis-ticks{right:calc(100% + 3px)}
+}
+@media print{
+ .experiment[data-experiment=benchmark] .route-grid .strip{height:151px}
+ .experiment[data-experiment=benchmark] .fine,.experiment .trial-result{font-size:11.5px}
+ .experiment .stop-figure{margin-top:4px;padding:3px 6px;font-size:11px}
+ .experiment .stop-figure .dist-title{margin:0;float:right}
+ .experiment .stat-axis{height:48px;margin-bottom:33px}
+ .experiment .stat-heading{font-size:11px;padding:0 0 4px}
+ .experiment .stat-axis b,.experiment .dist-title{font-size:10px}
+ .experiment .site-pair b{top:100%}
+ .experiment .site-pair strong{font-size:11px;top:calc(100% + 13px)}
+ .experiment .trial-result{font-size:10.5px;margin-top:3px}
+}
+.experiment .arrival-view{font-size:14px;line-height:1.6;margin-top:8px;color:#284d65}
+.experiment .arrival-scroll{overflow-x:auto;max-width:100%}
+.experiment .arrival-scroll table{width:100%;font-size:13px;table-layout:auto;margin:6px 0;white-space:nowrap}
+.experiment .arrival-scroll th,.experiment .arrival-scroll td{text-align:center;padding:2px 3px;white-space:nowrap}
+.experiment .arrival-scroll th{position:sticky;left:0;background:#e9f2f5}
+.experiment .arrival-scroll span{display:block;padding:1px 3px}
+@media print{
+ .experiment[data-experiment=fullCycle] .plot svg{max-height:212px}
+ .experiment .arrival-view,.experiment .arrival-scroll table{font-size:11.5px}
+ .experiment .arrival-scroll td,.experiment .arrival-scroll th{padding:1px}
+}
+
+@media screen and (max-width:700px){
+ #fullCycle .katex-display,#dynamics .katex-display,#dependence .katex-display{font-size:clamp(10px,3.12vw,15px)}
+ #matching td,#matching th,#dynamics td,#dynamics th{font-size:clamp(11px,3vw,14px);padding-inline:2px}
+}
+@media print{
+ #dynamics p,#dependence p{line-height:1.56;margin:.52em 0}
+ #dynamics .katex-display,#dependence .katex-display{margin:.44em 0;font-size:.96em}
+}
+@media print{
+ #dependence>p,#fullCycle>p,#benchmark>p{font-size:14px;line-height:1.53;margin:.48em 0}
+ #fullCycle .katex-display{margin:.35em 0}
+ #benchmark .experiment .trial-settings{display:block}
+ #fullCycle .experiment .fine{display:none}
+ #fullCycle .experiment .numbers{margin:3px 0}
+ #fullCycle .experiment .note{margin:4px 0}
+}
 
 *{box-sizing:border-box}
 body{margin:0;color:#19394e;background:#fff;font:17px/1.7 system-ui,sans-serif}
@@ -421,21 +488,25 @@ input[type=range]{min-width:85px;max-width:100%}
 <main>
 <header><small>Transportation research · University of Michigan doctoral work</small>
 <h1>Traffic Modeling, State Estimation and Signal Optimization with Connected Vehicles</h1>
-<p>Xingmin Wang · Interactive research edition</p></header>
+<p>Xingmin Wang · <a href="https://github.com/xingminw-lab/ptskit">xingminw-lab/ptskit</a> · <a href="https://github.com/xingminw-lab/ptskit/commits/main/">Git history</a></p></header>
 <p>Traffic signals allocate a city’s road capacity in time. A timing plan can remain in service for years while the demand it was designed for changes. Deciding where to retime a signal requires observations across an entire network. Deciding how to retime it requires a model of the traffic that a new plan would produce.</p>
 <p>My <a href="https://deepblue.lib.umich.edu/handle/2027.42/177983">doctoral research at the University of Michigan</a> examined how far a small sample of connected vehicles could take us toward both goals. The work linked trajectory processing, a stochastic queueing model, inference from sparse observations and coordinated signal timing. A single representation of the queue supports two directions of reasoning. We can predict the stops a timing plan would cause, and use observed stops to infer traffic we could not see.</p>
 <p>In Birmingham, Michigan, our field study evaluated 34 signalized intersections. New timings were implemented on two corridors and at two isolated intersections. The largest reported reductions were 20% in delay and 30% in stops. The <a href="https://doi.org/10.1038/s41467-024-45427-4">published study</a> describes the evaluation. <a href="https://news.engin.umich.edu/2024/02/improving-traffic-signal-timing-with-a-handful-of-connected-vehicles/">Michigan Engineering</a> and <a href="https://techxplore.com/news/2024-05-red-yellow-green-white-smarter.html">The Associated Press</a> covered the work.</p>
 <aside>All experiments below use synthetic records. The field results give the research context. The experiments test the reasoning behind the method under stated assumptions.</aside>
 <h2 id="observation">1 &nbsp; Traffic observations and trajectory processing</h2>
 <p>A loop detector observes consecutive vehicles at a single location. A connected vehicle reveals locations along a single trip. A high sampling frequency makes a stop easier to locate, while the fraction of vehicles that report determines how much of the queue we can see.</p>
-<h3>From coordinates to movements</h3>
-<p>Sort records by trip and time. Split gaps that cannot support continuous motion. At each fix, project the position onto feasible road segments. In a hidden Markov model, the emission density measures agreement with the fix. The transition weight measures the feasibility of traveling between candidates through the network. The Viterbi algorithm selects the path with the highest joint score.</p>
-<p>Suppose the previous and following fixes are both on road B. The current fix is 4 m from A and 8 m from B. Under Gaussian lateral error with a 4 m standard deviation, A is 4.48 times as likely from this fix alone. With illustrative stay and switch probabilities of 0.9 and 0.1, the two transitions favor staying on B by a factor of 81. The combined odds are about 18 to 1 for B–B–B over B–A–B.</p>
-<p>Split the matched route at intersections. The pair of incoming and outgoing links identifies the movement, even where the exact lane is unknown. Measure distance along the route with zero at the stop line. A stopped vehicle contributes several time stamps at the same position, producing a horizontal segment on a time–space plot.</p>
+<h3>Map matching</h3>
+<p>A vehicle travels east on Qinghe Road. The main road B and a parallel service road A are 12 m apart. Seven synthetic fixes, in metres east and north, are (0, 12), (30, 11), (60, 4), (90, 11), (90, 11), (112.5, 12) and (142.5, 12). The third fix is closer to A, but the two adjacent fixes are each just 1 m from B. Two connectors make a detour possible.</p>
+<p>In a hidden Markov model the road is hidden and the position is observed. With a 4 m standard deviation for Gaussian lateral error, the third emission density favors A over B by a factor of 4.48. Given B at fixes 2 and 4, illustrative transition weights of 0.9 for staying and 0.1 for switching favor staying twice by 81. Combined odds favor B–B–B over B–A–B by about 18 to 1. <a href="https://doi.org/10.1145/1653771.1653818">Newson and Krumm</a> score connected routes and recover the best sequence using Viterbi decoding. <a href="https://doi.org/10.1080/13658816.2017.1400548">Yang and Gidófalvi</a> speed up routing by precomputation.</p>
+<p>On B the stop line lies at 112.5 m east. Fixes 4 and 5 coincide at 90 m east, 22.5 m upstream. In the constructed trace the car stops at 8.5 s, restarts at 12.5 s and crosses at 14 s. This is the only reporting vehicle in cycle 22 below. Two identical noisy positions alone would not establish exact stop times.</p>
 <h3>Inferring the signal clock</h3>
 <p>Drivers are familiar with countdowns to the next green. Estimating the mean cycle is one part of that problem. A vehicle starting at time <i>s*</i>, a distance <i>d</i> upstream, gives an estimate of the start of green, <i>s* − d/w</i>. Here the departure wave travels upstream at 5 m/s. Combine estimates less than 10 seconds apart within one movement, weighting by inverse distance.</p>
+<p>In the same trace, locate a sustained interval of low speed and estimate the stopping distance from its median. Intersect the first sustained departure segment with this plateau to interpolate the restart. A single drifting position should not end the stop.</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 426" style="width:100%;height:auto" role="img" aria-label="Stop, restart and estimated start of green" font-family="Arial, PingFang SC, Hiragino Sans GB, sans-serif"><rect style="width:100%;height:auto" role="img" aria-label="Stop, restart and estimated start of green" fill="#f4f8fb"/><text x="22" y="26" fill="#103452" font-size="17" font-weight="650" text-anchor="start">Distance to stop line (m)</text><path d="M72 348.0 L882 348.0" fill="none" stroke="#dae5ed" stroke-width="1.2" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"/><text x="61" y="354.0" fill="#496882" font-size="16" font-weight="500" text-anchor="end">0</text><path d="M72 294.0 L882 294.0" fill="none" stroke="#dae5ed" stroke-width="1.2" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"/><text x="61" y="300.0" fill="#496882" font-size="16" font-weight="500" text-anchor="end">22.5</text><path d="M72 222.0 L882 222.0" fill="none" stroke="#dae5ed" stroke-width="1.2" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"/><text x="61" y="228.0" fill="#496882" font-size="16" font-weight="500" text-anchor="end">52.5</text><path d="M72 150.0 L882 150.0" fill="none" stroke="#dae5ed" stroke-width="1.2" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"/><text x="61" y="156.0" fill="#496882" font-size="16" font-weight="500" text-anchor="end">82.5</text><path d="M72 78.0 L882 78.0" fill="none" stroke="#dae5ed" stroke-width="1.2" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"/><text x="61" y="84.0" fill="#496882" font-size="16" font-weight="500" text-anchor="end">112.5</text><path d="M72 49 L72 348" fill="none" stroke="#dae5ed" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"/><text x="72" y="383" fill="#496882" font-size="17" font-weight="500" text-anchor="middle">0</text><path d="M180 49 L180 348" fill="none" stroke="#dae5ed" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"/><text x="180" y="383" fill="#496882" font-size="17" font-weight="500" text-anchor="middle">2</text><path d="M288 49 L288 348" fill="none" stroke="#dae5ed" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"/><text x="288" y="383" fill="#496882" font-size="17" font-weight="500" text-anchor="middle">4</text><path d="M396 49 L396 348" fill="none" stroke="#dae5ed" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"/><text x="396" y="383" fill="#496882" font-size="17" font-weight="500" text-anchor="middle">6</text><path d="M504 49 L504 348" fill="none" stroke="#dae5ed" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"/><text x="504" y="383" fill="#047b76" font-size="17" font-weight="500" text-anchor="middle">8</text><path d="M612 49 L612 348" fill="none" stroke="#dae5ed" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"/><text x="612" y="383" fill="#496882" font-size="17" font-weight="500" text-anchor="middle">10</text><path d="M720 49 L720 348" fill="none" stroke="#dae5ed" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"/><text x="720" y="383" fill="#496882" font-size="17" font-weight="500" text-anchor="middle">12</text><path d="M828 49 L828 348" fill="none" stroke="#dae5ed" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"/><text x="828" y="383" fill="#496882" font-size="17" font-weight="500" text-anchor="middle">14</text><text x="879" y="408" fill="#153957" font-size="17" font-weight="500" text-anchor="end">Time (s)</text><path d="M72 355 L504 355" fill="none" stroke="#c04a48" stroke-width="5" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M504 355 L882 355" fill="none" stroke="#047b76" stroke-width="5" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M531.0 294.0 L531.0 348" fill="none" stroke="#aa501c" stroke-width="1.3" stroke-dasharray="4 5" stroke-linecap="round" stroke-linejoin="round"/><path d="M747.0 294.0 L747.0 348" fill="none" stroke="#aa501c" stroke-width="1.3" stroke-dasharray="4 5" stroke-linecap="round" stroke-linejoin="round"/><path d="M207.0 78.0 L315.0 150.0 L423.0 222.0 L531.0 294.0 L747.0 294.0 L828 348.0" fill="none" stroke="#1a659f" stroke-width="4" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M531.0 294.0 L747.0 294.0" fill="none" stroke="#aa501c" stroke-width="4" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="207.0" cy="78.0" r="5" fill="#1a659f"/><circle cx="315.0" cy="150.0" r="5" fill="#1a659f"/><circle cx="423.0" cy="222.0" r="5" fill="#1a659f"/><circle cx="531.0" cy="294.0" r="5" fill="#aa501c"/><circle cx="747.0" cy="294.0" r="5" fill="#aa501c"/><circle cx="828" cy="348.0" r="5" fill="#1a659f"/><circle cx="558" cy="294.24" r="3" fill="#aa501c"/><circle cx="585.0" cy="293.52" r="3" fill="#aa501c"/><circle cx="612" cy="294.72" r="3" fill="#aa501c"/><circle cx="639.0" cy="293.76" r="3" fill="#aa501c"/><circle cx="666" cy="294.0" r="3" fill="#aa501c"/><circle cx="693.0" cy="294.48" r="3" fill="#aa501c"/><circle cx="720" cy="293.52" r="3" fill="#aa501c"/><path d="M747.0 294.0 L504 348" fill="none" stroke="#047b76" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round"/><path d="M513.52 339.15 L504 348 L516.38 351.98" fill="none" stroke="#047b76" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="504" cy="348" r="6" fill="#047b76"/><text x="490" y="334" fill="#047b76" font-size="17" font-weight="650" text-anchor="end">Green estimate 8 s</text><text x="462.0" y="279" fill="#aa501c" font-size="17" font-weight="600" text-anchor="end">Stop 8.5 s</text><text x="747.0" y="270" fill="#aa501c" font-size="17" font-weight="600" text-anchor="middle">Restart 12.5 s</text><text x="639.0" y="250" fill="#496882" font-size="16" font-weight="500" text-anchor="middle">Dwell</text><path d="M639.0 256 L639.0 286" fill="none" stroke="#496882" stroke-width="1.3" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="482" y="51" width="382" height="153" rx="8" fill="#ffffff" stroke="#dae5ed" stroke-width="1.4"/><text x="505" y="81" fill="#103452" font-size="19" font-weight="650" text-anchor="start">Back-project the release wave</text><text x="505" y="116" fill="#153957" font-size="17" font-weight="500" text-anchor="start">Stop position   22.5 m</text><text x="505" y="148" fill="#153957" font-size="17" font-weight="500" text-anchor="start">Travel time   22.5 m ÷ 5 m/s = 4.5 s</text><text x="505" y="181" fill="#047b76" font-size="18" font-weight="600" text-anchor="start">Green start   12.5 s − 4.5 s = 8 s</text><text x="107" y="412" fill="#496882" font-size="16" font-weight="500" text-anchor="start">Signal colors are shown for validation only.</text></svg><figcaption>At 12.5 s the car starts moving 22.5 m upstream. Subtract the 4.5 s wave travel time to infer green at 8 s. The vehicle crosses at 14 s.</figcaption></figure>
+<p>With missing cycles, adjacent records may be two or three cycles apart. Given a trial cycle C, assign each gap to its nearest positive multiple hC. Update C by dividing the sum of gaps by the sum of their assigned cycle counts, retaining h &lt; 6. Repeat from several starting values. Half the actual period can also explain the gaps. The <a href="https://doi.org/10.1016/j.trc.2025.105324">cycle inference method</a> penalizes departures of the inferred counts from a geometric distribution. The example below varies the cycle length while keeping the same underlying random draws. Predicting the next change under actuated control requires more information.</p>
+<p>Let independent cycle durations be Gaussian with mean C₀ and variance σ²<sub>C</sub>. Each inferred green start has independent Gaussian error with mean zero and variance σ²<sub>g</sub>, independent of the durations. A gap spanning k cycles sums k durations and subtracts the two endpoint errors from one another. Its variance is <b>kσ²<sub>C</sub> + 2σ²<sub>g</sub></b>.</p>
 <figure id="clock" class="experiment"></figure>
-<p>With missing cycles, adjacent records may be two or three cycles apart. Given a trial cycle C, assign each gap to its nearest positive multiple hC. Update C by dividing the sum of gaps by the sum of their assigned cycle counts, retaining h &lt; 6. Repeat from several starting values. Half the actual period can also explain the gaps. The <a href="https://doi.org/10.1016/j.trc.2025.105324">cycle inference method</a> penalizes departures of the inferred counts from a geometric distribution. This one-movement illustration uses a fixed synthetic clock. Predicting the next change under actuated control requires more information.</p>
+<p>At a fixed period the peak widths stay roughly constant. Increase the cycle standard deviation and the later peaks spread out. Regress the within-group variance on k to estimate the cycle variance from the slope. At high coverage long gaps become rare. The histogram shows only gaps under 500 s.</p>
 <h3>Cycle alignment and stationarity</h3>
 <p>Subtract a common phase reference from the clock in each cycle. A stop at 28.5 s in the second of three 20 s cycles moves to 8.5 s, with its distance and duration intact. Overlay the aligned trajectories of the same movement. The aggregate shows sampled vehicles. Converting that picture to a distribution for all vehicles requires a sampling model.</p>
 <p>Cycle stationarity means that distributions at corresponding phases are stable across the selected cycles. Demand can vary strongly within a cycle. Adjacent cycles can be dependent. A change of plan or steadily increasing queues calls for separate analysis.</p>
@@ -471,8 +542,13 @@ input[type=range]{min-width:85px;max-width:100%}
 <p>Six signals share a 90 s cycle and 40 s of effective green. Link travel times from A to F are 20, 16, 24, 18 and 22 seconds. Twenty opportunities per cycle carry an expected nine southbound and twelve northbound arrivals. Each direction has one lane. There is no turning, passing or physical spillback.</p>
 <p>The equal-band problem maximizes a common width of uninterrupted green at the assumed travel speed. The probabilistic alternative weights the queueing delay incurred by vehicles. It searches each offset in turn with the others fixed. This coordinate search gives a feasible local solution. Move one clock and compare both directions under the same demands.</p>
 <figure class="experiment" data-experiment="arterial" id="twoWay"></figure>
-<h3>What is lost between signals?</h3>
+<h3 id="benchmark">Propagation and joint queue distributions</h3>
+<p>Keep the plan and the arrival law fixed. In each column compare the same trajectory segments. The top row gives model probabilities. The bottom row counts frequencies across 1,024 synthetic cycles. Changing the stop threshold only changes which waits count as stops. It leaves delay and the trajectories unchanged.</p>
+<figure class="experiment" data-experiment="benchmark"></figure>
+<p>On a single FIFO lane, the same draw can be processed by slots or by vehicle. In each slot, add arrivals, serve one if green and the queue permits, and subtract departures. The first times cumulative arrivals and departures reach <i>n</i> are vehicle <i>n</i>’s projected arrival and crossing. Equivalently, serve it in the first green slot on or after arrival and strictly after the vehicle ahead. Pass the very same departures downstream after the link travel time.</p>
+<p>Given a new arrival and <i>k</i> vehicles ahead, the next <i>k</i> available service slots go to those vehicles. This car uses the following slot. Weight each potential crossing time by the conditional probability of seeing that queue. In this single-stop example, crossing time minus projected arrival gives stopped time. Each chart compares the same metric at A through F. Only the Monte Carlo sample retains vehicle IDs across all six signals. In the default plan, 11,141 of 21,371 simulated vehicles stop exactly four times with a zero threshold.</p>
 <p>Shift the upstream probability of departure by a fixed travel time. This gives the downstream arrival probability at each instant. Treating different instants as independent loses the dependence created when the upstream queue discharges as a platoon. Compare the model and the replay of 1,024 synthetic cycles. A similar mean delay for one plan cannot validate independence under a new plan.</p>
+<p>Linearity of expectation lets us add the expected stop counts from different signals. The approximation enters when we replace the joint probability of an arrival and a pre-existing queue by the product of their marginals. On the base plan, the same two entry frequencies give 328 paired arrivals in the replay but only 246 in expectation under independence. If 50 of 100 vehicles stop at each of two signals, the mean is one stop per trip whether the same 50 cars stop twice or each car stops once. The distribution is different.</p>
 <p>Keeping the joint law of all queues would preserve more information. With m queues and K + 1 possible sizes each, the full table has (K + 1)<sup>m</sup> entries. Which dependencies must be retained to rank alternative timings reliably? This is a central question for extending the method to real-time coordination.</p>
 <footer><a href="index.html#refs" lang="zh-CN">Full bibliography and Chinese edition</a> · <a href="https://github.com/xingminw-lab/ptskit">Source and contribution guide</a><p>© 2026 Xingmin Wang and contributors. Academic and noncommercial use is free under the <a href="https://github.com/xingminw-lab/ptskit/blob/main/LICENSE">project license</a>. Commercial use requires prior written permission.</p></footer>
 </main><script>(() => {
@@ -503,19 +579,44 @@ function value(get,id,v,label){
   get(id).value=v;get(id+'Now').textContent=label;
 }
 
-// Synthetic departure waves. The estimator never receives the generator's clock.
-function startRecords(coverage=.5,period=90,cycles=180){
+// Gaussian model for the merged green-start records (paper, Eqs. 11–15).
+// Draw the same underlying population on every slider change.
+function clockSample(coverage=.5,period=90,cycles=4000,sd=0){
  let seed=381;
- const uniform=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
- const obs=[];
+ const uniform=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)+.5)/4294967296;
+ const normal=()=>Math.sqrt(-2*Math.log(uniform()))*Math.cos(2*Math.PI*uniform());
+ const records=[];
+ let green=8;
  for(let i=0;i<cycles;i++){
-  const seen=uniform(),two=uniform()<.4,j=uniform(),bias=(uniform()-.5)*3;
-  if(seen>=coverage)continue;
-  const d=7.5*(1+Math.floor(j*3));
-  obs.push([i*period+30+d/5+bias,d]);
-  if(two)obs.push([i*period+30+(d+15)/5+.6*bias,d+15]);
+   const seen=uniform(),distance=7.5*(1+Math.floor(uniform()*4));
+   const start=green+distance/5+1.5*normal();
+   if(seen<coverage)records.push([start,distance]);
+   green+=period+sd*normal();
  }
- return obs;
+ return {records,duration:green-8};
+}
+function startRecords(coverage=.5,period=90,cycles=180){
+ return clockSample(coverage,period,cycles).records;
+}
+function varianceByLag({C,gaps}){
+ const groups=Array.from({length:5},(_,i)=>({k:i+1,values:[]}));
+ for(const gap of gaps){
+   const k=Math.max(1,Math.round(gap/C));
+   if(k<=groups.length)groups[k-1].values.push(gap);
+ }
+ for(const g of groups){
+   g.n=g.values.length;
+   if(g.n<2)continue;
+   const avg=g.values.reduce((s,v)=>s+v,0)/g.n;
+   g.v=g.values.reduce((s,v)=>s+(v-avg)**2,0)/(g.n-1);
+ }
+ // Exclude very sparse groups. This display uses equal weights across retained lags.
+ const valid=groups.filter(g=>g.n>=10);
+ if(valid.length<2)return {groups};
+ const mean=key=>valid.reduce((s,g)=>s+g[key],0)/valid.length;
+ const x=mean('k'),y=mean('v');
+ const slope=valid.reduce((s,g)=>s+(g.k-x)*(g.v-y),0)/valid.reduce((s,g)=>s+(g.k-x)**2,0);
+ return {groups,slope,intercept:y-slope*x};
 }
 function greenTimes(records,w=5){
  const points=records.map(([s,d])=>[s-d/w,1/d]).sort((a,b)=>a[0]-b[0]);
@@ -554,53 +655,60 @@ function fitCycle(records,duration){
      const q=alpha*(1-alpha)**i/(1-(1-alpha)**M);
      return n?s+n/count*Math.log(n/count/q):s;
    },0);
-   candidates.push({C,J,G,score:J+1200*G});
+   // Normalize the residual sum so KL regularization survives larger samples.
+   candidates.push({C,J,G,score:J/gaps.length+120*G});
  }
  const best=candidates.sort((a,b)=>a.score-b.score)[0];
  return best?{...best,gaps,times}:null;
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={greenTimes,startRecords,fitCycle};
-
+if(typeof module!=='undefined'&&module.exports)module.exports={greenTimes,startRecords,fitCycle,clockSample,varianceByLag};
 function clockView(root,en=false){
- const label=(a,b)=>en?b:a;
+ const L=(zh,eng)=>en?eng:zh;
+ const narrow=window.matchMedia('screen and (max-width:650px)');
  const draw=()=>{
-   const coverage=+root.querySelector('input').value/100;
-   const records=startRecords(coverage),out=fitCycle(records,180*90);
-   const {C,gaps,times}=out;
-   const small=window.matchMedia('screen and (max-width:650px)').matches;
-   const W=small?460:810,r=W-24,L=43,x=t=>L+(r-L)*t/480;
-   const f=small?14:16;
-   let z=text(16,24,label('同一流向的开绿时刻 · 前 480 秒','Inferred green starts · first 480 s'),D,f,'start',600);
-   z+=line(L,84,r,84,F,1.2);
-   for(let n=0;n<=480;n+=small?120:60)z+=text(x(n),107,n,F,f-1);
-   times.forEach((v,i)=>{
-    if(v>480)return;
-    z+=line(x(v),64,x(v),85,B,2.5)+dot(x(v),65,5,B);
-    if(i){const last=times[i-1];z+=line(x(last),65,x(v),65,B,1)+text(x((v+last)/2),55,Math.round(v-last)+' s',B,f)}
-   });
-   const bins=Array(48).fill(0);
-   for(const d of gaps)if(d<480)bins[Math.floor((d+5)/10)]++;
-   const top=Math.max(...bins,1),Y=c=>282-114*c/top;
-   z+=text(16,142,label('相邻记录的时间差 · 频数','Gaps between records · count'),D,f,'start',600);
-   for(const n of [0,Math.ceil(top/2),top])z+=line(L,Y(n),r,Y(n))+text(L-8,Y(n)+4,n,F,13,'end');
-   for(let n=0;n<=480;n+=small?120:60)z+=text(x(n),303,n,F,f-1);
-   bins.forEach((c,i)=>{if(c)z+=box(x(i*10-5),Y(c),x(10)-L,282-Y(c),B,2,.84)});
-   for(let h=1;h*C<=474;h++){
-     const v=x(C*h);
-     z+=line(v,164,v,282,O,1.7,'stroke-dasharray="5 3"')+text(v,160,(h>1?h:'')+'C',O,f-1);
+   const coverage=+root.querySelector('.coverage').value/100,sd=+root.querySelector('.variation').value;
+   const sample=clockSample(coverage,90,4000,sd);
+   const fit=fitCycle(sample.records,sample.duration),{C,gaps}=fit;
+   const {groups,slope}=varianceByLag(fit);
+   const W=narrow.matches?470:840,left=49,right=W-25,f=narrow.matches?15:17;
+   const X=v=>left+v*(right-left)/500;
+   const bins=Array(250).fill(0);
+   for(const d of gaps)if(d>=0 && d<500)bins[Math.floor(d/2)]++;
+   const top=Math.max(...bins,1),Y=v=>145-85*v/top;
+   let z=text(8,19,L('相邻开绿记录的间隔（秒）','Gaps between successive records (s)'),D,f,'start',600);
+   for(const n of [0,Math.round(top/2),top])z+=line(left,Y(n),right,Y(n))+text(left-7,Y(n)+5,n,F,14,'end');
+   z+=text(left-7,44,L('频数','Count'),F,13,'end');
+   for(let i=0;i<bins.length;i++)if(bins[i])z+=box(X(i*2),Y(bins[i]),X(2)-X(0)+.15,145-Y(bins[i]),B,0,.87);
+   for(let k=1;k<=5;k++){
+     const x=X(C*k);
+     z+=line(x,50,x,145,O,1.4,'stroke-dasharray="4 4"')+text(x,44,(k>1?k:'')+'C',O,f);
    }
-   z+=text(W/2,330,label('时间差（秒）','Time gap (seconds)'),D,f);
-   root.querySelector('.plot').innerHTML=svg(W,340,z,label('开绿记录和相邻记录的时间差','Green starts and histogram of time gaps'));
-   root.querySelector('output').textContent=Math.round(coverage*100)+'%';
-   root.querySelector('.numbers').innerHTML=stats([label('起步记录 → 合并后','Starts → merged'),records.length+' → '+times.length],[label('估计周期','Estimate'),C.toFixed(2)+' s'],[label('生成真值','Simulated truth'),'90 s']);
-   root.querySelector('.note').textContent=label('虚线是估计周期的整数倍。','Dashed lines are multiples of the estimate. ')+
-      label('共得到 ','Of ')+gaps.length+label(' 个间隔，其中 ',' gaps, ')+gaps.filter(v=>v>1.5*C).length+
-      label(' 个跨越至少两个周期。超过 480 秒的间隔未画出。',' span two or more cycles. Gaps above 480 s are off the chart.');
+   for(let d=0;d<=450;d+=90)z+=text(X(d),165,d,F,14);
+   z+=text(8,201,L('间隔方差（秒²）','Gap variance (s²)'),D,f,'start',600);
+   const span=Math.max(10,5*sd*sd+4.5,...groups.map(g=>g.n>=10?g.v:0));
+   const step=Math.ceil(span/3),V=v=>330-109*v/(3*step),K=k=>left+(right-left)*(k-.5)/5;
+   for(let i=0;i<=3;i++)z+=line(left,V(step*i),right,V(step*i))+text(left-7,V(step*i)+4,step*i,F,14,'end');
+   z+=line(left,V(4.5),right,V(4.5),F,1.6,'stroke-dasharray="5 5"');
+   z+=line(K(1),V(4.5+sd*sd),K(5),V(4.5+5*sd*sd),T,2.7);
+   for(const {k,n,v} of groups){
+     if(n>=10)z+=dot(K(k),V(v),5.5,B);
+     z+=text(K(k),350,k,D,16,'middle',600)+text(K(k),371,'n='+n,F,13);
+   }
+   z+=text(W/2,395,L('相隔周期数 k','Cycles between observations k'),D,f-1);
+   root.querySelector('.plot').innerHTML=svg(W,405,z,L('记录间隔与跨周期间隔方差','Observed gaps and their variance by lag'));
+   root.querySelector('.coverageNow').textContent=Math.round(coverage*100)+'%';
+   root.querySelector('.variationNow').textContent=sd+' s';
+   root.querySelector('.numbers').innerHTML=stats([L('开绿记录','Records'),sample.records.length],
+    [L('估计平均周期','Estimated mean'),C.toFixed(3)+' s'],
+    [L('方差斜率估计','Fitted slope'),slope==null?'—':slope.toFixed(2)+' s²']);
+   root.querySelector('.note').textContent=L('蓝点为样本方差，绿线为模型理论值，虚线为固定周期基准。每组至少 10 个间隔才画点并参与拟合。','Blue points show sample variance for groups of at least 10 gaps. Green gives the theoretical value. The dashed line is the fixed-cycle baseline. ')+
+    (sd?L('每多跨一轮，理论方差增加 ','Each extra cycle adds ')+fx(sd*sd)+' s²'+L('。',' in theory.'):L('固定周期时，理论方差始终为 4.5 秒²，有限样本的斜率可能略小于零。','At a fixed period the variance stays at 4.5 s². Sampling noise can yield a slightly negative slope.'));
  };
- root.innerHTML='<div class="fine">'+label('固定周期，180 轮。每轮独立抽样，若观测到起步，记录一辆或两辆车。','180 fixed cycles. An observed cycle yields one or two start records.')+'</div>'+
- ctl(range('coverage',label('每周期有起步记录的概率','Cycle coverage'),25,90,5))+chart()+end;
- const input=root.querySelector('input');input.value=50;input.oninput=draw;
- window.matchMedia('screen and (max-width:650px)').addEventListener('change',draw);draw();
+ root.innerHTML='<div class="fine">'+L('合成 4,000 个周期，平均周期 90 秒。每个被观测周期取一辆车，开绿估计误差的标准差为 1.5 秒。','4,000 synthetic cycles, mean 90 s. One vehicle per observed cycle. Green-start error SD is 1.5 s.')+'</div>'+
+ ctl(range('variation',L('周期标准差','Cycle SD'),0,5,.5)+range('coverage',L('观测到起步的概率','Coverage'),25,90,5))+chart()+end;
+ root.querySelector('.coverage').value=50;
+ root.querySelector('.variation').value=0;
+ root.oninput=draw;narrow.addEventListener('change',draw);draw();
 }
 
 // Transform each physical trajectory, then read the two endpoints of its wait.
@@ -846,11 +954,32 @@ function pointQueue({input, seed=2026, cycles, period, green, links, order, aggr
     }
     return {rank,leave};
   }
+  // Slot-wise conservation from an empty cut. Start a full cycle before
+  // the first retained vehicle and use the preceding sample as warm-up.
+  // The nth departure belongs to the nth arrival, including direct passes.
+  function byStep(arrivals,b) {
+    const n=arrivals.length, span=cycles*period;
+    const start=arrivals[0]-period-mod(arrivals[0]-b-green);
+    const at=j=>j<0?arrivals[j+n]-span:arrivals[j];
+    let j=0;
+    while(j>-n && at(j-1)>=start)j--;
+    let x=0, served=j;
+    const result=zeros(n);
+    for(let t=start;served<n;t++){
+      if(t>arrivals[n-1]+2*period)throw Error('Insufficient green');
+      if(j<n && at(j)===t){x++;j++}
+      if(x && mod(t-b)<green){
+        if(served>=0)result[served]=t;
+        served++;x--;
+      }
+    }
+    return result;
+  }
   function replay(offsets, index=0, empirical=false) {
     const paths=order.map((ids,d)=>{
       const first=streams[d], count=first.length;
       let times=first, delay=0, stops=0, entry;
-      const traces=[], rows=[];
+      const traces=[], rows=[], waits=[], arrivalSlots=[];
       for(let j=0;j<count;j++)if(Math.floor(first[j]/period)===index)traces.push({j,legs:[]});
       ids.forEach((id,k)=>{
         const travel=k?links[Math.min(id,ids[k-1])]:8;
@@ -870,12 +999,18 @@ function pointQueue({input, seed=2026, cycles, period, green, links, order, aggr
         last-=span;
         const boundary=last;
         const queue=pass();
+        const samples=empirical?byStep(arrivals,b):null;
         const follower=newell(arrivals,b,4*travel);
         times=follower.leave;
         if(!k)entry=times;
         if(last-span!==boundary)throw Error('Missing periodic boundary');
+        // Preserve the same vehicle index at every junction. Unlike the
+        // periodic clock, elapsed waiting time must not wrap at 90 seconds.
+        waits.push(times.map((t,j)=>t-arrivals[j]));
+        arrivalSlots.push(Uint8Array.from(arrivals,mod));
         for(let j=0;j<count;j++) {
           if(queue[j]!==times[j])throw Error('Newell and FIFO disagree on departure');
+          if(samples && samples[j]!==times[j])throw Error('Cumulative departures disagree with vehicle IDs');
           delay+=times[j]-arrivals[j];
           stops+=+(times[j]>arrivals[j]);
         }
@@ -903,13 +1038,13 @@ function pointQueue({input, seed=2026, cycles, period, green, links, order, aggr
         }
       });
       const nonstop=times.filter((t,i)=>t-entry[i]===freeTime).length;
-      return {count:count/cycles,delay:2*delay/count,stops:stops/count,traces,rows,
+      return {count:count/cycles,delay:2*delay/count,stops:stops/count,waits,arrivalSlots,traces,rows,
               nonstop:nonstop/count, entry};
 
     });
     return aggregate(paths);
   }
-  return {streams,replay,newell};
+  return {streams,replay,newell,byStep};
 }
 if(typeof module!=='undefined' && module.exports)module.exports=pointQueue;
 
@@ -937,14 +1072,35 @@ function arterialModel(seed=2026) {
   // at most one arrival. This holds after a link shift as well. Even in the
   // full-demand case the queue empties by the end of each green. Thus there
   // is a known empty cut immediately before red for every relative offset.
+  // FIFO, at most one car per service slot. Return an unwrapped slot:
+  // the kth car ahead consumes the kth available green, including t itself.
+  function departure(t,b,k) {
+    const phase=mod(t-b);
+    const start=phase<green?t:t+period-phase;
+    return start+k+red*Math.floor((mod(start-b)+k)/green);
+  }
+
   function approach(a, b, cells, edges=true) {
     const p = zeros(green+2), out = zeros(period);
     p[0]=1;
-    const moves = [], holds = [], mean = zeros(period);
+    const arrivalLaw=[], duration=zeros(period), moves = [], holds = [], mean = zeros(period);
     let stops=0;
     for (let i=0;i<period;i++) {
       const t=mod(b-red+i), rate=a[t], open=i>=red;
       const g=open ? i-red+1 : 0;
+      // In this marginal approximation the current Bernoulli draw is
+      // independent of the pre-arrival state. Keep t even when a[t]=0.
+      if(edges && rate>0) {
+        const states=[];
+        p.forEach((mass,k)=>{
+          if(!mass)return;
+          const leave=departure(t,b,k),wait=leave-t;
+          if(wait>=period)throw Error('Expected a clearing green');
+          duration[wait]+=rate*mass;
+          states.push({k,leave,wait,mass});
+        });
+        arrivalLaw[t]=states;
+      }
       // Summing the occupied states avoids tiny negative releases when a
       // numerically empty queue has p[0] slightly greater than one.
       let release=0;
@@ -984,7 +1140,7 @@ function arterialModel(seed=2026) {
       if(edges)holds[t]=wait;
     }
     if(Math.abs(p[0]-1)>1e-8)throw Error('Green does not clear this approach');
-    return {a,b,cells,out,moves,holds,mean,delay:2*sum(mean),stops};
+    return {a,b,cells,arrivalLaw, duration:edges?duration:null,out,moves,holds,mean,delay:2*sum(mean),stops};
   }
 
   function forecast(offsets, edges=true) {
@@ -1012,8 +1168,50 @@ function arterialModel(seed=2026) {
     return {paths,delay:avg('delay'),stops:avg('stops')};
   }
 
+  // The route average is additive. The histogram needs the same vehicle
+  // at all six approaches, and is available only in the coupled replay.
+  function stopStats(result,seconds=0) {
+    const counts=zeros(sites.length+1),totalWait=zeros(sites.length*period+1);
+    const duration=zeros(period),siteStops=zeros(sites.length),siteDelay=zeros(sites.length);
+    let vehicles=0;
+    const byDirection=result.paths.map((path,d)=>{
+      let stops=0;
+      const weight=path.waits?1/cycles:1;
+      if(path.waits) {
+        for(let j=0;j<path.waits[0].length;j++) {
+          let n=0,total=0;
+          for(let k=0;k<path.waits.length;k++){
+            const w=path.waits[k][j],id=order[d][k];
+            siteStops[id]+=+(2*w>seconds)*weight;
+            siteDelay[id]+=2*w*weight;
+            n+=+(2*w>seconds);
+            total+=w;
+            duration[w]+=weight;
+          }
+          counts[n]++;
+          totalWait[total]++;
+          vehicles++;
+          stops+=n*weight;
+        }
+      } else {
+        for(const row of path.rows){
+          if(!row.duration)throw Error('Use a full forecast to compute stop durations');
+          row.duration.forEach((v,w)=>{
+            duration[w]+=v;
+            siteDelay[row.id]+=2*w*v;
+            if(2*w>seconds){stops+=v;siteStops[row.id]+=v}
+          });
+        }
+      }
+      return stops/path.count;
+    });
+    const volume=sum(result.paths.map(p=>p.count));
+    const stops=sum(result.paths.map((p,i)=>byDirection[i]*p.count))/volume;
+    const perSite={stops:siteStops.map(s=>s/volume),delay:siteDelay.map(s=>s/volume)};
+    return {perSite,byDirection,stops,duration,vehicles,counts:vehicles?counts:null,totalWait:vehicles?totalWait:null};
+  }
   const simulate=typeof pointQueue==='function'?pointQueue:require('./point-queue.js');
-  const {streams,replay}=simulate({input,seed,cycles,period,green,links,order,aggregate});
+  const {streams,replay,byStep}=simulate({input,seed,cycles,period,green,links,order,aggregate});
 
   // Empirical two-slot table for the first stop line. Times are absolute
   // slots, including the cyclic boundary, and must be paired by period.
@@ -1089,9 +1287,87 @@ function arterialModel(seed=2026) {
     return plan;
   }
   return {period,green,red,links,sites,length,base,mod,signed,order,cycles,
-          input,streams,approach,forecast,replay,pairAtEntry,wave,improve,travel,band,maxBand};
+          input,streams,byStep,stopStats,departure,approach,forecast,replay,pairAtEntry,wave,improve,travel,band,maxBand};
 }
 if(typeof module!=='undefined' && module.exports)module.exports=arterialModel;
+
+// Both language editions reuse the same plotter and data.
+function thresholdLabel(t) {
+  return t?(document.documentElement.lang==='en'?'Wait > '+t+' s. ':'仅计超过 '+t+' 秒的等待。'):'';
+}
+function mountBenchmark({m,strip,presets,options,draw,fmt,root}){
+  // One timing plan, with the same geometry, demand and scales in both rows.
+  // This comparison is independent of the two-plan control above.
+  function benchmark(host) {
+    const en=document.documentElement.lang==='en', tr=(zh,eng)=>en?eng:zh;
+    const units=tr(' 秒',' s'), stopUnit=tr(' 次/辆',' stops/veh');
+    const label=[tr('PTS 边际递推','PTS marginals'),tr('蒙特卡洛','Monte Carlo')];
+    const menuItems=options.filter(([i])=>i!==6);
+    const row=i=>'<div class="plan-row"><div class="plan-title"><strong>'+label[i]+'</strong><span class="plan-avg"></span></div><div class="route-grid">'+strip(0,i)+strip(1,i)+'</div></div>';
+    host.innerHTML=hd(tr('同一配时下的双向车队','Two-way traffic under one timing plan'))+
+      ctl(menu('test-plan',menuItems,tr('两种方法共用的配时','Common timing plan'))+
+          range('cutoff',tr('停车须超过','Count waits over'),0,90,2))+
+      '<div class="fine trial-settings"></div>'+row(0)+row(1)+
+      '<figure class="stop-figure"><div class="dist-title"><i class="key-0"></i> PTS　<i class="key-1"></i> '+label[1]+
+      '</div><div class="stops-by-site"></div><div class="delay-by-site"></div>'+
+      '<figcaption class="trial-result"></figcaption></figure>';
+    const el=k=>host.querySelector('.'+k);
+    const rows=[...host.querySelectorAll('.plan-row')];
+    const plans=rows.map((r,i)=>({source:{value:i},canvases:[...r.querySelectorAll('canvas')],plain:true}));
+    let chosen, forecast, sample;
+
+    function render(){
+      const key=+el('test-plan').value,limit=+el('cutoff').value;
+      if(chosen!==key){
+        chosen=key;
+        const plan=presets[key];
+        forecast=m.forecast(plan);
+        sample=m.replay(plan,0,true);
+        plans.forEach(o=>Object.assign(o,{plan,prediction:forecast,observed:sample}));
+      }
+      el('cutoffNow').textContent=limit+units;
+      el('trial-settings').textContent=el('test-plan').selectedOptions[0].textContent+
+        tr(' · 1,024 周期 · 共 ',' · 1,024 cycles · ')+
+        sample.paths.reduce((n,p)=>n+p.waits[0].length,0).toLocaleString('en-US')+
+        tr(' 辆。连续等待超过 ',' cars. One stop for a continuous wait over ')+limit+units+tr(' 计一次。','.');
+      const data=[forecast,sample],stats=data.map(d=>m.stopStats(d,limit));
+      rows.forEach((row,i)=>{
+        const s=stats[i];
+        row.querySelector('.plan-avg').innerHTML=tr('双向车均延误 ','Delay ')+'<b>'+fmt(data[i].delay)+units+'</b>　'+tr('停车 ','')+'<b>'+s.stops.toFixed(2)+stopUnit+'</b>';
+        row.querySelectorAll('.route-caption span').forEach((caption,d)=>{
+          caption.textContent=fmt(data[i].paths[d].delay)+units+' · '+s.byDirection[d].toFixed(2)+stopUnit;
+          draw(d,plans[i]);
+        });
+      });
+      // Put the two methods on one axis for each metric. The six
+      // volume-weighted contributions sum to the corridor mean.
+      for(const metric of ['stops','delay']){
+        const stops=metric==='stops';
+        const title=stops?tr('车均停车次数（次/辆）','Stops per vehicle'):tr('车均延误（秒/辆）','Delay (s/vehicle)');
+        const peak=stops?1:Math.max(5,5*Math.ceil(Math.max(...stats.flatMap(s=>[...s.perSite.delay]))/5));
+        const groups=Array.from('ABCDEF',(name,j)=>{
+          const bars=stats.map((s,i)=>{
+            const v=s.perSite[metric][j],vText=v.toFixed(stops?2:1);
+            return '<span class="key-'+i+'" aria-label="'+name+' '+label[i]+' '+vText+'" data-value="'+v+'"><i style="height:'+100*v/peak+'%"></i><b>'+vText+'</b></span>';
+          });
+          return '<div class="site-pair">'+bars.join('')+'<strong>'+name+'</strong></div>';
+        });
+        el(metric+'-by-site').innerHTML='<div class="stat-heading">'+title+'</div><div class="stat-axis" role="group" aria-label="'+title+'"><span class="axis-ticks"><b>'+peak+'</b><b>'+peak/2+'</b><b>0</b></span>'+groups.join('')+'</div>';
+      }
+      const signed=(v,n)=>(v>0?'+':'')+v.toFixed(n);
+      el('trial-result').textContent=tr('蒙特卡洛减 PTS，车均延误 ','MC minus PTS per vehicle, delay ')+signed(sample.delay-forecast.delay,1)+units+
+        tr('，停车 ', ', stops ')+signed(stats[1].stops-stats[0].stops,2)+stopUnit+
+        tr('。按双向车数加权，六个路口的贡献相加得到全程均值。','. Sum the six contributions for the route mean. Both directions are weighted by volume.');
+      root.dispatchEvent(new CustomEvent('cutoff',{detail:limit}));
+    }
+    el('test-plan').onchange=render;el('cutoff').oninput=render;
+    const init=()=>{el('test-plan').value='5';el('cutoff').value=0;render()};
+    el('reset').onclick=init;hooks.push(init);init();
+    new ResizeObserver(()=>plans.forEach(plan=>{draw(0,plan);draw(1,plan)})).observe(host.querySelector('.strip'));
+  }
+  const testHost=document.querySelector('[data-experiment="benchmark"]');
+  if(testHost)benchmark(testHost);
+}
 
 // Each row owns its signal plan. Both directions and both rows use the same axes.
 function arterial(root){
@@ -1145,7 +1421,7 @@ function arterial(root){
     for(let i=1;i<3;i++)stroke(x(i*T),0,x(i*T),height,'#acc0c9',1.3);
     const ink='#12334b';
     const band=m.band(plan,d);
-    if(band.width && showBand) {
+    if(band.width && showBand && !panel.plain) {
       const a=m.order[d][0], b=m.order[d].at(-1);
       const run=m.travel(d,b), y1=y(m.sites[a]), y2=y(m.sites[b]);
       for(let j=-2;j<3;j++) {
@@ -1206,6 +1482,8 @@ function arterial(root){
    document.querySelector('[data-experiment=fullCycle]')?.dispatchEvent(new CustomEvent('timing',{detail:panels[1].plan.slice()}));
  }
  root.closest('section')?.querySelector('a[href="#fullCycle"]')?.addEventListener('click',sharePlan);
+ let threshold=0;
+ root.addEventListener('cutoff',e=>{threshold=e.detail;refresh()});
  function refresh(){
    const site=+get('site').value,bottom=panels[1],plan=bottom.plan;
    const off=2*m.signed(plan[site]-m.base[site]);
@@ -1217,25 +1495,26 @@ function arterial(root){
      const sample=+source.value;
      if(sample&&!panel.observed.paths[0].rows.length)panel.observed=m.replay(plan,0,true);
      panel.current=sample?panel.observed:prediction;
+     panel.metric=m.stopStats(panel.current,threshold);
      const key=presets.findIndex(a=>a.every((t,k)=>t===plan[k]));
      selector.value=String(key===-1?6:key);
      el.querySelector('.paper-name').textContent=selector.selectedOptions[0].textContent+' · '+source.selectedOptions[0].textContent;
-     el.querySelector('.plan-avg').innerHTML='Mean delay <b>'+fmt(panel.current.delay)+' s</b>　Stops <b>'+panel.current.stops.toFixed(2)+' stops/veh</b>';
+     el.querySelector('.plan-avg').innerHTML='Mean delay <b>'+fmt(panel.current.delay)+' s</b>　Stops <b>'+panel.metric.stops.toFixed(2)+' stops/veh</b>';
      el.querySelectorAll('.cross').forEach((c,j)=>c.classList.toggle('chosen',j%6===site));
      el.querySelectorAll('.route-caption span').forEach((cap,d)=>{
        const bandwidth=2*m.band(plan,d).width;
        const path=panel.current.paths[d];
-       cap.innerHTML='<i>Delay '+fmt(path.delay)+' s</i><i>Stops '+path.stops.toFixed(2)+' stops/veh</i>'+(showBand?'<i>Band '+bandwidth+' s</i>':'');
+       cap.innerHTML='<i>Delay '+fmt(path.delay)+' s</i><i>Stops '+panel.metric.byDirection[d].toFixed(2)+' stops/veh</i>'+(showBand?'<i>Band '+bandwidth+' s</i>':'');
        draw(d,panel);
      });
    }
    const delta=bottom.current.delay-panels[0].current.delay;
    const change=Math.abs(delta)<.05?'Equal mean delay. ':'Change in mean delay (lower vs. upper) '+(delta<0?'−':'+')+'<b>'+fmt(Math.abs(delta))+' s</b>. ';
-   const diff=bottom.current.stops-panels[0].current.stops;
+   const diff=bottom.metric.stops-panels[0].metric.stops;
    const stopChange=Math.abs(diff)<.005?'Similar stop counts. ':'Change in stops '+(diff<0?'−':'+')+'<b>'+Math.abs(diff).toFixed(2)+' stops</b>. ';
-   get('observation').innerHTML='Lower '+letters[site]+' turns green at '+plan[site]*2+' s. '+change+stopChange+'Differences use unrounded values.';
+   get('observation').innerHTML=thresholdLabel(threshold)+'Lower '+letters[site]+' turns green at '+plan[site]*2+' s. '+change+stopChange+'Differences use unrounded values.';
    const pair=m.pairAtEntry(bottom.observed.paths[1].entry);
-   get('direct-result').textContent='Replay over 1,024 cycles gives '+fmt(bottom.observed.delay)+ ' s/vehicle and '+bottom.observed.stops.toFixed(2)+' stops/veh. Marginal propagation gives '+fmt(bottom.prediction.delay)+' s/vehicle and '+bottom.prediction.stops.toFixed(2)+' stops/veh. Consecutive northbound arrivals at B (48 and 50 s) occur in '+pair.counts[3]+' cycles. Under independence the expectation is '+fx(pair.independent[3],1)+' cycles.';
+   get('direct-result').textContent='Replay over 1,024 cycles gives '+fmt(bottom.observed.delay)+ ' s/vehicle and '+m.stopStats(bottom.observed,threshold).stops.toFixed(2)+' stops/veh. Marginal propagation gives '+fmt(bottom.prediction.delay)+' s/vehicle and '+m.stopStats(bottom.prediction,threshold).stops.toFixed(2)+' stops/veh. Consecutive northbound arrivals at B (48 and 50 s) occur in '+pair.counts[3]+' cycles. Under independence the expectation is '+fx(pair.independent[3],1)+' cycles.';
  }
  function compute(panel,p){
    panel.plan=p.slice();
@@ -1268,6 +1547,7 @@ function arterial(root){
  const resize=new ResizeObserver(()=>{for(const panel of panels)if(panel.plan)for(const d of [0,1])draw(d,panel)});
  resize.observe(get('strip'));
  hooks.push(reset);reset();
+ mountBenchmark({m,strip,presets,options,draw,fmt,root});
 }
 
 const draws=[[[0.3664610768773662, 0.8210864014353655], [0.9307069850749575, 0.5852346397215241], [0.6760082628717551, 0.7510861359060746], [0.653977021227083, 0.44088794650072094]], [[0.6663894900891519, 0.1630269250442964], [0.9084326003870912, 0.2760420857169059], [0.062264455768297755, 0.7028965119776898], [0.5498637038824705, 0.5731753491728956]], [[0.7026999415970624, 0.1759134757177041], [0.7408272764593938, 0.9142699692005747], [0.7809476738411479, 0.9089349807889405], [0.3292847426649369, 0.8746286615652944]], [[0.014482951200488592, 0.2107936139442358], [0.14624948287040218, 0.02333418992458558], [0.2783964222052283, 0.37083737732412136], [0.9781153522389765, 0.5541504939224751]], [[0.31102686971748894, 0.395674138489879], [0.9071691351112289, 0.14441384432900062], [0.5986796911418979, 0.1511182151170366], [0.4684083376053769, 0.6566099016166778]], [[0.9862712620040436, 0.4810335648899067], [0.6531022880404174, 0.023505913955975788], [0.9595121531310793, 0.18356062538226325], [0.2088733456342966, 0.4774287453328575]], [[0.3438875839179607, 0.8719024747865399], [0.6887418142701773, 0.8037005725226581], [0.8588942526779989, 0.09047199220519242], [0.5794598353975015, 0.40197300504474]], [[0.537701038358087, 0.5520348094355332], [0.15438046812706696, 0.938576308303646], [0.3076110897004577, 0.16106224496202448], [0.7729935556045774, 0.39149898770076963]], [[0.7791168056027012, 0.5032533387524948], [0.01069823807976178, 0.812549566596341], [0.4608132475071266, 0.07974161982296624], [0.01777455818288265, 0.14554992570377456]], [[0.18977039629006331, 0.25268349378922894], [0.7494611344217117, 0.24190408685371334], [0.8509201103105417, 0.15423276055786594], [0.9864217555888347, 0.461598649235867]], [[0.43923650239309286, 0.7153783866332131], [0.2266484449894398, 0.815014648567133], [0.2862811547478673, 0.9827650429138513], [0.87191269622582, 0.5388451963124551]], [[0.2331248752522439, 0.889827890525678], [0.8280842057430706, 0.16149603979558658], [0.5645562086650777, 0.7949157989068236], [0.9809060573260927, 0.47516743375847015]], [[0.5572843822709834, 0.13469978857360532], [0.2789671263365995, 0.1884963471549953], [0.7990169719783143, 0.2557246925635672], [0.04813411198377404, 0.6156652394226193]], [[0.6273506183184722, 0.5375279987695005], [0.8751454153797869, 0.6890505301137945], [0.5932249437502031, 0.5883106278739668], [0.9581814174001059, 0.7417194245567343]], [[0.41369197051555306, 0.06848735833967623], [0.5376488700094877, 0.3532098062224589], [0.31754377082212804, 0.510430115008923], [0.5320941157359326, 0.7291780362759269]], [[0.7636004847306762, 0.01560649516186019], [0.9075728171434662, 0.6489223714549154], [0.718229293908025, 0.4754088238454418], [0.7989934245559699, 0.8856834973222499]], [[0.4751042013987772, 0.33417489899635766], [0.6189486426374701, 0.8887306016640536], [0.3320781062944068, 0.529444686454378], [0.6175212519101789, 0.29723260723404155]], [[0.5257281670657258, 0.5839901967761556], [0.6374852890281997, 0.025959671919487004], [0.10424236821261423, 0.058617482958613576], [0.1210736267600423, 0.054372496628745104]], [[0.3223037859752017, 0.3091600932820182], [0.9943936063330495, 0.6827164368047097], [0.7459739734494404, 0.5955835001236798], [0.42533371669103015, 0.30337508565911364]], [[0.7157710832245711, 0.8652533481219298], [0.38612479704827507, 0.13950734511216634], [0.9872130503231668, 0.47411502459697186], [0.049591106282569464, 0.2887788108802567]], [[0.7396329880235043, 0.24078126943164668], [0.5920293699312866, 0.9936573952635112], [0.3580183900700562, 0.5449269616792058], [0.4214886487831113, 0.5870667137130295]], [[0.162289598962001, 0.8893399367176329], [0.3333827212817083, 0.8343964288165283], [0.31275398667374954, 0.1547105345027554], [0.0022896214717061936, 0.615359907721851]], [[0.483806126165524, 0.6346533794810493], [0.5965620872528046, 0.46646303618110274], [0.6110272357846491, 0.3956590229222474], [0.6129544543464609, 0.30140610041841887]], [[0.32947585029203086, 0.08553740742440796], [0.45070317965921636, 0.41947580491766656], [0.5887145106747288, 0.9052872408999014], [0.3073103848284623, 0.1258945717457166]], [[0.6548145743662412, 0.8590033769698879], [0.2276103831952302, 0.9850908402711105], [0.7573917122747895, 0.6221414030443818], [0.22356413686300258, 0.7846617840384943]], [[0.4886062434738876, 0.24337059782560333], [0.615092409265883, 0.9576790481493119], [0.5388977647302342, 0.8411962619075382], [0.4242118133360204, 0.9922224583890094]], [[0.7731483147285974, 0.10105445846971495], [0.790119797465006, 0.3483489481186228], [0.7246835115927653, 0.525030275504517], [0.12699348390927157, 0.40985943630615573]], [[0.22010420204382342, 0.6776571738208674], [0.9734103321399414, 0.8875689723715647], [0.6155511036303913, 0.5616954029899167], [0.42766780676349414, 0.7415426179211152]], [[0.594951473010319, 0.20272841033397548], [0.7948546891839642, 0.5332855274229077], [0.590070421482817, 0.0962906406614521], [0.37088671711268073, 0.7394706264011545]], [[0.4179106452111354, 0.9767368315820533], [0.48995691841308375, 0.17274568923988742], [0.4542437854138981, 0.6386752297100029], [0.2181640006302823, 0.6931780790249001]], [[0.23220037663672854, 0.9062470336890717], [0.3867081829400387, 0.2880258012021901], [0.16471927345593418, 0.5686434736577924], [0.8965580368813322, 0.9357882038931664]], [[0.6715987160465957, 0.40929997789513406], [0.693060603135971, 0.9249600276417688], [0.07072647273103716, 0.13249589333768386], [0.008266461020792315, 0.5697806021715701]], [[0.886454429475073, 0.3926556268246616], [0.7258398751665376, 0.14840953596740125], [0.45242755402631984, 0.6937345388742792], [0.3058169591325497, 0.7479700809516987]], [[0.8400466600063169, 0.3317143470977466], [0.6211070152501269, 0.48910031848095414], [0.11012413402073362, 0.04239697920821217], [0.794394341579653, 0.911414148007213]], [[0.9032364966784147, 0.049616793044882423], [0.10203646091453156, 0.975880665599166], [0.2641097058960006, 0.8494013261492145], [0.507169914713108, 0.5701600240835331]], [[0.44375701284759483, 0.38122768802181173], [0.6632912536211283, 0.671862773557718], [0.4833424945213788, 0.06814458418815683], [0.9266349942763193, 0.9489476426237364]], [[0.31129197183619184, 0.9355993647179683], [0.2939631955525511, 0.5373664855428343], [0.6476758041736062, 0.32221977676540625], [0.5951683000884825, 0.012641448894930352]], [[0.8007093747338426, 0.8646381029681213], [0.5357845276720709, 0.12899810529418065], [0.8018971418603211, 0.2909779512404588], [0.4896493088180104, 0.6317825400295909]], [[0.7928235824887647, 0.3918120379049832], [0.6943828901476762, 0.738773135449441], [0.8119799643671114, 0.9135516457701517], [0.9259512298151787, 0.9942732331670299]], [[0.393413782111694, 0.43835355929422193], [0.4742142596711213, 0.29997793827022934], [0.7234874846136837, 0.9927420208917606], [0.7001686741051137, 0.010550614152132876]], [[0.8089469513514825, 0.31642533879388335], [0.7340440954966847, 0.17296809644147693], [0.2191481661859035, 0.20079538772065042], [0.3041374291697819, 0.4028513392723667]], [[0.8454759416521053, 0.44671111465145796], [0.2179374467490972, 0.8057329646961637], [0.9816888839733443, 0.13109857654317825], [0.03399933119824572, 0.04868326361455122]], [[0.10671004743358181, 0.11157763382584507], [0.13064190273724718, 0.1814282631879427], [0.5299073309546128, 0.30954092028599856], [0.39899945947370097, 0.41256560407611]], [[0.24891571145360225, 0.6752598101136111], [0.8728687981731015, 0.4340594150251289], [0.9847860498009808, 0.12144110371684635], [0.25319861717112513, 0.2864273162513711]], [[0.4306412856802183, 0.019132102700235687], [0.5133960152293684, 0.7665404240206845], [0.8282135269190795, 0.7342682406436774], [0.7391155667225757, 0.11576479634769132]], [[0.9335887998959611, 0.0015175110767058353], [0.03988712093590485, 0.6361448550772145], [0.06239566842680988, 0.9654796036753048], [0.8078809949103238, 0.7331062706272912]], [[0.5017447539061068, 0.32083150391350834], [0.5482447954905773, 0.07020970783762726], [0.46257145069309824, 0.7521104888703378], [0.7456926142768118, 0.47468804660070374]], [[0.8918146372928495, 0.7604539284937945], [0.38026471399964235, 0.8749579967336566], [0.2287003038907045, 0.9032563592732085], [0.6211582760125413, 0.3415459829004083]], [[0.4294443105729443, 0.7931206499045883], [0.3471079079782283, 0.88693691193942], [0.2260653698065126, 0.84199318445014], [0.10239783992619977, 0.950038019211928]], [[0.7235354489355625, 0.7413746876645535], [0.32868782883119485, 0.8092319304433531], [0.6447236134625122, 0.5757518308809443], [0.3723644417792894, 0.9099503154356186]], [[0.07536166817844436, 0.25100788386560713], [0.28723096181233987, 0.2350903308726099], [0.7915658640249461, 0.7815535154986399], [0.2266506657796581, 0.47506807219180747]], [[0.7805908667423584, 0.573558171309574], [0.6470186349170579, 0.9741171674251853], [0.454512046546207, 0.46190919763941896], [0.031632159711343144, 0.4917715607486407]], [[0.2821736676249249, 0.7206654666932084], [0.5516645981875592, 0.7011192929000465], [0.7046943942079712, 0.14624807293295283], [0.8863451569584574, 0.280959250525335]], [[0.6948929351552849, 0.9304689841683593], [0.013403054339977127, 0.6129081331289498], [0.661123093557141, 0.1209977198829496], [0.08050027302187923, 0.15181190632804742]], [[0.790337002130694, 0.06832701989685674], [0.3049859668739202, 0.19899642615837154], [0.6287904669861821, 0.5846562954418881], [0.9873193459030885, 0.6462180122183683]], [[0.8001155977912224, 0.49168368490293635], [0.4230349687240126, 0.19656887630139663], [0.6923163839375605, 0.8193106172885574], [0.5010327321379916, 0.1430295012188938]], [[0.5404970296883468, 0.6998512107275229], [0.28133094689674776, 0.6198127945715021], [0.343622769531599, 0.43313749306876115], [0.42099589173119234, 0.2907739854599155]], [[0.9257737658239495, 0.051693142159854766], [0.5122737376480603, 0.39199081026960714], [0.7616988203291428, 0.025312063340765856], [0.9331911606024584, 0.1020317462974476]], [[0.7363753354075124, 0.2949681378055543], [0.24600897364882424, 0.6337896034077553], [0.02631589839947035, 0.6238381378875923], [0.24484197392873264, 0.7662758738929001]], [[0.47962262971391645, 0.9907893156303651], [0.24787350828220212, 0.49183726465463584], [0.8006394859842053, 0.5863668067073431], [0.013331681687401398, 0.9803413348721481]], [[0.4879685156591077, 0.9417826435494013], [0.07708599240499237, 0.549582235420568], [0.3239629946362953, 0.9215647623164887], [0.6606570275580768, 0.9524301827465899]], [[0.46028470332822335, 0.23823500418533694], [0.15920288663389115, 0.27035514105589187], [0.8023483157172102, 0.6259485854913431], [0.7274970540357062, 0.7134091180642236]], [[0.56556666673366, 0.8016078648565748], [0.6265309636355272, 0.10783333549403984], [0.009584449243936755, 0.9326137476506454], [0.44997697630711253, 0.17977027718743477]], [[0.16559458654837722, 0.3673436796826669], [0.4692141267727967, 0.22723582657220032], [0.3526369809290636, 0.048026783366457604], [0.9309378912262976, 0.5880288938038535]], [[0.24252430507499667, 0.3307981171898292], [0.5218319170785176, 0.21284187340060867], [0.9894410567439215, 0.2552668374723398], [0.6377697779279203, 0.6413627252759228]], [[0.8160509491571718, 0.8015169301641276], [0.9625432712513654, 0.7020287138910535], [0.4103924113766071, 0.2699900839839877], [0.1756351204682488, 0.6408069680624049]], [[0.3787436878298035, 0.004993528433892558], [0.4491810065115318, 0.013635355205702249], [0.0010911389625284373, 0.5217870786018559], [0.5512177422113335, 0.2585491457441671]], [[0.7008994033462977, 0.6480461062945597], [0.0015638185071916721, 0.04179023407060678], [0.21938834706259625, 0.9767557264882347], [0.11997719123344652, 0.632892797312518]], [[0.4893460749304346, 0.8049780177077996], [0.6262595381768501, 0.5956020777472281], [0.2472751732635875, 0.7045101803731959], [0.9919724876949733, 0.04211196644553028]], [[0.5600347145290947, 0.5291415237872964], [0.9394504156319806, 0.7444597575435811], [0.7429897043595651, 0.9658398207101266], [0.6460331903092961, 0.6656541678106667]], [[0.8835955008287996, 0.9914712689875658], [0.4886631662652944, 0.33760388956007836], [0.08878435795838535, 0.681447578205732], [0.04296372085064182, 0.21407112405684092]], [[0.26476091310290506, 0.17924033528030447], [0.9331649299959408, 0.1785063227269078], [0.05865591719495877, 0.2077091685101098], [0.4454152609975456, 0.5773271466458322]], [[0.9927450215775556, 0.5741771264261694], [0.3411901155267568, 0.10030579834028375], [0.4078468657187573, 0.929006773813673], [0.10698509121098487, 0.21208744092179854]], [[0.3286179004318104, 0.2902850853489165], [0.5692508108435862, 0.36218776493431737], [0.714792345228494, 0.2640244226408942], [0.9688345040322753, 0.9625356627723166]], [[0.0294705856100399, 0.9110831841435272], [0.552117333285347, 0.28442383007222527], [0.4367762581434016, 0.9558685421010206], [0.2904455679268738, 0.818416004148417]], [[0.1514736516056322, 0.10772880971617727], [0.7317832252972536, 0.9510139665997723], [0.374004069244964, 0.195085032930978], [0.1875491607885693, 0.7667014726824691]], [[0.860441461427402, 0.5541791399341662], [0.664840464971058, 0.8098301374411685], [0.8285813508465243, 0.684616634053845], [0.4429530524350864, 0.8466392651057876]], [[0.95016240912839, 0.7262612441473736], [0.19715654762875234, 0.2469954600871881], [0.15102378827490115, 0.4679316946646419], [0.5742489839346053, 0.35501477534021664]], [[0.6174308345403683, 0.16525956244016748], [0.6540096551129218, 0.04673674478820122], [0.5570792641624519, 0.00809650419428054], [0.7790015722434663, 0.566704318651434]], [[0.8642570978291336, 0.5472829326093355], [0.5217191400858014, 0.36545075932969684], [0.41560443247598944, 0.743589497860849], [0.32321646452040786, 0.4908011969293723]], [[0.10252907187013505, 0.24126116589720614], [0.37384194855431185, 0.45288941616756395], [0.9843277710847971, 0.0918794613711379], [0.2915511874661042, 0.13719048886389107]], [[0.2340942105522016, 0.48326465739281543], [0.2840157417853918, 0.3064416464401304], [0.2895774069806739, 0.20540368339805626], [0.3199215308582456, 0.8653213462455401]], [[0.26112652761481825, 0.9029755252928758], [0.20924884275547384, 0.18135348392851414], [0.7819133447003668, 0.2868874281506516], [0.6837969144383357, 0.09135976122620793]], [[0.7500652771747238, 0.8883040831316631], [0.6253598664272737, 0.9406663231174931], [0.04848023831299819, 0.7591941877900503], [0.2569339881077626, 0.9999118179325934]], [[0.32667413259150113, 0.928002117181453], [0.3562219785765468, 0.27606572498905046], [0.2241482715202887, 0.48816593904899797], [0.5096000309676907, 0.7959469396445621]], [[0.6385290294459005, 0.18183279547326658], [0.39205679209258504, 0.5304407438453743], [0.039960774597965765, 0.5880586045749736], [0.6043478250189344, 0.2208169452794917]], [[0.40534684048901637, 0.5802334699127384], [0.08844009113902263, 0.6059474248922457], [0.07802824167503897, 0.847551354046895], [0.2087700047073039, 0.4191969882963391]], [[0.10747223468178146, 0.07600631380716971], [0.49667298148981553, 0.567007664639321], [0.14263269760637232, 0.8303815530258523], [0.4441363129529824, 0.8442680687322999]], [[0.04926697170308114, 0.8607445659401991], [0.38002429446773467, 0.8474709318763356], [0.8020003015009685, 0.1846896078808703], [0.7335158033049551, 0.6389750738521102]], [[0.028476915029554073, 0.6007831528469348], [0.7490265433141666, 0.6589327908204717], [0.45481183626338173, 0.9256197414063614], [0.6344489727692249, 0.7926371430860267]], [[0.5801229392848356, 0.7406461735580339], [0.4457989203770961, 0.31672787731333774], [0.5580777264295563, 0.5879289093259226], [0.49071964998103756, 0.533964056322544]], [[0.9597270847371303, 0.45372570076891305], [0.6005080366829967, 0.21269099089426458], [0.668283546406434, 0.9711277679967241], [0.8859752040834931, 0.36829138894119373]], [[0.8310457648979724, 0.8368390159678398], [0.17557778318413408, 0.9801155829176325], [0.46228854890588045, 0.7505253121552535], [0.9224396841401383, 0.8964136075745835]], [[0.8439997675180261, 0.11619732481982759], [0.8470660497658595, 0.6605137140234801], [0.35710026292597574, 0.18080348094192844], [0.046066614269221984, 0.5499337987875023]], [[0.04866655280288923, 0.08679531892011472], [0.4600032412468591, 0.3303214190273597], [0.883201409661803, 0.23832858844640525], [0.4012190291815956, 0.794117886687912]], [[0.9833159687876508, 0.906270140192793], [0.5455674152230723, 0.9132477444644178], [0.2799673374380022, 0.6940807545954016], [0.691181909328864, 0.980410710985298]], [[0.42266236449350614, 0.5931877129256606], [0.3550685328408001, 0.1332817636564987], [0.9719250144811056, 0.8489871031914865], [0.6718436583152352, 0.7289522954719623]], [[0.12679254808192142, 0.7532216527214756], [0.7282424834162009, 0.3701948914188916], [0.13311603925393656, 0.2505869206723089], [0.779701636088848, 0.03206641504479679]], [[0.01228444435552356, 0.7695976535296306], [0.4223064426245492, 0.36869742422778273], [0.4479986727259041, 0.1897452983073371], [0.12129367008849667, 0.36830291345068944]], [[0.7002952866346509, 0.3669293017754105], [0.1891973591552344, 0.8695634325760514], [0.3450122863176148, 0.015888860092680313], [0.42146101387118395, 0.6745648699359252]], [[0.374333642994097, 0.11546734690150962], [0.05907115676546215, 0.26926830985585004], [0.7643032716062998, 0.30954472251814824], [0.6040725694952218, 0.7722368396314233]], [[0.3142481736377921, 0.5348793282698332], [0.23837637268477907, 0.8507143270196806], [0.3682787756710003, 0.5588171191406547], [0.4348200105357154, 0.12620615122637835]], [[0.49309517044189, 0.002162726738427323], [0.384913154160341, 0.3536493949184193], [0.5846046518142515, 0.5589895465094763], [0.08513560364900097, 0.47855492427898205]], [[0.32828418559593164, 0.27642662983674005], [0.8669831469974272, 0.907683087692245], [0.7197004349887143, 0.7876122197212236], [0.6306834859660899, 0.35232349236419247]], [[0.27720359841611997, 0.06466400146927775], [0.2431454758119702, 0.591340426566796], [0.8773801694727058, 0.8097563959232587], [0.36945261469239554, 0.6568763414650804]], [[0.7788692598177881, 0.6947186238527802], [0.03469720590171499, 0.25656191971849096], [0.7614730310466393, 0.991570185490294], [0.8228829593923718, 0.3661641518218355]], [[0.31473528842732723, 0.3351131852372313], [0.31527651060632955, 0.5644625354738865], [0.46656834404292724, 0.11708231256574997], [0.19763406107929105, 0.15187291854822726]], [[0.2305609355911058, 0.14516397160754313], [0.1588611024515746, 0.6927303096339482], [0.93172239068855, 0.5130372338228162], [0.7525746636996112, 0.22334891037667026]], [[0.1252143799166845, 0.9275277853706163], [0.7334531254550112, 0.6041186611012715], [0.8952059382335543, 0.13802916535276488], [0.1352699156043461, 0.5832212486746654]], [[0.26378295120928075, 0.40949958434223865], [0.3049824645350634, 0.2651926560799899], [0.42881861094603824, 0.6908661435523064], [0.8898524698160984, 0.6990649905980877]], [[0.7206396548564451, 0.9354934270750875], [0.029351787378495198, 0.5256976551362873], [0.024899539182304697, 0.6160242092842226], [0.06258861615041378, 0.28195470263818534]], [[0.13698191852631636, 0.19545841414426157], [0.25840228256389464, 0.46115548222441216], [0.6734370503351779, 0.208985113366565], [0.2648728405159595, 0.48997952434086856]], [[0.12955382144521288, 0.6770223496346529], [0.3543516471258136, 0.01127584570868978], [0.5323109100389661, 0.7040247393544492], [0.677913409423929, 0.22448483753309367]], [[0.03281973642331937, 0.03799965849280096], [0.9760063645318747, 0.5703220923181775], [0.15997647347025823, 0.825206424312403], [0.216969299360118, 0.6036564107623449]], [[0.666288733058734, 0.22298604838968838], [0.92574459769269, 0.3121230044479322], [0.11104205100128339, 0.05322691305362903], [0.3596640042655693, 0.12868947254297347]], [[0.961379049175653, 0.005428718870326921], [0.5315667455033107, 0.5068469242756211], [0.001579430206328225, 0.4302077295415154], [0.41396626391762925, 0.21894283363263012]], [[0.24857957955088328, 0.0740741116464958], [0.43334244523799037, 0.3024863512092145], [0.8454696179099278, 0.36500165574464716], [0.5142330742186327, 0.11417221742909478]], [[0.5227568040058123, 0.15092838480215243], [0.318369909066466, 0.026719122784429117], [0.6385604282458767, 0.8231047520556711], [0.7292685502445266, 0.19123262116680995]], [[0.9210047660467198, 0.012117296700889901], [0.5757496078244181, 0.7968735851403346], [0.4588189491250586, 0.6041328312938222], [0.5594741185723676, 0.896981468307983]], [[0.3746016455718818, 0.4347320733162825], [0.9181982118712134, 0.2581004122057139], [0.3711713592865554, 0.7974721435563729], [0.7122446567893811, 0.4903371279306489]], [[0.1437734541139608, 0.02921667150691387], [0.27816316391868623, 0.15849923904808627], [0.971773274781841, 0.2541442637258342], [0.8319840427543559, 0.34120525675895097]], [[0.4457706303127983, 0.3675304792934736], [0.6553861101270229, 0.815296896649867], [0.7741490189502803, 0.3872846887408977], [0.5275162317617513, 0.7663884192851977]], [[0.8591076157758035, 0.2381998221002365], [0.361267402202185, 0.5944066871096075], [0.5262124259644264, 0.3145681610926335], [0.2628726794744304, 0.33038221224661624]], [[0.706234170428532, 0.9624770466097268], [0.710980886350075, 0.6738778808850692], [0.4247382964659199, 0.3508048671833015], [0.4468016188134316, 0.9528332663344246]], [[0.04862676399422905, 0.47116535730058673], [0.2477449119778885, 0.7846787201701064], [0.5971956424504999, 0.8251993161524888], [0.887190096134909, 0.8842156067595079]], [[0.924476129385732, 0.8774309742005272], [0.9664052607177334, 0.493668838053984], [0.49410756637593733, 0.3425169014503685], [0.6954614181281142, 0.6581465487404714]], [[0.7922333962611049, 0.7416498758080105], [0.8823438132800104, 0.2878849714044003], [0.05326627838260989, 0.8589427769819666], [0.8108410597808905, 0.30366350856112223]], [[0.31487426769854887, 0.8111702030528225], [0.13061935479602926, 0.9672420807283952], [0.34630365331132074, 0.3221032150328157], [0.9537976357183781, 0.18462221154439273]], [[0.7891387582495366, 0.9399538490198183], [0.42064123277178245, 0.17641294243955696], [0.2044876583616625, 0.4043844129468033], [0.22819278243601127, 0.33602883738773726]], [[0.37888918706770314, 0.4956189647563257], [0.16833500247556266, 0.04874193372317315], [0.7967402342118154, 0.15149553952269135], [0.3726697005638272, 0.20010202279306144]], [[0.9128886228874776, 0.12820104012091527], [0.5404191656417026, 0.8436934738712455], [0.6762749620857091, 0.8078187363465851], [0.19438246724277908, 0.3295872275368038]], [[0.8338219344344082, 0.8142788721755683], [0.05213627749594474, 0.8303184936514033], [0.4296523645267297, 0.9318749011866894], [0.7479811315753896, 0.7272736288161722]], [[0.10356497927862751, 0.6199548465912581], [0.3684611081400807, 0.4606513685994579], [0.8488770684683576, 0.639243958457279], [0.5260632432844689, 0.6886366321016567]], [[0.5875203614735685, 0.8697454715068269], [0.27748055987823117, 0.516901334594565], [0.005277096066931497, 0.25133270499236315], [0.034574344441803406, 0.6499123013578173]], [[0.8644954745172937, 0.06862514426963617], [0.08646841932679228, 0.4409758756518667], [0.6679707050936018, 0.7270303558751168], [0.39807532221370745, 0.7392609075793323]], [[0.8614145159284984, 0.005637036018946939], [0.22726128084311514, 0.8565405510225486], [0.04442547052405765, 0.5080147085989515], [0.6003006755807282, 0.5161059378693116]], [[0.5097903953940776, 0.8733100917931079], [0.13381865548729222, 0.625767197579222], [0.5645866177104077, 0.6547525219335791], [0.19853926818578593, 0.7722814457331243]], [[0.5497842376283723, 0.6919655534248939], [0.6815308036206713, 0.8145334303615677], [0.04789969749951928, 0.27358487132549303], [0.11793921754753423, 0.7419115363656291]], [[0.2040640594369153, 0.8165062489518624], [0.7094095764786805, 0.6847055705114322], [0.014637746211934144, 0.7684088858663441], [0.5251230945919313, 0.31151205193199727]], [[0.05974159911085819, 0.5854253730092698], [0.10779042793342475, 0.06332284556644763], [0.1877555081222284, 0.859969989561523], [0.22321085209309222, 0.4148784308345498]], [[0.8259437111866329, 0.20136561452172164], [0.5680811369399306, 0.06107761422492641], [0.3245005988989178, 0.7915739811249106], [0.9360599909025914, 0.08033175764123446]], [[0.1519563007551209, 0.4060291129753242], [0.29150789031426605, 0.3326230586493406], [0.15332545716624968, 0.8510603013904272], [0.5390539940884471, 0.4704697454077582]], [[0.4261687816237504, 0.8646542826720552], [0.18966864198984568, 0.32328384919120157], [0.584018566477606, 0.7670089793138177], [0.9558882923755526, 0.5505476075811488]], [[0.3269281357112457, 0.4055128580640355], [0.478461806932042, 0.8447009225539932], [0.894867116578531, 0.9279730573561003], [0.04663158542262669, 0.8332964587721475]], [[0.2566429731267307, 0.2354509179006199], [0.08191670582723942, 0.5046938393491238], [0.6540216715429996, 0.07115560980409819], [0.5472531247011648, 0.5389606858650035]], [[0.21347751220953215, 0.0885235231851702], [0.06368318949072693, 0.11838489971249377], [0.4008845517980717, 0.21824304117023985], [0.868628169535917, 0.2715081206298603]], [[0.378285152775508, 0.13965709981142815], [0.4277037897662944, 0.5557634675180213], [0.05251645592840681, 0.01524729145451087], [0.11493043149567528, 0.89446829602846]], [[0.26763774601452595, 0.5253319816281743], [0.4534632037591978, 0.678818810480374], [0.6237262317792525, 0.5888709855072826], [0.07833065428021835, 0.28090540835692945]], [[0.9198202343504364, 0.02325308564440498], [0.49037173572980963, 0.6464885970763615], [0.20081048191223805, 0.6783422441462073], [0.6977031360768338, 0.9583582061308589]], [[0.7587580463605581, 0.5636455922151807], [0.9896323382685634, 0.2779549718375707], [0.2953052417872164, 0.6806095570477002], [0.2467616182759752, 0.9338664299691035]], [[0.044688477498031176, 0.8345643148109941], [0.6358935904221468, 0.23926362438328375], [0.5730264904617467, 0.2267045081302247], [0.42616778858175464, 0.8652001456102043]], [[0.14450166760069316, 0.532557093614795], [0.8714403850321246, 0.7542642601366488], [0.2153652807478399, 0.20441539176802603], [0.7217859464435582, 0.1084409591494172]], [[0.6765948243492926, 0.17415125293459544], [0.39069555186348515, 0.44035620919532603], [0.4384188698410635, 0.7146639122969785], [0.8691097002374628, 0.924605764428443]], [[0.6610667360252063, 0.601170377688298], [0.04596093263522927, 0.9145890881737536], [0.44592875647696695, 0.05805868997184238], [0.26254905474189927, 0.8430609076867472]], [[0.9695089995400598, 0.28463719894448325], [0.6107358033940018, 0.6928325096325406], [0.266796127499513, 0.12369547049963558], [0.3382766444131726, 0.26948743970767974]], [[0.36960882768570036, 0.3514616282729178], [0.4251402673405441, 0.43575106594311863], [0.10959302558024797, 0.7892270011781811], [0.5736979321278527, 0.37773972344297746]], [[0.22355002191344564, 0.4287048021718287], [0.33749106081047964, 0.2789437715296973], [0.251285195703728, 0.5268815069517693], [0.5781711926353397, 0.31797954494999703]], [[0.2725578626760038, 0.6357683113807877], [0.7383387141794819, 0.032194675451674204], [0.851872929929824, 0.19013778220438438], [0.2899550478806663, 0.2792676040255019]], [[0.8008892921793817, 0.034749036564085456], [0.8987053634463227, 0.08557990549360295], [0.09559485269397183, 0.2312488496801387], [0.7925212622895923, 0.9187696830669704]], [[0.47823815943352666, 0.2850084360096484], [0.06207682231056211, 0.6467970858879457], [0.3547514850698057, 0.7617348844772316], [0.31808926379769986, 0.09644097356192272]], [[0.9263361485893724, 0.2392885556126686], [0.8469649502966338, 0.8407744202327839], [0.11363261943836234, 0.0881157963207716], [0.4561232976613512, 0.5897264971301386]], [[0.24207713060571812, 0.2925813293458014], [0.8751180883898874, 0.6527026409542785], [0.40164857340372706, 0.08831624230005775], [0.8777913669668174, 0.041844307498385636]], [[0.8601347811355097, 0.7198533337090979], [0.49992818061504296, 0.2487745118316711], [0.8745337549978437, 0.13762780095477423], [0.35484661047821586, 0.5588949819533662]], [[0.4092496936294352, 0.49472185514054934], [0.3141783874396137, 0.6632159313277354], [0.680220785792357, 0.39136134160564195], [0.5460306726862147, 0.12563317197962431]], [[0.8339881973552167, 0.3372166025834452], [0.23868032232241576, 0.18200373751815113], [0.9119791083759297, 0.3129753789605846], [0.7822967877536741, 0.023029416159649707]], [[0.022360605783310672, 0.4968601987673962], [0.31572307866501936, 0.649711282361265], [0.8960135947187906, 0.011916093327814292], [0.46303054305845903, 0.19312700683761108]], [[0.8164595418125143, 0.2960389640911577], [0.811825348967931, 0.9881137869513514], [0.6530820089325831, 0.7129129739584803], [0.665697563654642, 0.07327781695746527]], [[0.2907562899480719, 0.7669747166681119], [0.31880146990797664, 0.43463231857323303], [0.10251759986793374, 0.6412944417785935], [0.7286229785292313, 0.027767328221695697]], [[0.5381319457834013, 0.5028758029357205], [0.2907417455587681, 0.2014255737633055], [0.9017405512158303, 0.42815450923962683], [0.8181908148693685, 0.5222923816634291]], [[0.11457710136398636, 0.116924264795913], [0.8305121220086557, 0.7528675775223792], [0.06546088130225691, 0.8674832459181915], [0.9045365047560905, 0.38619570964012695]], [[0.722044216323068, 0.4194469731524886], [0.5255549827677408, 0.7185407042446896], [0.7904094903780534, 0.18217553870951453], [0.08319035554533016, 0.21522163124237603]], [[0.2547815329401265, 0.9568331770884893], [0.44503741530234586, 0.5591503302785944], [0.7317911456293451, 0.5740618127233161], [0.9822085504441733, 0.9189704522988317]], [[0.3189931051658521, 0.6621727360301183], [0.2297275978449812, 0.14306684001670855], [0.16261716764981926, 0.37234325259502254], [0.4363105876063458, 0.6107722326939989]], [[0.7934721954281259, 0.8705196349445989], [0.9814334969542977, 0.3265223977446138], [0.8765419676147307, 0.6558774619936457], [0.4168986817725161, 0.9302083362426912]], [[0.05305551347757964, 0.6324819045310173], [0.6232699410672258, 0.3118538869758357], [0.500341636723672, 0.7667717481551928], [0.04733676158029576, 0.3831349998994622]], [[0.08542625856539221, 0.10860001018863041], [0.18827808230092646, 0.9507809142071252], [0.6155569226493155, 0.8749392024863583], [0.3548579443669173, 0.8179365388386445]], [[0.891973316853645, 0.225508961039932], [0.7241722398936778, 0.5850683758743094], [0.14494048382205527, 0.606474332529643], [0.059236572339082416, 0.06059531505055882]], [[0.45367830325264924, 0.30211624458369946], [0.3405877417803743, 0.9339520795148865], [0.6484782264235135, 0.19696336261712521], [0.22545076700697875, 0.3374168757187489]], [[0.8299954421831547, 0.5391037817554618], [0.49943141315740003, 0.47737180203482577], [0.3369253823879681, 0.511317600233831], [0.8657535343242301, 0.7227573585106957]], [[0.019480433859432433, 0.3740482629368923], [0.4301263469111475, 0.5855416467695331], [0.7945867573063883, 0.8828476926890768], [0.5825477486215476, 0.8320779725666754]], [[0.38835331017704455, 0.6803293855331607], [0.32993121734334063, 0.163843944778286], [0.3844367010668207, 0.967931300487759], [0.20683663604890712, 0.05896757001698716]], [[0.8050978484203354, 0.5362968539548023], [0.9980869119912148, 0.46272838607692357], [0.0729789538054687, 0.5261166543625454], [0.6403895509900978, 0.34778599254404763]], [[0.09026464234335274, 0.08710561258407379], [0.6957425686843446, 0.25130016068629757], [0.7611113663330354, 0.1442739782127329], [0.3836375642409793, 0.16298168574024818]], [[0.2027748353797405, 0.27447373046329204], [0.41202227739786945, 0.12736692197040522], [0.45430575812512, 0.9902150396677737], [0.5354734911757186, 0.5950326926967103]], [[0.22530652644711846, 0.44428968351248643], [0.3084577314572513, 0.8358126118997093], [0.1358296896039396, 0.9957160293880718], [0.606297089216303, 0.424775006378882]], [[0.4025319697177331, 0.2603755909622224], [0.5053610041806368, 0.3453423230178351], [0.3637726156436486, 0.9779900975643995], [0.8470536396123107, 0.9602478912290557]], [[0.31599546991038086, 0.6643326063434325], [0.5415127774186563, 0.060737379253640755], [0.02549564979862884, 0.28015267869521776], [0.3362498052346985, 0.9149494806782091]], [[0.2073096315845967, 0.970779853750198], [0.6504571235590784, 0.9015136346455479], [0.12281338671183184, 0.4872888794366762], [0.8410647875438579, 0.45934230359175054]], [[0.6978708928633008, 0.9016220947075534], [0.2883109483629588, 0.8997088763838463], [0.6202929399312463, 0.9150700487943149], [0.43855867562057294, 0.4356501585944287]], [[0.5614468993128111, 0.09310083470931008], [0.9661664824552323, 0.6677118939593623], [0.11167490722417883, 0.4052140776424328], [0.9950485994250975, 0.29121843761061716]], [[0.128035736298592, 0.9161124899477103], [0.9734643225341663, 0.33575671125178574], [0.6747468191169914, 0.5210388195524717], [0.9971437614108681, 0.1723243859765391]], [[0.4353455450038506, 0.1608609231573933], [0.8823669459596963, 0.9155564719242294], [0.258448110090578, 0.24123669087563615], [0.37603063367840495, 0.8856448225355189]], [[0.33365976613821013, 0.008126892020173804], [0.7760719033259221, 0.7899140350092533], [0.5816970032664721, 0.24878368558729624], [0.5459305079279372, 0.6474850614707894]], [[0.6186273801125179, 0.27094886378327565], [0.07232745655575945, 0.10780812129307815], [0.5851482059170771, 0.507744452957964], [0.4632803110249497, 0.08036633151789085]], [[0.33858513318873573, 0.2612647172527598], [0.26376081697496323, 0.49760759947218935], [0.37420386022389707, 0.896389358328475], [0.513615470108747, 0.29275647879884603]], [[0.24868403722103405, 0.509414295610275], [0.11086908915452653, 0.6805951690367903], [0.566234166292449, 0.07435288472506174], [0.5961681070070343, 0.2987141689726782]], [[0.27201766274611683, 0.806994585958262], [0.7024008567564877, 0.5304068283965799], [0.11752513824874045, 0.6143200181287073], [0.2961022006678048, 0.5637769650855607]], [[0.5520241410308366, 0.6949397572045757], [0.5341152353805085, 0.6086180751007881], [0.3629836176967113, 0.11902342884598327], [0.33308389968198515, 0.5579229357366107]], [[0.19622002644078462, 0.05967765005015224], [0.35082441621513616, 0.545438781914758], [0.858234624648309, 0.04326178119187829], [0.8043030396952514, 0.6104123285338905]], [[0.12402451359745548, 0.7034526121732041], [0.32267084705574267, 0.8142376252059743], [0.057143567868011114, 0.6208890875777279], [0.42151460608548463, 0.575334905050455]], [[0.45396920958329656, 0.607690662812835], [0.42634424011862393, 0.31688238325215623], [0.6787373907467877, 0.0033982663931027], [0.7983135226454905, 0.946132797225243]], [[0.15596780597387372, 0.22881146027211863], [0.5592060661857763, 0.4804136815069877], [0.23604800938362402, 0.891493107398271], [0.09045932961361525, 0.8002710269835824]], [[0.7662725088036066, 0.3746885630762129], [0.12312390790445638, 0.38140571205847784], [0.9192968913752114, 0.9407672623955498], [0.7948730644622894, 0.9544503692261014]], [[0.6727331597579674, 0.37745791433693876], [0.0627749909270715, 0.8365373005811431], [0.510676802950978, 0.39128919461676814], [0.5391434158496197, 0.11327021647895086]], [[0.7306350581736127, 0.6002072435616331], [0.39405609593524005, 0.8226721855557448], [0.8312833657394413, 0.4279301851813174], [0.3857161022603518, 0.299310425076023]], [[0.9771036653898456, 0.3944913194349048], [0.26829286269926556, 0.7727163290581462], [0.8940962823523646, 0.2005310022617709], [0.6905124479602338, 0.8038619496604572]], [[0.8977579000496186, 0.7086116281805979], [0.491735438176074, 0.7765888692841256], [0.8651771428502416, 0.39172491719462954], [0.22295907702686812, 0.44092035303785027]], [[0.19302814292310566, 0.8277619143019511], [0.263510111799645, 0.3117462344936821], [0.5950497643003165, 0.28473361167342126], [0.9575322868947642, 0.4861562271278276]], [[0.12028842027029618, 0.9877118954242737], [0.6823385596531448, 0.687240039559633], [0.4274727154722183, 0.7270952964535337], [0.9967172610309958, 0.19309838524247547]], [[0.9828624048131165, 0.37038769982640096], [0.38061700282507915, 0.3685640382269453], [0.2783201491223587, 0.1628347186596908], [0.773607679938545, 0.9430744638455155]], [[0.9780729552970255, 0.22478538144979143], [0.09441695148736606, 0.12943539001062287], [0.606824279690477, 0.28681642922169004], [0.2623177522324496, 0.40211097592548295]], [[0.47319242932202166, 0.25245812057334605], [0.4294304347483956, 0.4133353390227409], [0.9646375461947343, 0.5020322516509527], [0.29302258470677334, 0.6336199047363875]], [[0.4544514235770547, 0.8584009814188375], [0.9263968692473684, 0.27550490923782034], [0.73224963673697, 0.23037391028756038], [0.5203368007915369, 0.5887988729375602]], [[0.8695156578122496, 0.9850317249764331], [0.26887216362833255, 0.5294865741434053], [0.9517818792519698, 0.4712472904211603], [0.1194898625054086, 0.676898879171448]], [[0.123499500728248, 0.758853307870387], [0.3085816579935422, 0.3234318153335767], [0.5909716123937053, 0.09688853030538946], [0.58486903384693, 0.6718138390752831]], [[0.22866054743860265, 0.42042630344095844], [0.6577842983632562, 0.6192153470923317], [0.864127946999224, 0.7762915981253086], [0.43712630223253346, 0.03588359777782146]], [[0.4040676547682508, 0.8391464292720672], [0.5280826380943466, 0.6131358959098568], [0.6142628964780419, 0.9811084757735856], [0.015916100055784477, 0.5077661434658041]], [[0.19897262066340393, 0.9942195850611469], [0.20372491159252115, 0.017783479063553043], [0.9355567853305211, 0.06776147048799552], [0.7898282251772102, 0.183535024314896]], [[0.6198602542117663, 0.9853238521252127], [0.23602299554356787, 0.4764566271403916], [0.07080379191996533, 0.948097334268441], [0.4601188416790508, 0.9998132286811833]], [[0.7419768426959724, 0.39539431787670776], [0.10350104316648268, 0.1888002385939307], [0.7053412520112478, 0.2149352165855366], [0.4513171121928171, 0.5504300985893653]], [[0.6233852947318013, 0.4056548957322694], [0.013914734567630038, 0.6075007021571877], [0.7194350602000051, 0.6116072552733628], [0.8303749712213618, 0.001651551994042877]], [[0.33701223570654615, 0.5313536963643158], [0.5505259038042315, 0.9904382538603071], [0.2470796250541426, 0.2522090954905004], [0.9539401945156877, 0.6838412453452624]], [[0.03562484988813519, 0.5603517645769448], [0.29975639666069376, 0.4279933947601866], [0.05873917121330374, 0.9567207864997687], [0.48110415262317596, 0.2512464916550379]], [[0.39948932682632354, 0.1648625370693274], [0.037107991291235876, 0.07131954882598868], [0.3091477666663658, 0.7746950826976652], [0.1204933008300979, 0.8957401312477515]], [[0.6910270132109456, 0.98464815139445], [0.09346542461979346, 0.48770237080860535], [0.03656521661655565, 0.017836932087390678], [0.851776732628218, 0.7901291620462183]], [[0.7852322145109499, 0.9468258045350758], [0.47061757570179563, 0.9678534669747103], [0.1284668239850295, 0.5443589542519842], [0.8502155138074482, 0.4010960938426994]], [[0.3378260114430791, 0.6026157832896334], [0.07070534657365257, 0.05874571248795257], [0.5383198094390651, 0.5866018395366038], [0.1442232302557518, 0.12392314951894001]], [[0.4775401865702188, 0.05951171021371415], [0.14788546825414883, 0.6485037413070683], [0.2415738630511589, 0.6927389609711172], [0.25140284280240666, 0.8649927186843239]], [[0.92422656581144, 0.3936438619865956], [0.8822615998731443, 0.8176347346431343], [0.6752490855062141, 0.39868950467368447], [0.475303671205764, 0.9935092516151817]], [[0.12564375853076892, 0.621790401673199], [0.10871637379907317, 0.42685246680328415], [0.0724044937913948, 0.05759526763810563], [0.909562590725414, 0.3552090885278897]], [[0.16354366420341548, 0.642656113101825], [0.5321700004887213, 0.5725771918909394], [0.20207086516851314, 0.27293406987154234], [0.14787734958956267, 0.40271092959475663]], [[0.7045018644679535, 0.40917216877937845], [0.6802655715623759, 0.9220342005004342], [0.7110639201237497, 0.3036418852826298], [0.1148776355676785, 0.47786736039411193]], [[0.5463021034282484, 0.48287321164625285], [0.13994405192379322, 0.6480664856796424], [0.6720328978802459, 0.8541231597430464], [0.31250123411122444, 0.6960619760366075]], [[0.6269683308946762, 0.21403172157892947], [0.18068431178704492, 0.5621584045908684], [0.861913454622984, 0.3907792896571963], [0.09842378844764066, 0.06661725601725133]], [[0.8562493711758858, 0.1785543734391305], [0.2057519274876347, 0.03555459581399345], [0.39967528308388445, 0.5995647121021118], [0.4016092410600621, 0.21602622843311992]], [[0.7382898628832779, 0.8448571468466065], [0.9387304654435161, 0.9058910937152785], [0.013464297457519647, 0.5998074820628829], [0.8635159084771439, 0.9017634085578996]], [[0.36721433333209996, 0.518375609160862], [0.9635761510512247, 0.6720846217353255], [0.7708525808594675, 0.9522428018218754], [0.45199212084895557, 0.451432507573888]], [[0.9563445296554446, 0.8893075053069117], [0.014370123518290367, 0.8607049138166911], [0.5873959702127143, 0.2932647973753474], [0.45648020304095427, 0.15655068682858553]], [[0.6882561317634972, 0.12328509832172618], [0.9061007657877395, 0.3995606755338925], [0.32599069649551404, 0.2297670313617276], [0.8004174975066526, 0.3236144044240906]], [[0.9731024586657079, 0.9411108562954209], [0.37756607135697107, 0.8307100698102508], [0.6986346335702219, 0.78539728285634], [0.16045079902295156, 0.30157093624964293]], [[0.8453774052955303, 0.45458587050966726], [0.48415963843591203, 0.908170911691585], [0.07371513829315224, 0.7060153648704238], [0.5572193571738566, 0.3993519125460333]], [[0.78189438940573, 0.26185318800167734], [0.7740038537013967, 0.35910343328845007], [0.9024621837749471, 0.6025220915874501], [0.5803577265688854, 0.27765570692494534]], [[0.9281701609970806, 0.12264769239223972], [0.1815084841095913, 0.026254994668767906], [0.4693463131799145, 0.267877021064427], [0.3398714803767028, 0.39193512454440327]], [[0.38159406942368024, 0.8878622270539377], [0.6072651000555712, 0.4292030310412782], [0.2690853690452356, 0.8487075760660736], [0.7866090998224968, 0.8962449904437875]], [[0.9421545430805859, 0.13134601484719877], [0.9815583064608834, 0.13337586255779266], [0.29022976773468645, 0.5472411605243365], [0.32139706199098816, 0.27751250852294707]], [[0.18429426093717305, 0.0732148331625363], [0.7688657604307787, 0.23061128995591063], [0.3458932950605711, 0.4808877480782312], [0.13809639374753613, 0.7708259714914757]], [[0.716230428369422, 0.014827942981138764], [0.9537379233628825, 0.6491924512168095], [0.996614191860008, 0.12228443639989084], [0.7904308788221075, 0.9239843598191683]], [[0.16603425359624668, 0.9767366328839081], [0.149477894004314, 0.8610338793678839], [0.2791292490740297, 0.9759920141332248], [0.5926011827820236, 0.809746211853696]], [[0.26263703953102024, 0.44588917377089554], [0.9635577383471913, 0.05296307776017306], [0.53849827733084, 0.868102880411844], [0.8758068237358688, 0.9961490625947942]], [[0.7540123252571738, 0.40614519099635493], [0.9744979327249608, 0.68539027054063], [0.6583441264287995, 0.9712608489546967], [0.7102198937809907, 0.2480533748406183]], [[0.5839540023946953, 0.08335426931840206], [0.20979711104744703, 0.78170454670117], [0.644028140319506, 0.5630570584877167], [0.10284201418120142, 0.97519758341646]], [[0.06536436882208985, 0.5714400774777699], [0.20236417317283162, 0.06263201172079291], [0.18705790520974663, 0.4957177994742745], [0.708776490496786, 0.07955243515178045]], [[0.13679002600099477, 0.8468725866126278], [0.9281147000736144, 0.09048977780487122], [0.9313677801804412, 0.8229028459106582], [0.2967669096063221, 0.008951369354056604]], [[0.6819863226471516, 0.38400572757268703], [0.12224960657236661, 0.2645197779202013], [0.6474769993503852, 0.5163795941820848], [0.08169069935836648, 0.9110742829302475]], [[0.10917471423828107, 0.12347411141137576], [0.300042031390758, 0.26628612648032435], [0.6961701216639848, 0.27725053076570216], [0.24791505606719677, 0.7221110788500158]], [[0.9763526343985794, 0.014522907364221571], [0.9428805436996759, 0.23995815340268267], [0.3655932754927256, 0.5235156428864933], [0.9242025830762116, 0.22655505927621677]], [[0.22268784688443666, 0.7291873492098371], [0.7588476910462026, 0.8752562810223302], [0.7681809751488804, 0.025028257170913837], [0.40200009733275543, 0.9535999047874143]], [[0.5107191462345281, 0.9985131878727493], [0.4543403920248904, 0.26204332367747174], [0.3589424944694549, 0.2841935153568007], [0.08473595605572615, 0.9437310763317783]], [[0.17693155873893263, 0.47727987018183227], [0.4400644175876802, 0.23896557757688153], [0.20096536739149928, 0.7326459979805383], [0.5751130951409907, 0.13518282140444893]], [[0.796714971744644, 0.9510358238741761], [0.9625240587417485, 0.181859842382471], [0.5194702904389096, 0.04360596095957725], [0.2752199995667195, 0.8210555293213839]], [[0.5744425098902027, 0.4671402348044702], [0.4355615570488717, 0.42106929696834294], [0.5633146899154254, 0.6004916320747387], [0.4023785182885652, 0.8102536356212945]], [[0.47689142708519805, 0.5737308098760672], [0.41651250282287067, 0.8611047658094533], [0.690368028726039, 0.9301578586584945], [0.4934535341488073, 0.38394983621323653]], [[0.6284623654764687, 0.24623599151966502], [0.6591026395324104, 0.17283420007062278], [0.33741581324473013, 0.7305327418196285], [0.45197699193574836, 0.34791356076192925]], [[0.28320337966638387, 0.2895459929469393], [0.23157543680212855, 0.08242021389131482], [0.07871857006756966, 0.5540519131011714], [0.1482436303334933, 0.767126638872159]], [[0.804355594366386, 0.792928053062988], [0.19963533401804812, 0.8139371451983191], [0.6865559966621412, 0.7636156024937445], [0.9168410677563942, 0.8494570945727207]], [[0.6816880436776378, 0.424167957882585], [0.015492105192085215, 0.13017287429910251], [0.6823499812086767, 0.9237930513509344], [0.18693574924655965, 0.054854606139191464]], [[0.9040106753514229, 0.9653256771729187], [0.8357457492223958, 0.497951676975947], [0.8939899191548253, 0.6475546492356667], [0.9231274722642204, 0.6761403395533433]], [[0.45586369272323246, 0.9401852545587446], [0.29164919246577725, 0.07459680225685472], [0.513080836246809, 0.9740701323708414], [0.6482386729658844, 0.6926374524843631]], [[0.8367688524561764, 0.31105263960952956], [0.5542042327382322, 0.35851719897007983], [0.6487991872515817, 0.5812370249759962], [0.5842109517835941, 0.5447724447821826]], [[0.6350012243830444, 0.04625174443719504], [0.39946557809967087, 0.7815584914660635], [0.23802983786201548, 0.5876794584684405], [0.8003741595886988, 0.19205640427871495]], [[0.10236758875068319, 0.04810039189498061], [0.26925169017878015, 0.723224275433411], [0.9518541291904047, 0.2518526490838936], [0.49534234834376834, 0.23850191507292196]], [[0.4645521699388362, 0.6072891700575783], [0.09266409017616739, 0.8464446845577107], [0.03613392574760821, 0.15119120051612722], [0.5721486526449344, 0.7813756093762941]], [[0.7786187263520322, 0.9131307906336981], [0.28576572375003506, 0.0909215026734278], [0.9226991869954798, 0.5554439621044195], [0.2135184253073522, 0.0974870480168255]], [[0.5137828732302642, 0.34929800237809117], [0.28067537761356487, 0.1816865779062744], [0.7266086924206662, 0.40076810641704863], [0.327239773899098, 0.42996907045231936]], [[0.21676991449903793, 0.6968862731176336], [0.27415904844236705, 0.9019674774049757], [0.653303427073876, 0.5932436753250069], [0.7558159520347214, 0.9635468014604596]], [[0.5851814523557222, 0.8137440978701083], [0.15523421826207762, 0.004290026397236413], [0.32859569909145514, 0.7102887815829009], [0.6955026152061637, 0.010142567080969389]], [[0.4518950171544759, 0.5443579026836225], [0.8617449695452867, 0.3733981294859958], [0.40084808946309025, 0.6621522400638764], [0.1450515062208535, 0.0483210059800232]], [[0.2658250273111582, 0.5622600558045795], [0.06478752781101382, 0.3893509931421154], [0.8616323941147964, 0.7967236307170606], [0.273654426023049, 0.6361954157946239]], [[0.7113726151163979, 0.5044378313865853], [0.9443124715028355, 0.08335671903179298], [0.9842223624138814, 0.5068904715286138], [0.3101421209791134, 0.6528012440153117]], [[0.5401060225495543, 0.3080933194455876], [0.758713781023268, 0.04725755686629374], [0.6474613749355159, 0.43806884941375834], [0.938295862762886, 0.5861169713645794]], [[0.7897264289028336, 0.36148056035724463], [0.7491308526471745, 0.9908517643780007], [0.7289482245826941, 0.8874969622757601], [0.43836097849454003, 0.21434745457868065]], [[0.4647164591810501, 0.41346505389601096], [0.08675799234532944, 0.9777952245847115], [0.7145831390550746, 0.9257509294702984], [0.060331818929100556, 0.46872151122346195]], [[0.4209236819443557, 0.692319068980739], [0.9392648178805735, 0.9623297928981723], [0.7713503388596167, 0.1368108825955764], [0.2286915324829759, 0.3334215643109756]], [[0.361259631681248, 0.5050238816513863], [0.5714959761539348, 0.4103163238213341], [0.6874912832664036, 0.3585475017274359], [0.46799709751377094, 0.10528820816539886]], [[0.6631900036470894, 0.11171858033541093], [0.24585432751350877, 0.7226844218538034], [0.6259889869832449, 0.7157319644068089], [0.07422269965853423, 0.16839965108185673]], [[0.5920441606942598, 0.2909690359793402], [0.9138631443833868, 0.16761273217978157], [0.23755122420314878, 0.19433600969231657], [0.05359723202618483, 0.8158462134678408]], [[0.9613580934789923, 0.9015815237142909], [0.12712359784182514, 0.798083852156825], [0.41510030300760825, 0.3535540316626099], [0.9180082793137114, 0.14086016304202076]], [[0.6878179373237135, 0.7948256657481958], [0.87222820333921, 0.6555675128353794], [0.26854121302541, 0.19708448774010767], [0.7617830259221969, 0.5926346818285267]], [[0.15341983325612274, 0.9596116855183643], [0.6358644226318781, 0.6419267626290943], [0.12450757345541197, 0.7566462905579985], [0.3318704641384499, 0.8057498928776693]], [[0.41235806318328827, 0.46917706462974185], [0.09452028213071395, 0.11482919219682064], [0.9666232663708622, 0.9191785248998511], [0.27901443928656344, 0.3196723360163437]], [[0.5353037575054586, 0.8667383787933886], [0.1914389983549769, 0.31395918764193786], [0.26637228250874256, 0.007815972326366771], [0.020682021912967752, 0.7801005301842184]], [[0.9519532907597748, 0.28511931433575133], [0.2274903942453289, 0.7763592682954411], [0.8774576894373844, 0.5636902477706072], [0.6637840570253305, 0.5866147984580791]], [[0.40258317465792914, 0.49413525851583795], [0.8288084692338801, 0.32392090836909104], [0.31793206065508905, 0.933735920874006], [0.7867945793038863, 0.9792529774706363]], [[0.3773364358308089, 0.6913132873501162], [0.26899443766692965, 0.19229099590547227], [0.735189306202255, 0.4428310355481563], [0.6363399059960217, 0.7876366681361343]], [[0.2866234526734528, 0.9052691660152349], [0.9483057510897853, 0.9048896127144437], [0.1377313316076868, 0.3258962011630583], [0.11480877664564293, 0.7592171577516886]], [[0.8382060955527959, 0.14028983794270244], [0.3993205473830461, 0.4016780536730389], [0.1552261483852343, 0.9240348388921445], [0.0499163366437696, 0.9479245849875695]], [[0.15682015863142817, 0.9649876304183335], [0.6389770616268415, 0.7687772963661473], [0.11392675486291637, 0.25781874373834013], [0.42175951033005166, 0.4168731892273111]], [[0.1779019190653418, 0.2411259299820212], [0.9616660666384458, 0.27827401356611736], [0.8800642680497388, 0.4389182754947121], [0.15178378137840587, 0.2020753930945408]], [[0.9078901871962347, 0.37000220713951937], [0.4530227715407317, 0.3534398276404557], [0.4735953421589164, 0.3378146017000795], [0.11866172007602083, 0.858519780932387]], [[0.6515324609976463, 0.8853719515342794], [0.7174435695461706, 0.3332116677397682], [0.7739917466603955, 0.999770378107429], [0.9369885312203228, 0.7308601695939414]], [[0.2721526216446758, 0.7973699446861081], [0.6292751432626912, 0.028281091443261075], [0.04872059252156735, 0.5832958453072284], [0.06621155621075003, 0.23291459608814602]], [[0.23056805242055078, 0.12249082266155764], [0.49158675218972947, 0.7861686114893065], [0.7789868107772235, 0.5106313100467849], [0.19547736438826158, 0.15919438269563324]], [[0.5781141294293893, 0.38635099750128044], [0.3397782356106662, 0.11749375902589587], [0.2583343946382821, 0.6230844181614292], [0.8767045599449453, 0.18537668631105875]], [[0.6227572182973778, 0.18401323779068823], [0.3821665860416956, 0.2655982791478473], [0.09114324934508267, 0.3506785998832599], [0.8766859190403986, 0.799165535793085]], [[0.9460771896901773, 0.07951967779792546], [0.11185359714413856, 0.04739723656114159], [0.08027122087430494, 0.9260212760854989], [0.6608462196412904, 0.025117406718662694]], [[0.9594631373725194, 0.21274781683684496], [0.9904587190812282, 0.17363381679111967], [0.9567106857385883, 0.5089430699913051], [0.6600713590194549, 0.9935015513148042]], [[0.37549363891755083, 0.22530546193134904], [0.26342767801392, 0.702184910773634], [0.5981677259405647, 0.8031718511759037], [0.9767668998786789, 0.5276550103522705]], [[0.7507166523440906, 0.6085843027447065], [0.8672881469944468, 0.7687660544524308], [0.8558276705011244, 0.2700360459996445], [0.12098880711978843, 0.12243306505841589]], [[0.3351279783122282, 0.24161912171663202], [0.4069721057767175, 0.21019449071712648], [0.33004201882156103, 0.635431891066888], [0.062158972209772734, 0.2770014057266448]], [[0.30138860002755063, 0.9874726930667792], [0.21548122673747216, 0.5738298932807507], [0.2495290620362688, 0.9650431964938809], [0.004886090672764243, 0.7191499253233792]], [[0.08219415556766496, 0.8588496056727108], [0.7295707862598911, 0.07111405758000344], [0.527914859136449, 0.6693466832943503], [0.308727782785592, 0.6386092059130607]], [[0.03885299179860213, 0.9132317113543159], [0.37987081789398547, 0.16216132167702801], [0.9003775321054538, 0.8053078563792824], [0.9302110241555076, 0.4075697842867728]], [[0.6951149838541969, 0.1306953488435295], [0.005358963574079723, 0.7488285279557273], [0.020976529959242485, 0.11306746795097877], [0.4729831352789484, 0.9285775935169558]], [[0.5705633693266662, 0.7030820928322208], [0.6454018936059237, 0.9050665950466376], [0.7193453290469574, 0.5371408727149467], [0.29470267019924457, 0.484006161357487]], [[0.5926845493673012, 0.5282588839952629], [0.10869093875706026, 0.8510762741227781], [0.9931024929650583, 0.9314343459620205], [0.5324973022131151, 0.4355387219165979]], [[0.4284296099007915, 0.7438578422843185], [0.29988726048932157, 0.13230689615352986], [0.3925353138786415, 0.1469771876879159], [0.22802063003517847, 0.1798396700108188]], [[0.9577388792984858, 0.24600560135560257], [0.22272163865185413, 0.5379760340926043], [0.29222111802847184, 0.8517875909260244], [0.8933355635515727, 0.2786667056843517]], [[0.4655194304812629, 0.7815520647018921], [0.523678120241249, 0.5289344558333943], [0.5619226457174051, 0.45834850884987155], [0.008320183367112932, 0.7253924536710377]], [[0.369890212290764, 0.035749760556497034], [0.9345640474512208, 0.05147470055185133], [0.40792365708666745, 0.2733370900788138], [0.23307695902655268, 0.7461364768759412]], [[0.766136215183232, 0.41179005744299935], [0.9934843382337633, 0.30549367807407446], [0.2721951037038831, 0.21800671122165316], [0.6105811494239758, 0.38690184470904077]]];

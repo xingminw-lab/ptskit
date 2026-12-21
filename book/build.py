@@ -52,11 +52,12 @@ def english():
         raise ValueError('Untranslated corridor label: '+str(re.findall('[一-鿿]+',view)))
     modules=[helpers,source('cycle.js'),source('lesson-view.js').split('function newell(')[0],
              source('residual.js'),source('inference.js').split('function uq(')[0],
-             source('point-queue.js'),source('arterial.js'),view]
+             source('point-queue.js'),source('arterial.js'),source('benchmark.js'),view]
     code='(() => {\n'+'\n'.join(modules)+'\nconst draws='+json.dumps(list(experiment_draws()))+';\n'
     code+=(here/'en.js').read_text()+'\n})();'
     assert '</script' not in code.lower()
     page=(here/'en.html').read_text().replace('/*EXPERIMENTS*/',source('experiments.css')).replace('/*CODE*/',code)
+    page=page.replace('<!--STARTUP-->',(here/'layout/插图/35.svg').read_text().replace('width="900" height="426"', 'style="width:100%;height:auto" role="img" aria-label="Stop, restart and estimated start of green"'))
     (root/'docs/en.html').write_text('\n'.join(row.rstrip() for row in page.splitlines())+'\n')
 
 if __name__=='__main__':

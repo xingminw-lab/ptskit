@@ -50,7 +50,7 @@ function arterial(root){
     for(let i=1;i<3;i++)stroke(x(i*T),0,x(i*T),height,'#acc0c9',1.3);
     const ink='#12334b';
     const band=m.band(plan,d);
-    if(band.width && showBand) {
+    if(band.width && showBand && !panel.plain) {
       const a=m.order[d][0], b=m.order[d].at(-1);
       const run=m.travel(d,b), y1=y(m.sites[a]), y2=y(m.sites[b]);
       for(let j=-2;j<3;j++) {
@@ -111,6 +111,8 @@ function arterial(root){
    document.querySelector('[data-experiment=fullCycle]')?.dispatchEvent(new CustomEvent('timing',{detail:panels[1].plan.slice()}));
  }
  root.closest('section')?.querySelector('a[href="#fullCycle"]')?.addEventListener('click',sharePlan);
+ let threshold=0;
+ root.addEventListener('cutoff',e=>{threshold=e.detail;refresh()});
  function refresh(){
    const site=+get('site').value,bottom=panels[1],plan=bottom.plan;
    const off=2*m.signed(plan[site]-m.base[site]);
@@ -122,25 +124,26 @@ function arterial(root){
      const sample=+source.value;
      if(sample&&!panel.observed.paths[0].rows.length)panel.observed=m.replay(plan,0,true);
      panel.current=sample?panel.observed:prediction;
+     panel.metric=m.stopStats(panel.current,threshold);
      const key=presets.findIndex(a=>a.every((t,k)=>t===plan[k]));
      selector.value=String(key===-1?6:key);
      el.querySelector('.paper-name').textContent=selector.selectedOptions[0].textContent+' · '+source.selectedOptions[0].textContent;
-     el.querySelector('.plan-avg').innerHTML='双向车均延误 <b>'+fmt(panel.current.delay)+' 秒</b>　停车 <b>'+panel.current.stops.toFixed(2)+' 次/辆</b>';
+     el.querySelector('.plan-avg').innerHTML='双向车均延误 <b>'+fmt(panel.current.delay)+' 秒</b>　停车 <b>'+panel.metric.stops.toFixed(2)+' 次/辆</b>';
      el.querySelectorAll('.cross').forEach((c,j)=>c.classList.toggle('chosen',j%6===site));
      el.querySelectorAll('.route-caption span').forEach((cap,d)=>{
        const bandwidth=2*m.band(plan,d).width;
        const path=panel.current.paths[d];
-       cap.innerHTML='<i>延误 '+fmt(path.delay)+' 秒</i><i>停车 '+path.stops.toFixed(2)+' 次/辆</i>'+(showBand?'<i>带宽 '+bandwidth+' 秒</i>':'');
+       cap.innerHTML='<i>延误 '+fmt(path.delay)+' 秒</i><i>停车 '+panel.metric.byDirection[d].toFixed(2)+' 次/辆</i>'+(showBand?'<i>带宽 '+bandwidth+' 秒</i>':'');
        draw(d,panel);
      });
    }
    const delta=bottom.current.delay-panels[0].current.delay;
    const change=Math.abs(delta)<.05?'两行双向车均延误相同。':'下排双向车均延误比上排'+(delta<0?'低 ':'高 ')+'<b>'+fmt(Math.abs(delta))+' 秒</b>。';
-   const diff=bottom.current.stops-panels[0].current.stops;
+   const diff=bottom.metric.stops-panels[0].metric.stops;
    const stopChange=Math.abs(diff)<.005?'两行车均停车次数相近。':'车均停车'+(diff<0?'减少 ':'增加 ')+'<b>'+Math.abs(diff).toFixed(2)+' 次</b>。';
-   get('observation').innerHTML='下排 '+letters[site]+' 在第 '+plan[site]*2+' 秒开绿。'+change+stopChange+'差值按未舍入数值计算。';
+   get('observation').innerHTML=thresholdLabel(threshold)+'下排 '+letters[site]+' 在第 '+plan[site]*2+' 秒开绿。'+change+stopChange+'差值按未舍入数值计算。';
    const pair=m.pairAtEntry(bottom.observed.paths[1].entry);
-   get('direct-result').textContent='逐车传递 1,024 轮合成车队，双向延误为 '+fmt(bottom.observed.delay)+ ' 秒/辆，停车 '+bottom.observed.stops.toFixed(2)+' 次/辆。只传放行概率，得到 '+fmt(bottom.prediction.delay)+' 秒/辆，停车 '+bottom.prediction.stops.toFixed(2)+' 次/辆。北向 B 在第 48、50 秒接连来车的有 '+pair.counts[3]+' 轮。若两次到达独立，期望为 '+fx(pair.independent[3],1)+' 轮。';
+   get('direct-result').textContent='逐车传递 1,024 轮合成车队，双向延误为 '+fmt(bottom.observed.delay)+ ' 秒/辆，停车 '+m.stopStats(bottom.observed,threshold).stops.toFixed(2)+' 次/辆。只传放行概率，得到 '+fmt(bottom.prediction.delay)+' 秒/辆，停车 '+m.stopStats(bottom.prediction,threshold).stops.toFixed(2)+' 次/辆。北向 B 在第 48、50 秒接连来车的有 '+pair.counts[3]+' 轮。若两次到达独立，期望为 '+fx(pair.independent[3],1)+' 轮。';
  }
  function compute(panel,p){
    panel.plan=p.slice();
@@ -173,4 +176,5 @@ function arterial(root){
  const resize=new ResizeObserver(()=>{for(const panel of panels)if(panel.plan)for(const d of [0,1])draw(d,panel)});
  resize.observe(get('strip'));
  hooks.push(reset);reset();
+ mountBenchmark({m,strip,presets,options,draw,fmt,root});
 }

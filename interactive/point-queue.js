@@ -50,11 +50,32 @@ function pointQueue({input, seed=2026, cycles, period, green, links, order, aggr
     }
     return {rank,leave};
   }
+  // Slot-wise conservation from an empty cut. Start a full cycle before
+  // the first retained vehicle and use the preceding sample as warm-up.
+  // The nth departure belongs to the nth arrival, including direct passes.
+  function byStep(arrivals,b) {
+    const n=arrivals.length, span=cycles*period;
+    const start=arrivals[0]-period-mod(arrivals[0]-b-green);
+    const at=j=>j<0?arrivals[j+n]-span:arrivals[j];
+    let j=0;
+    while(j>-n && at(j-1)>=start)j--;
+    let x=0, served=j;
+    const result=zeros(n);
+    for(let t=start;served<n;t++){
+      if(t>arrivals[n-1]+2*period)throw Error('Insufficient green');
+      if(j<n && at(j)===t){x++;j++}
+      if(x && mod(t-b)<green){
+        if(served>=0)result[served]=t;
+        served++;x--;
+      }
+    }
+    return result;
+  }
   function replay(offsets, index=0, empirical=false) {
     const paths=order.map((ids,d)=>{
       const first=streams[d], count=first.length;
       let times=first, delay=0, stops=0, entry;
-      const traces=[], rows=[];
+      const traces=[], rows=[], waits=[], arrivalSlots=[];
       for(let j=0;j<count;j++)if(Math.floor(first[j]/period)===index)traces.push({j,legs:[]});
       ids.forEach((id,k)=>{
         const travel=k?links[Math.min(id,ids[k-1])]:8;
@@ -74,12 +95,18 @@ function pointQueue({input, seed=2026, cycles, period, green, links, order, aggr
         last-=span;
         const boundary=last;
         const queue=pass();
+        const samples=empirical?byStep(arrivals,b):null;
         const follower=newell(arrivals,b,4*travel);
         times=follower.leave;
         if(!k)entry=times;
         if(last-span!==boundary)throw Error('Missing periodic boundary');
+        // Preserve the same vehicle index at every junction. Unlike the
+        // periodic clock, elapsed waiting time must not wrap at 90 seconds.
+        waits.push(times.map((t,j)=>t-arrivals[j]));
+        arrivalSlots.push(Uint8Array.from(arrivals,mod));
         for(let j=0;j<count;j++) {
           if(queue[j]!==times[j])throw Error('Newell and FIFO disagree on departure');
+          if(samples && samples[j]!==times[j])throw Error('Cumulative departures disagree with vehicle IDs');
           delay+=times[j]-arrivals[j];
           stops+=+(times[j]>arrivals[j]);
         }
@@ -107,12 +134,12 @@ function pointQueue({input, seed=2026, cycles, period, green, links, order, aggr
         }
       });
       const nonstop=times.filter((t,i)=>t-entry[i]===freeTime).length;
-      return {count:count/cycles,delay:2*delay/count,stops:stops/count,traces,rows,
+      return {count:count/cycles,delay:2*delay/count,stops:stops/count,waits,arrivalSlots,traces,rows,
               nonstop:nonstop/count, entry};
 
     });
     return aggregate(paths);
   }
-  return {streams,replay,newell};
+  return {streams,replay,newell,byStep};
 }
 if(typeof module!=='undefined' && module.exports)module.exports=pointQueue;

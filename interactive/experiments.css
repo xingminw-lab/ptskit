@@ -375,4 +375,71 @@
 }
 @media print{.experiment[data-experiment=newell] .chart svg{max-height:343px}}
 
-@media print{.experiment[data-experiment=clockView] .chart svg{max-height:215px}}
+@media print{.experiment[data-experiment=clockView] .chart svg{max-height:266px}}
+
+/* One scale for the two methods. Always show both directions together. */
+.experiment .stop-figure{margin:12px 0 0;background:#f4f8fa;border-top:1px solid #bbd1db;padding:8px 12px;color:#193e55;font-size:14px;line-height:1.5}
+.experiment .dist-title{display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:5px;font-size:13px}
+.experiment .key-0{--bar:#205e8b}
+.experiment .key-1{--bar:#008478}
+.experiment .dist-title i{width:13px;height:9px;background:var(--bar);border-radius:1px}
+.experiment .stat-heading{font-weight:600;font-size:14px;padding:0 0 7px}
+.experiment .stat-axis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));height:78px;margin:0 0 48px 31px;border-block:1px solid #bfd2dc;position:relative;background:linear-gradient(transparent 49%,#d3e1e9 49%,#d3e1e9 50%,transparent 50%)}
+.experiment .axis-ticks{position:absolute;display:flex;flex-direction:column;justify-content:space-between;text-align:right;inset:-8px calc(100% + 6px) -8px auto;color:#546f80}
+.experiment .stat-axis b{font-size:12px;font-weight:500;line-height:16px}
+.experiment .site-pair{display:flex;position:relative;justify-content:center;gap:3px}
+.experiment .site-pair span{display:flex;height:100%;flex:0 0 38%;align-items:flex-end;justify-content:center}
+.experiment .site-pair i{background:var(--bar);width:72%;max-width:24px;display:block;border-radius:2px 2px 0 0}
+.experiment .site-pair b{position:absolute;top:calc(100% + 3px);font-weight:600;color:var(--bar)}
+.experiment .site-pair strong{position:absolute;top:calc(100% + 19px);font-size:13px;color:#324d64}
+.experiment .trial-result{font-size:13px;line-height:1.55;margin-top:8px;color:#3f5f71}
+@media screen and (max-width:675px){
+ .experiment[data-experiment=benchmark] .controls label{flex-basis:100%}
+ .experiment .stop-figure{padding:6px 2px}
+ .experiment .stat-axis{margin-left:22px;margin-bottom:57px}
+ .experiment .stat-axis b{font-size:11px}
+ .experiment .site-pair b{top:calc(100% + 2px);left:0;right:0;text-align:center}
+ .experiment .site-pair span+span b{top:calc(100% + 16px)}
+ .experiment .site-pair strong{top:calc(100% + 33px)}
+ .experiment .axis-ticks{right:calc(100% + 3px)}
+}
+@media print{
+ .experiment[data-experiment=benchmark] .route-grid .strip{height:151px}
+ .experiment[data-experiment=benchmark] .fine,.experiment .trial-result{font-size:11.5px}
+ .experiment .stop-figure{margin-top:4px;padding:3px 6px;font-size:11px}
+ .experiment .stop-figure .dist-title{margin:0;float:right}
+ .experiment .stat-axis{height:48px;margin-bottom:33px}
+ .experiment .stat-heading{font-size:11px;padding:0 0 4px}
+ .experiment .stat-axis b,.experiment .dist-title{font-size:10px}
+ .experiment .site-pair b{top:100%}
+ .experiment .site-pair strong{font-size:11px;top:calc(100% + 13px)}
+ .experiment .trial-result{font-size:10.5px;margin-top:3px}
+}
+.experiment .arrival-view{font-size:14px;line-height:1.6;margin-top:8px;color:#284d65}
+.experiment .arrival-scroll{overflow-x:auto;max-width:100%}
+.experiment .arrival-scroll table{width:100%;font-size:13px;table-layout:auto;margin:6px 0;white-space:nowrap}
+.experiment .arrival-scroll th,.experiment .arrival-scroll td{text-align:center;padding:2px 3px;white-space:nowrap}
+.experiment .arrival-scroll th{position:sticky;left:0;background:#e9f2f5}
+.experiment .arrival-scroll span{display:block;padding:1px 3px}
+@media print{
+ .experiment[data-experiment=fullCycle] .plot svg{max-height:212px}
+ .experiment .arrival-view,.experiment .arrival-scroll table{font-size:11.5px}
+ .experiment .arrival-scroll td,.experiment .arrival-scroll th{padding:1px}
+}
+
+@media screen and (max-width:700px){
+ #fullCycle .katex-display,#dynamics .katex-display,#dependence .katex-display{font-size:clamp(10px,3.12vw,15px)}
+ #matching td,#matching th,#dynamics td,#dynamics th{font-size:clamp(11px,3vw,14px);padding-inline:2px}
+}
+@media print{
+ #dynamics p,#dependence p{line-height:1.56;margin:.52em 0}
+ #dynamics .katex-display,#dependence .katex-display{margin:.44em 0;font-size:.96em}
+}
+@media print{
+ #dependence>p,#fullCycle>p,#benchmark>p{font-size:14px;line-height:1.53;margin:.48em 0}
+ #fullCycle .katex-display{margin:.35em 0}
+ #benchmark .experiment .trial-settings{display:block}
+ #fullCycle .experiment .fine{display:none}
+ #fullCycle .experiment .numbers{margin:3px 0}
+ #fullCycle .experiment .note{margin:4px 0}
+}

@@ -1,10 +1,18 @@
 # 学生如何改进读本
 
-每个人在自己的 GitHub fork 中工作。由维护者审阅 PR、合并和发布。无需 Lab Platform、课题组服务器账号或上游写入权限。代码和内容仅限学术与非商业用途，商业使用须事先获得书面许可。向公开仓库提交前，请确认你有权分享改动。
+默认在自己的 GitHub fork 中工作。已有 Write 权限的成员也可以在本仓库新建分支。由维护者审阅 PR、合并和发布。无需 Lab Platform、课题组服务器账号或上游写入权限。代码和内容仅限学术与非商业用途，商业使用须事先获得书面许可。向公开仓库提交前，请确认你有权分享改动。
 
 ## 1　准备自己的副本
 
-在 [ptskit](https://github.com/xingminw-lab/ptskit) 选择 Fork，确认目标是自己的账号。用你的 GitHub 用户名替换 USERNAME。首次执行
+**已有 Write 权限**的成员可以直接使用下列命令。每次改稿从最新的 main 新建分支。向该分支推送，再发起合并到 main 的 PR。普通写入者需要一人批准，追加提交后需要重新审核。正式站点只从 main 的 docs 目录发布。
+
+```sh
+git clone https://github.com/xingminw-lab/ptskit.git
+cd ptskit
+git switch -c improve-signal-clock origin/main --no-track
+```
+
+**使用个人 Fork** 时，在 [ptskit](https://github.com/xingminw-lab/ptskit) 选择 Fork，确认目标是自己的账号。用你的 GitHub 用户名替换 USERNAME。首次执行
 
 ```sh
 git clone https://github.com/USERNAME/ptskit.git
@@ -14,7 +22,7 @@ git fetch upstream
 git switch -c improve-signal-clock upstream/main --no-track
 ```
 
-以后每次先提交或妥善保留本地改动，再从 upstream/main 新建一个独立分支。直接编辑中文正文 `book/zh.md`、英文正文 `book/en.html`、绘图程序 `book/layout/graphs.py` 或 `interactive/` 中相应模块。举例来说，第一章的估计程序在 `interactive/cycle.js`，核对用例在 `tests/cycle.cjs`。修改模型时同时检查两个语言版本。
+以后每次先提交或妥善保留本地改动，再用 git fetch 更新相应的远端引用。直接编辑中文正文 `book/zh.md`、英文正文 `book/en.html`、绘图程序 `book/layout/graphs.py` 或 `interactive/` 中相应模块。举例来说，第一章的估计程序在 `interactive/cycle.js`，核对用例在 `tests/cycle.cjs`。修改模型时同时检查两个语言版本。
 
 ## 2　独立预览
 
@@ -31,10 +39,10 @@ git commit -m "Explain cycle estimation and test sparse observations"
 git push -u origin HEAD
 ```
 
-新文件须单独 git add。不要提交真实轨迹、报告原件、账号、未发表数据或服务器配置。在自己的 fork 发起 Pull request，目标选择 xingminw-lab/ptskit 的 main。写明研究问题、改了什么、如何复现、预期与实测数值，以及修改的章节锚点。附前后截图或短录屏。
+新文件须单独 git add。不要提交真实轨迹、报告原件、账号、未发表数据或服务器配置。从工作分支发起 Pull request，目标选择 xingminw-lab/ptskit 的 main。写明研究问题、改了什么、如何复现、预期与实测数值，以及修改的章节锚点。附前后截图或短录屏。
 
 本机 localhost 链接只在本机可用。如需对外分享自己的预览，确认仅有可公开素材后，在自己 fork 的 Settings → Pages 中选择 Deploy from a branch，选择刚推送的分支和 /docs。等构建完成，把 GitHub 显示的网址及对应提交号附在 PR。其他人也能访问公开预览。未公开研究应留在获准的私有空间。
 
 ## English
 
-Fork the repository, create a topic branch from upstream/main, and edit the sources. Run `make test`, then `make preview`. The local server binds to loopback. Rebuild with `make book` after editing. Include both rendered editions in your PR, along with expected values, screenshots and reproduction steps. Optional public previews can be served from your own fork and topic branch using GitHub Pages with /docs as the source. Share the preview URL and commit hash. Submit synthetic data only. The maintainers review and release the official site. Contributions must be yours to share under the [project license](LICENSE).
+Contributors with Write access can push a topic branch to this repository. The protected main branch requires one approval for ordinary writers and resets approval on new commits. Others can fork the repository, create a topic branch from upstream/main, and edit the sources. Run `make test`, then `make preview`. The local server binds to loopback. Rebuild with `make book` after editing. Include both rendered editions in your PR, along with expected values, screenshots and reproduction steps. Optional public previews can be served from your own fork and topic branch using GitHub Pages with /docs as the source. Share the preview URL and commit hash. Submit synthetic data only. The maintainers review and release the official site. Contributions must be yours to share under the [project license](LICENSE).

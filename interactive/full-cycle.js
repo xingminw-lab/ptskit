@@ -2,14 +2,14 @@
 // and offset plan as the mirrored diagrams. Time zero is the start of red.
 function fullCycle(root){
  const network=arterialModel(),period=network.period;
- let plan=network.base.slice(),prediction=network.forecast(plan);
+ let plan=network.improve(network.base),prediction=network.forecast(plan);
  const s=setup(root,hd('单个进口道的概率时空图')+
    '<div class="fine">六路口干线中的同一进口道。周期 90 秒，红灯 50 秒，绿灯 40 秒。以第 0 秒为第 1 步的计算时刻。选择观察方向和步号，查看该步放行后的排队分布。</div>'+
    ctl('<label>路口<select class="pair">'+[...'ABCDEF'].map((l,i)=>'<option value="'+i+'">'+l+'</option>').join('')+'</select></label>'+
     buttons('choice',[[0,'南向'],[1,'北向']])+buttons('span',[[1,'45 步'],[2,'90 步']]))+
    ctl(player+range('slot','投影步号',1,45))+
-   legend([B,'行驶概率'],[T,'停车概率'])+chart()+end,
-   {pair:2,choice:1,slot:25,span:1},(m,get,put)=>{
+   legend([B,'行驶概率'],[T,'停车概率'])+chart()+end+'<div class="arrival-view"></div>',
+   {pair:0,choice:1,slot:34,span:1},(m,get,put)=>{
      select(root,'choice',m.choice);select(root,'span',m.span);
      const row=prediction.paths[m.choice].rows.find(r=>r.id===m.pair);
      const a=seq(period,i=>row.a[network.mod(row.b-network.red+i)]);
@@ -45,10 +45,24 @@ function fullCycle(root){
      }
      bars+=text(176,382,'排队车辆数（辆）与概率',F,15);
      put('plot',svg(704,395,z,'所选路口的行驶与停车概率')+svg(352,395,bars,'第 '+m.slot+' 步末的排队分布'));
-     put('numbers',stats(['步末平均排队',fx(now.q)+' 辆'],['步末空队概率',percent(now.total[0])],['本进口平均延误',fx(row.delay/sum(a))+' 秒/辆']));
-     put('note','路口 '+'ABCDEF'[m.pair]+' 在干线时钟第 '+2*row.b+' 秒开绿。图内按本地红灯起点对齐。当前为第 '+m.slot+' 步的放行时刻（本地第 '+(m.slot-1)*2+' 秒）。每轮绿灯末均能清空。');
+
+     const t=network.mod(row.b-network.red+index), law=row.arrivalLaw[t];
+     const sec=2*(m.slot-1);
+     put('note','路口 '+'ABCDEF'[m.pair]+' 在干线时钟第 '+2*row.b+' 秒开绿。图中第 '+sec+' 秒对应干线周期内第 '+2*t+' 秒。');
+     if(!law){
+       put('numbers',stats(['到达概率','0%'],['条件平均等待','—'],['预计过线','—']));
+       put('arrival-view','这一步没有车到达的可能。表中不把没有到达记作零等待。');
+       return;
+     }
+     const avg=sum(law.map(q=>2*q.wait*q.mass));
+     put('numbers',stats(['本步到达概率',percent(row.a[t])],['有车到达时平均等待',fx(avg)+' 秒'],['预计过线 · 图中时钟',fx(sec+avg)+' 秒']));
+     const cells=(label,fn)=>'<tr><th>'+label+'</th>'+law.map(q=>'<td>'+fn(q)+'</td>').join('')+'</tr>';
+     put('arrival-view','<strong>给定本步有车到达</strong>　沿同一列看前车数、过线时刻和等待时长。'+
+        '<div class="arrival-scroll" tabindex="0" role="region" aria-label="各排位对应的过线时刻与等待时间"><table><tbody>'+
+        cells('前车数（辆）',q=>q.k)+cells('过线（秒）',q=>sec+2*q.wait)+cells('等待（秒）',q=>2*q.wait)+
+        cells('概率',q=>'<span style="background:rgba(0,128,116,'+(.04+.42*q.mass)+')">'+percent(q.mass)+'</span>')+'</tbody></table></div>');
    });
- const reset=()=>{plan=network.base.slice();prediction=network.forecast(plan);s.set({pair:2,choice:1,slot:25,span:1})};
+ const reset=()=>{plan=network.improve(network.base);prediction=network.forecast(plan);s.set({pair:0,choice:1,slot:34,span:1})};
  s.get('reset').onclick=reset;hooks.push(reset);
  s.get('pair').onchange=()=>s.set({pair:+s.get('pair').value});
  root.querySelectorAll('[data-span]').forEach(b=>b.onclick=()=>s.set({span:+b.dataset.span,slot:(s.m.slot-1)%period+1}));

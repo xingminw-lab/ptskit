@@ -421,7 +421,7 @@ function residual(root){
 }
 
 /*ARTERIAL*/
-const labs={clockView,arterial,newell,six:pts,pts,carry,residual,likelihood,fullCycle,filter,realtime,uq/*GALLERY*/};
+const labs={clockView,benchmark:()=>{},arterial,newell,six:pts,pts,carry,residual,likelihood,fullCycle,filter,realtime,uq/*GALLERY*/};
 document.querySelectorAll('[data-experiment]').forEach(root=>labs[root.dataset.experiment](root));
 connectStudies();
 window.addEventListener('beforeprint',()=>hooks.forEach(reset=>reset()));

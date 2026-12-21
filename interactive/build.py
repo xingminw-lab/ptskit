@@ -23,7 +23,7 @@ def assets(article=False):
     samples = dict(uniforms=draws,cases=cases,
                    history=summary(data[:80]))
     scripts = ['cycle.js','lesson-view.js','full-cycle.js','studies.js','observations.js','residual.js',
-               'point-queue.js','arterial.js','arterial-view.js','pts-sample.js','pts-view.js','inference.js']
+               'point-queue.js','arterial.js','arterial-view.js','benchmark.js','pts-sample.js','pts-view.js','inference.js']
     optional = ''
     if not article:
         scripts.extend(['two-signals.js','coordination.js','line-search.js','search-view.js'])

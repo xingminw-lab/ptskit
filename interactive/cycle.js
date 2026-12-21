@@ -1,16 +1,41 @@
-// Synthetic departure waves. The estimator never receives the generator's clock.
-function startRecords(coverage=.5,period=90,cycles=180){
+// Gaussian model for the merged green-start records (paper, Eqs. 11–15).
+// Draw the same underlying population on every slider change.
+function clockSample(coverage=.5,period=90,cycles=4000,sd=0){
  let seed=381;
- const uniform=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
- const obs=[];
+ const uniform=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)+.5)/4294967296;
+ const normal=()=>Math.sqrt(-2*Math.log(uniform()))*Math.cos(2*Math.PI*uniform());
+ const records=[];
+ let green=8;
  for(let i=0;i<cycles;i++){
-  const seen=uniform(),two=uniform()<.4,j=uniform(),bias=(uniform()-.5)*3;
-  if(seen>=coverage)continue;
-  const d=7.5*(1+Math.floor(j*3));
-  obs.push([i*period+30+d/5+bias,d]);
-  if(two)obs.push([i*period+30+(d+15)/5+.6*bias,d+15]);
+   const seen=uniform(),distance=7.5*(1+Math.floor(uniform()*4));
+   const start=green+distance/5+1.5*normal();
+   if(seen<coverage)records.push([start,distance]);
+   green+=period+sd*normal();
  }
- return obs;
+ return {records,duration:green-8};
+}
+function startRecords(coverage=.5,period=90,cycles=180){
+ return clockSample(coverage,period,cycles).records;
+}
+function varianceByLag({C,gaps}){
+ const groups=Array.from({length:5},(_,i)=>({k:i+1,values:[]}));
+ for(const gap of gaps){
+   const k=Math.max(1,Math.round(gap/C));
+   if(k<=groups.length)groups[k-1].values.push(gap);
+ }
+ for(const g of groups){
+   g.n=g.values.length;
+   if(g.n<2)continue;
+   const avg=g.values.reduce((s,v)=>s+v,0)/g.n;
+   g.v=g.values.reduce((s,v)=>s+(v-avg)**2,0)/(g.n-1);
+ }
+ // Exclude very sparse groups. This display uses equal weights across retained lags.
+ const valid=groups.filter(g=>g.n>=10);
+ if(valid.length<2)return {groups};
+ const mean=key=>valid.reduce((s,g)=>s+g[key],0)/valid.length;
+ const x=mean('k'),y=mean('v');
+ const slope=valid.reduce((s,g)=>s+(g.k-x)*(g.v-y),0)/valid.reduce((s,g)=>s+(g.k-x)**2,0);
+ return {groups,slope,intercept:y-slope*x};
 }
 function greenTimes(records,w=5){
  const points=records.map(([s,d])=>[s-d/w,1/d]).sort((a,b)=>a[0]-b[0]);
@@ -49,51 +74,58 @@ function fitCycle(records,duration){
      const q=alpha*(1-alpha)**i/(1-(1-alpha)**M);
      return n?s+n/count*Math.log(n/count/q):s;
    },0);
-   candidates.push({C,J,G,score:J+1200*G});
+   // Normalize the residual sum so KL regularization survives larger samples.
+   candidates.push({C,J,G,score:J/gaps.length+120*G});
  }
  const best=candidates.sort((a,b)=>a.score-b.score)[0];
  return best?{...best,gaps,times}:null;
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={greenTimes,startRecords,fitCycle};
-
+if(typeof module!=='undefined'&&module.exports)module.exports={greenTimes,startRecords,fitCycle,clockSample,varianceByLag};
 function clockView(root,en=false){
- const label=(a,b)=>en?b:a;
+ const L=(zh,eng)=>en?eng:zh;
+ const narrow=window.matchMedia('screen and (max-width:650px)');
  const draw=()=>{
-   const coverage=+root.querySelector('input').value/100;
-   const records=startRecords(coverage),out=fitCycle(records,180*90);
-   const {C,gaps,times}=out;
-   const small=window.matchMedia('screen and (max-width:650px)').matches;
-   const W=small?460:810,r=W-24,L=43,x=t=>L+(r-L)*t/480;
-   const f=small?14:16;
-   let z=text(16,24,label('同一流向的开绿时刻 · 前 480 秒','Inferred green starts · first 480 s'),D,f,'start',600);
-   z+=line(L,84,r,84,F,1.2);
-   for(let n=0;n<=480;n+=small?120:60)z+=text(x(n),107,n,F,f-1);
-   times.forEach((v,i)=>{
-    if(v>480)return;
-    z+=line(x(v),64,x(v),85,B,2.5)+dot(x(v),65,5,B);
-    if(i){const last=times[i-1];z+=line(x(last),65,x(v),65,B,1)+text(x((v+last)/2),55,Math.round(v-last)+' s',B,f)}
-   });
-   const bins=Array(48).fill(0);
-   for(const d of gaps)if(d<480)bins[Math.floor((d+5)/10)]++;
-   const top=Math.max(...bins,1),Y=c=>282-114*c/top;
-   z+=text(16,142,label('相邻记录的时间差 · 频数','Gaps between records · count'),D,f,'start',600);
-   for(const n of [0,Math.ceil(top/2),top])z+=line(L,Y(n),r,Y(n))+text(L-8,Y(n)+4,n,F,13,'end');
-   for(let n=0;n<=480;n+=small?120:60)z+=text(x(n),303,n,F,f-1);
-   bins.forEach((c,i)=>{if(c)z+=box(x(i*10-5),Y(c),x(10)-L,282-Y(c),B,2,.84)});
-   for(let h=1;h*C<=474;h++){
-     const v=x(C*h);
-     z+=line(v,164,v,282,O,1.7,'stroke-dasharray="5 3"')+text(v,160,(h>1?h:'')+'C',O,f-1);
+   const coverage=+root.querySelector('.coverage').value/100,sd=+root.querySelector('.variation').value;
+   const sample=clockSample(coverage,90,4000,sd);
+   const fit=fitCycle(sample.records,sample.duration),{C,gaps}=fit;
+   const {groups,slope}=varianceByLag(fit);
+   const W=narrow.matches?470:840,left=49,right=W-25,f=narrow.matches?15:17;
+   const X=v=>left+v*(right-left)/500;
+   const bins=Array(250).fill(0);
+   for(const d of gaps)if(d>=0 && d<500)bins[Math.floor(d/2)]++;
+   const top=Math.max(...bins,1),Y=v=>145-85*v/top;
+   let z=text(8,19,L('相邻开绿记录的间隔（秒）','Gaps between successive records (s)'),D,f,'start',600);
+   for(const n of [0,Math.round(top/2),top])z+=line(left,Y(n),right,Y(n))+text(left-7,Y(n)+5,n,F,14,'end');
+   z+=text(left-7,44,L('频数','Count'),F,13,'end');
+   for(let i=0;i<bins.length;i++)if(bins[i])z+=box(X(i*2),Y(bins[i]),X(2)-X(0)+.15,145-Y(bins[i]),B,0,.87);
+   for(let k=1;k<=5;k++){
+     const x=X(C*k);
+     z+=line(x,50,x,145,O,1.4,'stroke-dasharray="4 4"')+text(x,44,(k>1?k:'')+'C',O,f);
    }
-   z+=text(W/2,330,label('时间差（秒）','Time gap (seconds)'),D,f);
-   root.querySelector('.plot').innerHTML=svg(W,340,z,label('开绿记录和相邻记录的时间差','Green starts and histogram of time gaps'));
-   root.querySelector('output').textContent=Math.round(coverage*100)+'%';
-   root.querySelector('.numbers').innerHTML=stats([label('起步记录 → 合并后','Starts → merged'),records.length+' → '+times.length],[label('估计周期','Estimate'),C.toFixed(2)+' s'],[label('生成真值','Simulated truth'),'90 s']);
-   root.querySelector('.note').textContent=label('虚线是估计周期的整数倍。','Dashed lines are multiples of the estimate. ')+
-      label('共得到 ','Of ')+gaps.length+label(' 个间隔，其中 ',' gaps, ')+gaps.filter(v=>v>1.5*C).length+
-      label(' 个跨越至少两个周期。超过 480 秒的间隔未画出。',' span two or more cycles. Gaps above 480 s are off the chart.');
+   for(let d=0;d<=450;d+=90)z+=text(X(d),165,d,F,14);
+   z+=text(8,201,L('间隔方差（秒²）','Gap variance (s²)'),D,f,'start',600);
+   const span=Math.max(10,5*sd*sd+4.5,...groups.map(g=>g.n>=10?g.v:0));
+   const step=Math.ceil(span/3),V=v=>330-109*v/(3*step),K=k=>left+(right-left)*(k-.5)/5;
+   for(let i=0;i<=3;i++)z+=line(left,V(step*i),right,V(step*i))+text(left-7,V(step*i)+4,step*i,F,14,'end');
+   z+=line(left,V(4.5),right,V(4.5),F,1.6,'stroke-dasharray="5 5"');
+   z+=line(K(1),V(4.5+sd*sd),K(5),V(4.5+5*sd*sd),T,2.7);
+   for(const {k,n,v} of groups){
+     if(n>=10)z+=dot(K(k),V(v),5.5,B);
+     z+=text(K(k),350,k,D,16,'middle',600)+text(K(k),371,'n='+n,F,13);
+   }
+   z+=text(W/2,395,L('相隔周期数 k','Cycles between observations k'),D,f-1);
+   root.querySelector('.plot').innerHTML=svg(W,405,z,L('记录间隔与跨周期间隔方差','Observed gaps and their variance by lag'));
+   root.querySelector('.coverageNow').textContent=Math.round(coverage*100)+'%';
+   root.querySelector('.variationNow').textContent=sd+' s';
+   root.querySelector('.numbers').innerHTML=stats([L('开绿记录','Records'),sample.records.length],
+    [L('估计平均周期','Estimated mean'),C.toFixed(3)+' s'],
+    [L('方差斜率估计','Fitted slope'),slope==null?'—':slope.toFixed(2)+' s²']);
+   root.querySelector('.note').textContent=L('蓝点为样本方差，绿线为模型理论值，虚线为固定周期基准。每组至少 10 个间隔才画点并参与拟合。','Blue points show sample variance for groups of at least 10 gaps. Green gives the theoretical value. The dashed line is the fixed-cycle baseline. ')+
+    (sd?L('每多跨一轮，理论方差增加 ','Each extra cycle adds ')+fx(sd*sd)+' s²'+L('。',' in theory.'):L('固定周期时，理论方差始终为 4.5 秒²，有限样本的斜率可能略小于零。','At a fixed period the variance stays at 4.5 s². Sampling noise can yield a slightly negative slope.'));
  };
- root.innerHTML='<div class="fine">'+label('固定周期，180 轮。每轮独立抽样，若观测到起步，记录一辆或两辆车。','180 fixed cycles. An observed cycle yields one or two start records.')+'</div>'+
- ctl(range('coverage',label('每周期有起步记录的概率','Cycle coverage'),25,90,5))+chart()+end;
- const input=root.querySelector('input');input.value=50;input.oninput=draw;
- window.matchMedia('screen and (max-width:650px)').addEventListener('change',draw);draw();
+ root.innerHTML='<div class="fine">'+L('合成 4,000 个周期，平均周期 90 秒。每个被观测周期取一辆车，开绿估计误差的标准差为 1.5 秒。','4,000 synthetic cycles, mean 90 s. One vehicle per observed cycle. Green-start error SD is 1.5 s.')+'</div>'+
+ ctl(range('variation',L('周期标准差','Cycle SD'),0,5,.5)+range('coverage',L('观测到起步的概率','Coverage'),25,90,5))+chart()+end;
+ root.querySelector('.coverage').value=50;
+ root.querySelector('.variation').value=0;
+ root.oninput=draw;narrow.addEventListener('change',draw);draw();
 }

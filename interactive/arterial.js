@@ -22,14 +22,35 @@ function arterialModel(seed=2026) {
   // at most one arrival. This holds after a link shift as well. Even in the
   // full-demand case the queue empties by the end of each green. Thus there
   // is a known empty cut immediately before red for every relative offset.
+  // FIFO, at most one car per service slot. Return an unwrapped slot:
+  // the kth car ahead consumes the kth available green, including t itself.
+  function departure(t,b,k) {
+    const phase=mod(t-b);
+    const start=phase<green?t:t+period-phase;
+    return start+k+red*Math.floor((mod(start-b)+k)/green);
+  }
+
   function approach(a, b, cells, edges=true) {
     const p = zeros(green+2), out = zeros(period);
     p[0]=1;
-    const moves = [], holds = [], mean = zeros(period);
+    const arrivalLaw=[], duration=zeros(period), moves = [], holds = [], mean = zeros(period);
     let stops=0;
     for (let i=0;i<period;i++) {
       const t=mod(b-red+i), rate=a[t], open=i>=red;
       const g=open ? i-red+1 : 0;
+      // In this marginal approximation the current Bernoulli draw is
+      // independent of the pre-arrival state. Keep t even when a[t]=0.
+      if(edges && rate>0) {
+        const states=[];
+        p.forEach((mass,k)=>{
+          if(!mass)return;
+          const leave=departure(t,b,k),wait=leave-t;
+          if(wait>=period)throw Error('Expected a clearing green');
+          duration[wait]+=rate*mass;
+          states.push({k,leave,wait,mass});
+        });
+        arrivalLaw[t]=states;
+      }
       // Summing the occupied states avoids tiny negative releases when a
       // numerically empty queue has p[0] slightly greater than one.
       let release=0;
@@ -69,7 +90,7 @@ function arterialModel(seed=2026) {
       if(edges)holds[t]=wait;
     }
     if(Math.abs(p[0]-1)>1e-8)throw Error('Green does not clear this approach');
-    return {a,b,cells,out,moves,holds,mean,delay:2*sum(mean),stops};
+    return {a,b,cells,arrivalLaw, duration:edges?duration:null,out,moves,holds,mean,delay:2*sum(mean),stops};
   }
 
   function forecast(offsets, edges=true) {
@@ -97,8 +118,50 @@ function arterialModel(seed=2026) {
     return {paths,delay:avg('delay'),stops:avg('stops')};
   }
 
+  // The route average is additive. The histogram needs the same vehicle
+  // at all six approaches, and is available only in the coupled replay.
+  function stopStats(result,seconds=0) {
+    const counts=zeros(sites.length+1),totalWait=zeros(sites.length*period+1);
+    const duration=zeros(period),siteStops=zeros(sites.length),siteDelay=zeros(sites.length);
+    let vehicles=0;
+    const byDirection=result.paths.map((path,d)=>{
+      let stops=0;
+      const weight=path.waits?1/cycles:1;
+      if(path.waits) {
+        for(let j=0;j<path.waits[0].length;j++) {
+          let n=0,total=0;
+          for(let k=0;k<path.waits.length;k++){
+            const w=path.waits[k][j],id=order[d][k];
+            siteStops[id]+=+(2*w>seconds)*weight;
+            siteDelay[id]+=2*w*weight;
+            n+=+(2*w>seconds);
+            total+=w;
+            duration[w]+=weight;
+          }
+          counts[n]++;
+          totalWait[total]++;
+          vehicles++;
+          stops+=n*weight;
+        }
+      } else {
+        for(const row of path.rows){
+          if(!row.duration)throw Error('Use a full forecast to compute stop durations');
+          row.duration.forEach((v,w)=>{
+            duration[w]+=v;
+            siteDelay[row.id]+=2*w*v;
+            if(2*w>seconds){stops+=v;siteStops[row.id]+=v}
+          });
+        }
+      }
+      return stops/path.count;
+    });
+    const volume=sum(result.paths.map(p=>p.count));
+    const stops=sum(result.paths.map((p,i)=>byDirection[i]*p.count))/volume;
+    const perSite={stops:siteStops.map(s=>s/volume),delay:siteDelay.map(s=>s/volume)};
+    return {perSite,byDirection,stops,duration,vehicles,counts:vehicles?counts:null,totalWait:vehicles?totalWait:null};
+  }
   const simulate=typeof pointQueue==='function'?pointQueue:require('./point-queue.js');
-  const {streams,replay}=simulate({input,seed,cycles,period,green,links,order,aggregate});
+  const {streams,replay,byStep}=simulate({input,seed,cycles,period,green,links,order,aggregate});
 
   // Empirical two-slot table for the first stop line. Times are absolute
   // slots, including the cyclic boundary, and must be paired by period.
@@ -174,6 +237,6 @@ function arterialModel(seed=2026) {
     return plan;
   }
   return {period,green,red,links,sites,length,base,mod,signed,order,cycles,
-          input,streams,approach,forecast,replay,pairAtEntry,wave,improve,travel,band,maxBand};
+          input,streams,byStep,stopStats,departure,approach,forecast,replay,pairAtEntry,wave,improve,travel,band,maxBand};
 }
 if(typeof module!=='undefined' && module.exports)module.exports=arterialModel;

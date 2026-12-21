@@ -11,3 +11,15 @@ test('fixed clocks are recovered when reports skip cycles, without supplying the
   assert.ok(result.gaps.some(g=>g>1.5*c));
  }
 });
+test('variance separates two endpoint errors from independent changes of cycle duration',()=>{
+ const {clockSample,varianceByLag}=require('../interactive/cycle');
+ for(const sd of [0,1,2,3,4,5])for(const cover of [.25,.5,.7,.9]){
+  const {records,duration}=clockSample(cover,90,4000,sd);
+  const fit=fitCycle(records,duration);
+  assert.ok(Math.abs(fit.C-90)<.45);
+  const byLag=varianceByLag(fit);
+  assert.ok(byLag.groups.every(g=>g.n===g.values.length));
+  if(cover===.5 && !sd)assert.ok(Math.abs(byLag.slope)<.6 && Math.abs(byLag.intercept-4.5)<1);
+  if(cover===.5 && sd>=3)assert.ok(Math.abs(byLag.slope-sd**2)<sd**2*.25);
+ }
+});
