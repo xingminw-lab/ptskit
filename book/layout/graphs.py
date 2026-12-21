@@ -131,14 +131,27 @@ t(647,213,'第 11–13 步',mute,19)
 t(647,244,'第 13 步开绿',teal,18,w=600)
 t(647,272,'放行一辆',mute,18)
 finish(25)
-# A single sequence of inferences, with fixed anchors for each line.
-begin(368)
-l(92,48,92,322,road,4)
-for k,(label,meaning) in enumerate([('车辆轨迹','第 22 周期，第 8.5 秒停在上游 22.5 米处'),('停车观测','按自由行程投影至第 5 步，按停车间距换算为第 3 格'),('参数估计','汇总 80 个周期，估计来车与上报的概率'),('实时估计','回到第 22 周期，推断每一步的排队车辆数'),('干线优化','在双向车队中选择相位差，按逐车延误检验配时方案')]):
- y=50+68*k
- dot(92,y,teal if k in (1,3) else blue,8)
- t(125,y+7,label,ink,22,'start',600)
- t(277,y+7,meaning,mute,20,'start')
+# A closed feedback loop. Simulation and field evaluation are distinct.
+begin(384)
+box(25,45,206,82,'出行需求','各方向的来车',pale)
+box(315,45,270,82,'道路交通系统','信号作用下的车辆运动',mint,teal)
+box(663,45,212,82,'轨迹观测','时间、位置、停车')
+arrow(232,86,307,86);arrow(586,86,656,86)
+t(450,28,'道路运行',teal,17,w=650)
+arrow(769,129,769,222)
+t(753,164,'稀疏样本',mute,17,'end')
+t(753,190,'已知信号',mute,17,'end')
+box(663,228,212,90,'状态估计','需求、渗透率、排队')
+box(315,228,270,90,'概率时空图模型','给定方案，推算停车与延误',pale)
+box(25,228,206,90,'信号优化','比较并选择相位差',sand,orange)
+arrow(660,273,592,273)
+arrow(312,260,239,260)
+arrow(233,296,307,296,orange)
+p('M 128 226 V 173 H 448',teal,2.8)
+arrow(448,173,448,134,teal)
+t(263,160,'实施选定方案',teal,17,w=650)
+p('M 270 301 V 347 H 298',orange,1.6)
+t(308,354,'候选配时反复评估，需求保持一致',orange,17,'start')
 finish(21)
 
 # Seven fixes for the reporting vehicle in cycle 22. Northing is exaggerated.
@@ -186,10 +199,10 @@ begin(300)
 for i,x in enumerate([172,454,735],2):
  t(x,30,f'第 {i} 点',navy,19,w=650)
 for x in [172,735]:
- for y,c,q in [(90,teal,'0.9'),(168,orange,'0.1')]:
+ for y,c,q in [(90,teal,'沿主路'),(168,orange,'经连接道')]:
   left=x<454
   arrow(223 if left else 504,90 if left else y,402 if left else 683,y if left else 90,c,2.6)
-  t(313 if left else 592,78 if y==90 else 159,q,c,18,w=600)
+  t(313 if left else 592,78 if y==90 else 176,q,c,18,w=600)
 for x,y,q,c in [(172,90,'B',teal),(454,90,'B',teal),(454,168,'A',orange),(735,90,'B',teal)]:
  r(x-48,y-22,96,44,white,9,c,2);t(x,y+7,q,c,22,w=650)
 for x in (172,735):
@@ -224,16 +237,45 @@ for i,(lo,hi) in enumerate(records['80']['a']['intervals'][:30]):
  y=49+i*7.1
  l(60+780*lo,y,60+780*hi,y,blue if lo<=.5<=hi else orange,3.1)
 finish(28)
-begin(272)
-l(61,119,842,119,road,65)
-l(61,119,842,119,white,2,'12 11')
-r(475,66,11,106,teal,1)
-for j,x in enumerate([120,232,344,456,568,680,792]):
- dot(x,136,blue,6)
- if j%2==0:t(x,189,str(j*2)+' 秒',mute,17)
-car(344,136,blue,45)
-t(480,40,'固定断面　·　车辆何时通过',teal,21,w=600)
-t(450,241,'移动观测　·　同一辆车在不同时间的位置',blue,21,w=600)
+begin(398)
+t(211,32,'路网覆盖',navy,21,w=650)
+t(664,32,'进口道的时空轨迹',navy,21,w=650)
+l(413,20,413,374,road,2)
+for x in (66,192,337):
+ l(x,63,x,308,'#d6e2ea',20)
+for y in (85,180,278):
+ l(32,y,380,y,'#d6e2ea',20)
+for x,y in ((133,85),(282,180),(112,278)):
+ r(x-3,y-13,6,26,teal,1)
+p('M 31 176 H 188 V 81 H 352',blue,4)
+p('M 70 302 V 282 H 342 V 119',orange,4)
+for x,y in [(45,176),(121,176),(188,141),(213,81),(317,81)]:dot(x,y,blue,5)
+for x,y in [(70,298),(123,282),(238,282),(342,249),(342,153)]:dot(x,y,orange,5)
+car(270,81,blue,33);car(180,282,orange,33);car(250,181,'#91abbc',33)
+t(208,350,'短竖线　固定检测器',teal,17,w=600)
+t(208,377,'圆点　车辆的沿途定位',blue,17,w=600)
+x=lambda s:485+21*s
+y=lambda d:301-6*d
+for d in (0,7.5,15,22.5,30):
+ l(x(0),y(d),x(18),y(d),road,1.3)
+ t(475,y(d)+6,d,mute,15,'end')
+t(435,75,'上游距离（米）',mute,16,'start')
+t(x(11)+9,99,'同一时刻',orange,16,'start',600)
+# The crossing detector is upstream of each waiting position.
+for i,(a,k,b) in enumerate([(2,1,10),(6,2,12),(10,3,14),(18,0,18)]):
+ pos=lambda s,n:(x(s-.5*n),y(7.5*n))
+ pts=[pos(a,4),pos(a,k),pos(b,k),pos(b,0)]
+ p('M'+' L'.join(f'{u} {v}' for u,v in pts),blue if i==2 else '#91abbc',4)
+ if i==2:
+  for xx,yy in pts:dot(xx,yy,blue,5)
+ dot(x(a-1.75),y(26.25),teal,5)
+l(x(0),y(26.25),x(18),y(26.25),teal,2,'5 4')
+t(855,135,'固定断面',teal,16,'end',650)
+l(x(11),106,x(11),301,orange,2,'5 4')
+for d in (15,22.5):dot(x(11),y(d),orange,6)
+l(x(0),306,x(8),306,'#c04a48',5);l(x(8),306,x(18),306,teal,5)
+for n in (0,4,8,11,14,18):t(x(n),334,n,orange if n==11 else mute,16)
+t(679,373,'物理时刻（秒）',mute,17)
 finish(29)
 
 # A single coordinate search with five offsets held fixed.
@@ -272,7 +314,7 @@ finish(31)
 
 
 # Follow the identical trip. Fix 7 establishes direction beyond the stop line.
-begin(466)
+begin(471)
 t(24,32,'西进口直行　·　沿主路投影',navy,21,'start',650)
 t(869,32,'距停止线（米）',mute,17,'end')
 l(86,91,867,91,road,37)
@@ -304,6 +346,9 @@ t(596,353,'停车 4 秒',teal,18,w=650)
 t(613,254,'距停止线 22.5 米',ink,18,w=600)
 p('M 612 266 V 316',teal,1.7,'4 4')
 arrow(612,316,612,330,teal,1.7)
+l(*xy1(2.5,0),*xy1(8,0),'#c04a48',5)
+l(*xy1(8,0),*xy1(14,0),teal,5)
+t(xy1(8,0)[0]-6,400,'8 秒开绿',teal,15,'end',600)
 finish(32)
 
 begin(450)
@@ -334,6 +379,36 @@ finish(33)
 
 # Positions from the seven-fix example, augmented by samples during the stop.
 def wave_figure(en):
+ if not en:
+  begin(406)
+  x=lambda a:80+(a-3)*57
+  y=lambda d:327-7.5*d
+  t(24,28,'距停止线（米）',navy,18,'start',650)
+  for d in (0,7.5,15,22.5,30,37.5):
+   l(x(3),y(d),x(17),y(d),road,1.3)
+   t(66,y(d)+6,d,mute,17,'end')
+  for a in (4,6,8,10,12,14,16):
+   l(x(a),46,x(a),327,road,1)
+   t(x(a),358,a,teal if a==8 else mute,17)
+  for d,stop,resume in [(7.5,1.5,9.5),(15,5,11),(30,10,14),(22.5,8.5,12.5)]:
+   a=max(3,stop-(37.5-d)/15)
+   pts=[(a,d+max(0,stop-a)*15),(max(a,stop),d),(resume,d),(resume+d/15,0)]
+   c=blue if d==22.5 else '#adbec9'
+   p('M'+' L'.join(f'{x(u)} {y(v)}' for u,v in pts),c,4 if c==blue else 3)
+   if d==22.5:
+    l(x(stop),y(d),x(resume),y(d),orange,5)
+    for u in (stop,resume):dot(x(u),y(d),orange,6)
+    for u,e in [(9,-.1),(9.5,.2),(10,-.3),(10.5,.1),(11,0),(11.5,-.2),(12,.2)]:dot(x(u),y(d+e),orange,3)
+  l(x(8),327,x(15.5),y(37.5),teal,2.7,'7 6')
+  for d in (0,7.5,15,22.5,30):dot(x(8+d/5),y(d),teal,5)
+  t(x(8.5)-9,y(22.5)-14,'停车 8.5 秒',orange,17,'end',650)
+  t(x(12.5)+15,y(22.5)+1,'起步 12.5 秒',teal,17,'start',650)
+  t(x(7.85),312,'开绿 8 秒',teal,17,'end',650)
+  t(x(13.8),66,'启动波',teal,17,'end',650)
+  l(x(3),332,x(8),332,'#c04a48',5);l(x(8),332,x(17),332,teal,5)
+  t(461,391,'物理时刻（秒）',mute,17)
+  finish(34)
+  return
  def tr(zh,other): return other if en else zh
  begin(426)
  x=lambda u:72+54*u
@@ -372,3 +447,30 @@ def wave_figure(en):
  finish(35 if en else 34)
 wave_figure(False)
 wave_figure(True)
+
+begin(333)
+for x,label in [(201,'三角形基本图'),(669,'绿灯开启与车队释放')]:t(x,30,label,navy,21,w=650)
+l(430,26,430,308,road)
+arrow(61,266,61,63,ink,2);arrow(61,266,395,266,ink,2)
+t(42,66,'q',ink,20);t(399,291,'ρ',ink,20)
+p('M 61 266 L 140 108',blue,4);p('M 140 108 L 377 266',teal,4)
+dot(140,108,blue,6);dot(377,266,teal,6)
+t(140,87,'容量',blue,17,w=600);t(315,291,'阻塞密度',teal,17,w=600)
+t(141,214,'自由流支',blue,16);t(305,166,'拥堵支',teal,17)
+t(309,188,'斜率 −w',teal,16)
+x=lambda a:490+(a-6)*36
+y=lambda d:266-5*d
+for d in (0,7.5,15,22.5,30,37.5):
+ l(490,y(d),865,y(d),road,1.3)
+ t(481,y(d)+6,d,mute,14,'end')
+t(482,61,'距停止线（米）',ink,16,'start')
+for n in range(1,5):
+ d=7.5*n
+ p(f'M 490 {y(d)} H {x(8+d/5)} L {x(8+2*n)} 266',blue,3.5)
+ dot(x(8+d/5),y(d),teal,5)
+l(x(8),266,x(15.5),y(37.5),teal,2.7,'6 5')
+l(490,271,x(8),271,'#bd4646',5);l(x(8),271,x(16),271,teal,5)
+for n in range(6,17,2):t(x(n),295,n,mute,15)
+t(676,321,'物理时刻（秒）',ink,16)
+t(702,86,'启动波',teal,16,w=600)
+finish(36)

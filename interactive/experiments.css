@@ -122,7 +122,7 @@
 .experiment .controls{gap:7px}
 .experiment .controls label{flex-wrap:wrap}
 .experiment .numbers span{margin-right:.8em;font-size:13px}
-.experiment:not([data-experiment=residual]) .chart svg text{font-size:19px}
+.experiment:not([data-experiment=residual],[data-experiment=overview],[data-experiment=pool],[data-experiment=validation]) .chart svg text{font-size:19px}
 .experiment[data-experiment=uq] .chart svg text{font-size:13px}
 .experiment .strip{height:285px}
 .experiment select{font-size:13px}

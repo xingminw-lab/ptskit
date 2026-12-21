@@ -1,6 +1,6 @@
 // Gaussian model for the merged green-start records (paper, Eqs. 11–15).
 // Draw the same underlying population on every slider change.
-function clockSample(coverage=.5,period=90,cycles=4000,sd=0){
+function clockSample(coverage=.5,period=90,cycles=4000,sd=0,sigmaG=1.5){
  let seed=381;
  const uniform=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)+.5)/4294967296;
  const normal=()=>Math.sqrt(-2*Math.log(uniform()))*Math.cos(2*Math.PI*uniform());
@@ -8,7 +8,7 @@ function clockSample(coverage=.5,period=90,cycles=4000,sd=0){
  let green=8;
  for(let i=0;i<cycles;i++){
    const seen=uniform(),distance=7.5*(1+Math.floor(uniform()*4));
-   const start=green+distance/5+1.5*normal();
+   const start=green+distance/5+sigmaG*normal();
    if(seen<coverage)records.push([start,distance]);
    green+=period+sd*normal();
  }
@@ -86,7 +86,9 @@ function clockView(root,en=false){
  const narrow=window.matchMedia('screen and (max-width:650px)');
  const draw=()=>{
    const coverage=+root.querySelector('.coverage').value/100,sd=+root.querySelector('.variation').value;
-   const sample=clockSample(coverage,90,4000,sd);
+   const sigmaG=+root.querySelector('.errorSD').value,base=2*sigmaG**2;
+   const sample=clockSample(coverage,90,4000,sd,sigmaG);
+   root.querySelector('.errorSDNow').textContent=sigmaG+' s';
    const fit=fitCycle(sample.records,sample.duration),{C,gaps}=fit;
    const {groups,slope}=varianceByLag(fit);
    const W=narrow.matches?470:840,left=49,right=W-25,f=narrow.matches?15:17;
@@ -104,11 +106,11 @@ function clockView(root,en=false){
    }
    for(let d=0;d<=450;d+=90)z+=text(X(d),165,d,F,14);
    z+=text(8,201,L('间隔方差（秒²）','Gap variance (s²)'),D,f,'start',600);
-   const span=Math.max(10,5*sd*sd+4.5,...groups.map(g=>g.n>=10?g.v:0));
+   const span=Math.max(10,5*sd*sd+base,...groups.map(g=>g.n>=10?g.v:0));
    const step=Math.ceil(span/3),V=v=>330-109*v/(3*step),K=k=>left+(right-left)*(k-.5)/5;
    for(let i=0;i<=3;i++)z+=line(left,V(step*i),right,V(step*i))+text(left-7,V(step*i)+4,step*i,F,14,'end');
-   z+=line(left,V(4.5),right,V(4.5),F,1.6,'stroke-dasharray="5 5"');
-   z+=line(K(1),V(4.5+sd*sd),K(5),V(4.5+5*sd*sd),T,2.7);
+   z+=line(left,V(base),right,V(base),F,1.6,'stroke-dasharray="5 5"');
+   z+=line(K(1),V(base+sd*sd),K(5),V(base+5*sd*sd),T,2.7);
    for(const {k,n,v} of groups){
      if(n>=10)z+=dot(K(k),V(v),5.5,B);
      z+=text(K(k),350,k,D,16,'middle',600)+text(K(k),371,'n='+n,F,13);
@@ -121,10 +123,11 @@ function clockView(root,en=false){
     [L('估计平均周期','Estimated mean'),C.toFixed(3)+' s'],
     [L('方差斜率估计','Fitted slope'),slope==null?'—':slope.toFixed(2)+' s²']);
    root.querySelector('.note').textContent=L('蓝点为样本方差，绿线为模型理论值，虚线为固定周期基准。每组至少 10 个间隔才画点并参与拟合。','Blue points show sample variance for groups of at least 10 gaps. Green gives the theoretical value. The dashed line is the fixed-cycle baseline. ')+
-    (sd?L('每多跨一轮，理论方差增加 ','Each extra cycle adds ')+fx(sd*sd)+' s²'+L('。',' in theory.'):L('固定周期时，理论方差始终为 4.5 秒²，有限样本的斜率可能略小于零。','At a fixed period the variance stays at 4.5 s². Sampling noise can yield a slightly negative slope.'));
+    L('两端误差贡献 ','The two endpoints contribute ')+fx(base)+' s²'+L('，每多跨一轮增加 ',' plus ')+fx(sd*sd)+L(' s²。',' s² per additional cycle.');
  };
- root.innerHTML='<div class="fine">'+L('合成 4,000 个周期，平均周期 90 秒。每个被观测周期取一辆车，开绿估计误差的标准差为 1.5 秒。','4,000 synthetic cycles, mean 90 s. One vehicle per observed cycle. Green-start error SD is 1.5 s.')+'</div>'+
- ctl(range('variation',L('周期标准差','Cycle SD'),0,5,.5)+range('coverage',L('观测到起步的概率','Coverage'),25,90,5))+chart()+end;
+ root.innerHTML='<div class="fine">'+L('合成 4,000 个周期，平均周期 90 秒。每个有可用轨迹的周期取一辆记录到排队起步的车。','4,000 synthetic cycles, mean 90 s. One vehicle per observed cycle.')+'</div>'+
+ ctl(range('variation',L('周期标准差','Cycle SD'),0,5,.5)+range('errorSD',L('开绿时刻估计误差标准差','Green-start error SD'),0,4,.5)+range('coverage',L('每周期有可用轨迹的概率','Cycle coverage'),25,90,5))+chart()+end;
+ root.querySelector('.errorSD').value=1.5;
  root.querySelector('.coverage').value=50;
  root.querySelector('.variation').value=0;
  root.oninput=draw;narrow.addEventListener('change',draw);draw();

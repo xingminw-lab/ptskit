@@ -22,7 +22,7 @@ def assets(article=False):
     draws=list(experiment_draws())
     samples = dict(uniforms=draws,cases=cases,
                    history=summary(data[:80]))
-    scripts = ['cycle.js','lesson-view.js','full-cycle.js','studies.js','observations.js','residual.js',
+    scripts = ['feedback.js','cycle.js','lesson-view.js','full-cycle.js','studies.js','observations.js','residual.js',
                'point-queue.js','arterial.js','arterial-view.js','benchmark.js','pts-sample.js','pts-view.js','inference.js']
     optional = ''
     if not article:

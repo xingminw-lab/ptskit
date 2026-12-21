@@ -172,3 +172,21 @@ main h3 b{margin-right:.7em;color:#14678d;font-weight:600}
  #queueGraph .katex-display{margin:.5em 0}
  #residual p.ref{font-size:13.3px;padding-top:6px}
 }
+
+section > p:not(.ref):not(.bib):not(:has(> .katex-display)){text-indent:2em}
+#overview .arrivals{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;text-align:center;margin:8px 0 12px;font-size:.9em;font-variant-numeric:tabular-nums}
+#overview .arrivals b{display:block;color:#155853;background:#f2f8fa;line-height:27px;font-weight:600}
+#overview .fit{border-top:1px solid var(--rule);padding-top:.55em}
+#overview .controls label {flex:1}
+#overview .controls label input[type=range] {flex:1;min-width:50px}
+#overview .chart svg,#validation .chart svg,#pool .chart svg{max-height:none}
+@media screen and (max-width:650px){#overview .arrivals{grid-template-columns:repeat(4,1fr)}}
+@media print{#overview .experiment{font-size:13px}#overview .chart{margin:3px 0}#overview .arrivals{margin:3px 0}#overview .fit{padding-top:3px}}
+#cycle .controls {display:grid;grid-template-columns:1fr}
+#cycle .controls label {display:grid;grid-template-columns:minmax(12em,auto) 1fr 4em}
+#cycle .controls label input {width:100%;min-width:0}
+@media screen and (max-width:650px){#cycle .controls label {grid-template-columns:1fr auto}#cycle .controls input{grid-row:2;grid-column:1/-1}}
+
+#overview .arrivals span{font-size:.95em}
+#overview .arrivals b{font-size:1.13em}
+@media print{#overview .arrivals span{font-size:11.5px}#overview .arrivals b{font-size:13px}}

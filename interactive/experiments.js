@@ -71,7 +71,8 @@ function select(root,id,key) {
 // Stable defaults for reading. Cross-case handoff requires an explicit link.
 const linkedCase=document.body.hasAttribute('data-solo')&&location.hash.match(/^#case-([0-3])$/);
 const initialCase=linkedCase?+linkedCase[1]:3;
-const caseMenu=key=>menu(key,[3,0,2,1].map(i=>[i,'第 '+data.cases[i].id+' 周期']),'合成观测');
+const sampleName=id=>({49:'无上报',32:'直接通过',8:'停在第 2 格',22:'停在第 3 格'})[id];
+const caseMenu=key=>menu(key,[3,0,2,1].map(i=>[i,sampleName(data.cases[i].id)]),'合成观测');
 function filter(root) {
  const labels=['无报告','直接通过','第 2 格停车','第 3 格停车'];
  const {prior,events}=opening(data.history.a,data.history.phi);
@@ -90,7 +91,7 @@ function filter(root) {
      const report=sample.probes.map(track=>observe(track,5)).find(r=>r.event);
      const n=report?.event[1]||0,x=7.5*n,t=10-x/15;
      const X=t=>68+48*t,Y=d=>265-2.25*d;
-     let z=text(64,28,'距停止线（米）',D,15,'start',600)+text(644,28,'第 '+sample.id+' 周期',F,14,'end');
+     let z=text(64,28,'距停止线（米）',D,15,'start',600)+text(644,28,sampleName(sample.id),F,14,'end');
      for(let d=0;d<=90;d+=22.5)z+=line(68,Y(d),644,Y(d))+text(57,Y(d)+5,d,F,13,'end');
      for(let k=0;k<=12;k+=2)z+=line(X(k),Y(90),X(k),Y(0))+text(X(k),294,k,F,13);
      z+=box(68,269,384,5,R)+box(452,269,192,5,T)+text(352,317,'物理时刻（秒）',F,14);
@@ -129,7 +130,7 @@ function realtime(root){
    const rows=replayReports(received,m.time,data.history.a,data.history.phi);
    let actual=0;
    if(m.truth)rows.forEach((v,i)=>{actual=Math.max(0,actual+sample.arrivals[i]-Number(i>=4));v.count=actual});
-   root.querySelector('.labhead strong').textContent='第 '+sample.id+' 周期 · 车端观测与实时排队长度';
+   root.querySelector('.labhead strong').textContent=sampleName(sample.id)+' · 车端观测与实时排队长度';
    const reports=rows.filter(r=>r.report!==null).map(r=>({t:r.t,n:r.report}));
    value(get,'time',m.time,'第 '+m.time+' 步 · '+m.time*2+' 秒');
    get('caseId').value=m.caseId;
@@ -421,7 +422,7 @@ function residual(root){
 }
 
 /*ARTERIAL*/
-const labs={clockView,benchmark:()=>{},arterial,newell,six:pts,pts,carry,residual,likelihood,fullCycle,filter,realtime,uq/*GALLERY*/};
+const labs={validation,pool,overview,clockView,benchmark:()=>{},arterial,newell,six:pts,pts,carry,residual,likelihood,fullCycle,filter,realtime,uq/*GALLERY*/};
 document.querySelectorAll('[data-experiment]').forEach(root=>labs[root.dataset.experiment](root));
 connectStudies();
 window.addEventListener('beforeprint',()=>hooks.forEach(reset=>reset()));

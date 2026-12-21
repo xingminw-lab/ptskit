@@ -64,6 +64,7 @@ function pts(root){
   '<div class="matrix"></div></details>'+
   '<details class="paths"><summary>展开到达历史</summary><div class="histories"></div></details>';
  const get=n=>root.querySelector('.'+n);
+ get('edges').hidden=true;
  let a,red,t,n,N,physical,rows,emp,K,k,kind,hist,drag;
  const prob=(r,j,key)=>key==='wait'?r.wait[j]:r.enter[j]+r.exit[j];
  const label=key=>key==='wait'?'等待':'行驶';
@@ -250,8 +251,8 @@ function pts(root){
    get('numbers').innerHTML=stats(['第 '+t+' 步平均排队',fx(row.q,3)+' 辆'],['空队概率',exact(values[0]||0)],residual>1e-12?['周期末未清空',exact(residual)]:['车均延误',delay]);
    get('note').textContent=(residual>1e-12?'本轮可能未清空。末步等待段延伸到下一步，不推算下一轮。':'')+
      (begin<0?'负时刻代表车辆在周期开始前已驶入图示范围。':'')+
-     '点选任一蓝色行驶段或绿色等待段，核对它的概率。'+(physical?'行驶段沿斜线向下投影到停止线读步号。':'横轴与表中步号一致。');
-   get('edges').querySelector('summary').textContent=step+' · 逐格核对与蒙特卡洛抽样';
+     '点选行驶段或等待段，查看上方算式。'+(physical?'行驶段沿斜线向下投影到停止线读步号。':'横轴与表中步号一致。');
+   get('edges').querySelector('summary').textContent=step+' · 轨迹段概率与抽样频率';
    get('paths').querySelector('summary').textContent='到达历史 · '+hist.length+' 种中有 '+hits.length+' 种经过所选线段';
    let matrix='<div class="fine">固定随机数，逐车确定首次停车与过线时刻。所选线段在 '+N+' 轮中出现 '+count+' 次，频率 '+exact(f)+'，理论概率 '+exact(p)+'。</div><table><thead><tr><th>格号</th><th>行驶段概率</th><th>逐车频率</th><th>等待段概率</th><th>逐车频率</th></tr></thead><tbody>';
    for(let j=K;j>=1;j--){

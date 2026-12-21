@@ -44,7 +44,7 @@ pages=[]
 # Grouped experiments have one navigation link, sometimes covering several
 # consecutive PDF sections. Check the actual headings before grouping them.
 next_section={}
-subviews={'cycle','aggregate','fullCycle','dynamics','dependence','limits','residual','hmm','notation','six','pts','events','fitcurve','posterior','playback'}
+subviews={'delayLaw','pool','waveFD','validation','cycle','aggregate','fullCycle','dynamics','dependence','limits','residual','hmm','notation','six','pts','events','fitcurve','posterior','playback'}
 chapters={}
 number_pattern=r'(\d+)\.(\d+)(?:–(\d+)\.(\d+))?　'
 def check_number(group, number, counts, key):
