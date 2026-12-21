@@ -118,7 +118,7 @@ for x,i in [(252,9),(470,10),(789,14)]:
   y=yrows[j]
   if j==2:
    arrow(x,209,x,279,colors[2],2.8,size=10)
-   term(x+57,y,sym,i,v,color=colors[2])
+   term(x+(55 if i!=10 else -53),y,sym,i,v,color=colors[2])
    continue
   r(x-78,y-28,156,56,fills[j],9,colors[j],1.7)
   term(x,y,sym,i,v,c)
@@ -127,9 +127,9 @@ for x,i in [(252,9),(470,10),(789,14)]:
 for y in (177,311):
  arrow(333,y,389,y,ink,2.2,size=9)
  arrow(551,y,708,y,mute,2,'7 6',9)
-t(630,213,'第 11–13 步',mute,19)
-t(630,244,'第 13 步开绿',teal,18,w=600)
-t(630,272,'放行一辆',mute,18)
+t(647,213,'第 11–13 步',mute,19)
+t(647,244,'第 13 步开绿',teal,18,w=600)
+t(647,272,'放行一辆',mute,18)
 finish(25)
 # A single sequence of inferences, with fixed anchors for each line.
 begin(368)
@@ -252,7 +252,7 @@ t(34,34,'B 路直行 · 空间位置',navy,21,'start',650)
 t(850,34,'上游距离（米）',mute,17,'end')
 def along(x):return 766-10*x
 l(72,94,854,94,road,38)
-l(766,53,766,131,ink,4)
+l(766,75,766,113,ink,4)
 arrow(790,94,847,94,mute,3)
 observations=[(6,60),(8,30),(8.5,22.5),(12.5,22.5),(13,15),(14,0)]
 for j,(time,dist) in enumerate(observations):
@@ -275,7 +275,7 @@ for i,a in enumerate(observations):
  x,y=xy1(*a)
  if i:l(*xy1(*observations[i-1]),x,y,teal if i==3 else blue,4)
  dot(x,y,orange if i in (2,3) else blue,6)
- t(x+(-20 if i in (1,2) else 20),y-7,i+1,ink,17,w=650)
+ t(x+[12,-6,-8,8,7,18][i],y+[-12,-19,26,-13,26,-10][i],i+1,ink,17,w=650)
 t(490,299,'停车 4 秒',teal,17,w=600)
 finish(32)
 begin(450)
