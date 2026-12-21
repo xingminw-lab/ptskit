@@ -1,100 +1,85 @@
-// Single lane. Slots end at 2t seconds. The three queues clear before the
-// end of their greens, including at the extreme settings of the slider.
-function feedbackCase(propagate){
- const T=36,L=6,base=18,phi=.2,lengths=[12,12,15];
- const sum=v=>v.reduce((a,b)=>a+b,0);
- function arrivals(N,seed){
-   const next=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)+.5)/4294967296;
-   return Array.from({length:N},()=>[.18,.4,.62,.78,.72,.6,.39,.16].flatMap((p,t)=>
-     next()<p?[{t:t+1,seen:next()<phi}]:[]));
+// A probe reports its whole trip. Sampling is attached to the entry slot,
+// so changes in demand or penetration keep the other random draws fixed.
+function feedbackCase(m,cycles,phi,rate){
+ const {period,green,links,order,base,mod}=m;
+ const demand=m.input[1].map(p=>p?rate:0);
+ const simulate=typeof pointQueue==='function'?pointQueue:require('./point-queue');
+ const sim=simulate({input:[demand],seed:2027,cycles:m.cycles,period,green,links,order:[order[1]],aggregate:v=>v[0]});
+ let seed=4139;
+ const probes=Array.from({length:cycles*period},()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)<phi);
+ const {traces}=sim.replay(base,t=>probes[t]);
+ const start=4*period;
+ const raw=traces.filter(({legs})=>legs[0].at-8<start+3*period && legs.at(-1).leave+8>start)
+   .map(({legs})=>({legs:legs.map(l=>({...l,at:l.at-start,leave:l.leave-start}))}));
+ // Fold the actual measured edges, including trajectories crossing the seam.
+ const rows=order[1].map(id=>{
+   const cells=id?links[id-1]*4:32;
+   const mat=()=>Array.from({length:period},()=>new Float64Array(cells+1));
+   return {id,out:new Float64Array(period),moves:mat(),holds:mat()};
+ });
+ const w=1/(cycles*phi);
+ for(const {legs} of traces)for(const {id,at,leave,cells,rank} of legs){
+   const {moves,holds,out}=rows[id];
+   out[mod(leave)]+=w;
+   for(let n=cells;n>0;n--)moves[mod(n>rank?at:leave)][n]+=w;
+   for(let h=at;h<leave;h++)holds[mod(h)][rank]+=w;
  }
- const signals=g=>[4,g,19];
- function trace(cohort,g){
-   const last=signals(g);
-   return cohort.map(({t,seen})=>{
-     const points=[];
-     for(let i=0;i<3;i++){
-       const b=Math.max(t,last[i]+1);
-       if(b>signals(g)[i]+lengths[i])throw Error('Signal end');
-       points.push([t,b]);last[i]=b;t=b+L;
-     }
-     return {seen,points,delay:2*sum(points.map(([u,v])=>v-u))};
-   });
- }
- function fit(observed){
-   const hits=Array(8).fill(0);
-   for(const cycle of observed)for(const c of cycle)hits[c.points[0][0]-1]++;
-   return hits.map(n=>Math.min(1,n/(observed.length*phi)));
- }
- function predict(demand,g){
-   const flow=sum(demand);
-   let input=Array.from({length:T},(_,i)=>demand[i]||0);
-   const rows=signals(g).map((red,i)=>{
-     const row=propagate(red,T-red,input,8);
-     if(row[red+lengths[i]-1].q>1e-9||Math.abs(sum(row.map(x=>x.b))-flow)>1e-8)throw Error('Unserved demand');
-     input=row.map((_,k)=>k<L?0:Math.min(1,row[k-L].b));
-     return row;
-   });
-   return {rows,flow,delay:2*sum(rows.map(r=>sum(r.map(x=>x.q))))/flow};
- }
- const obs=arrivals(80,722).map(c=>trace(c,base).filter(v=>v.seen)),demand=fit(obs);
- const fresh=arrivals(1024,1988);
- const verify=g=>sum(fresh.map(c=>sum(trace(c,g).map(v=>v.delay))))/sum(fresh.map(c=>c.length));
- return {T,L,base,phi,lengths,signals,obs,demand,fit,predict,verify,trace};
+ // Only known entry opportunities, probe share and total reports enter the fit.
+ const fit=Math.min(1,traces.length*w/green);
+ const model=typeof arterialModel==='function'?arterialModel():require('./arterial')();
+ model.input[1].set(demand.map(p=>p?fit:0));
+ const predict=plan=>fit?model.forecast(plan).paths[1]:null;
+ return {raw,rows,fit,predict,count:traces.length};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=feedbackCase;
+
 function overview(root){
- const f=feedbackCase(queueDiagram),cars=f.obs.flat(),before=f.predict(f.demand,f.base);
- const observed=meanDelay(cars),initial=f.verify(f.base);
- function meanDelay(list){return sum(list.map(c=>c.delay))/list.length}
- const options=seq(11,i=>({g:i+9,...f.predict(f.demand,i+9)}));
- const best=options.reduce((a,b)=>b.delay<a.delay?b:a);
- const small=window.matchMedia('screen and (max-width:650px)');
- function panel(x0,y,w,h,cycles,title,g,groups,rows){
-   const X=t=>x0+28+(w-48)*t/(36*cycles),Y=i=>y+h-38-i*(h-96)/2;
-   let z=text(x0+6,y+20,title,D,17,'start',650);
-   for(let c=0;c<cycles;c++){
-     const pos=t=>X(t+36*c);
-     if(c)z+=line(pos(0),Y(2)-18,pos(0),Y(0)+11,F,1,'stroke-dasharray="4 4"');
-     f.signals(g).forEach((start,i)=>{
-       z+=line(pos(0),Y(i)+8,pos(36),Y(i)+8,'#ebbcbb',5)+line(pos(start),Y(i)+8,pos(start+f.lengths[i]),Y(i)+8,T,5);
-       if(!c)z+=text(x0+7,Y(i)+6,'ABC'[i],D,16,'start',600);
-     });
-     if(groups)for(const car of groups[c]){
-       const pts=car.points.flatMap(([u,v],i)=>[[pos(u),Y(i)],[pos(v),Y(i)]]);
-       z+=path(pts,B,cycles>1?2.4:2,'opacity="'+(cycles>1?1:.14)+'"');
-       car.points.forEach(([u,v],i)=>{if(v>u)z+=path([[pos(u),Y(i)],[pos(v),Y(i)]],O,3,'opacity="'+(cycles>1?1:.18)+'"')});
-       z+=dot(pos(car.points[0][0]),Y(0),2.6,B);
-     }
-   }
-   if(rows)rows.forEach((row,i)=>row.forEach(({b,t,q})=>{
-      if(i<2&&b>0)z+=path([[X(t),Y(i)],[X(t+6),Y(i+1)]],B,3,'opacity="'+b+'"');
-      if(q>1e-7)z+=line(X(t),Y(i),X(t+1),Y(i),O,.35+q*1.7);
-   }));
-   for(let i=0;i<=3;i++)z+=text(X(i*12*cycles),Y(0)+31,i*24*cycles+(i===3?' 秒':''),F,14);
-   return z;
+ const m=arterialModel(),paint=routePainter(m,()=>false);
+ const names=['稀疏观测轨迹','周期聚合轨迹','标定后的概率时空图'];
+ const plot=k=>'<div class="corridor-step"><div class="route-key"><strong>0'+(k+1)+'　'+names[k]+'</strong><span></span></div>'+
+   '<div class="route-frame"><div class="strip"><canvas class="route" role="img" aria-label="北向 A 至 F，'+names[k]+'"></canvas>'+
+   m.sites.map((pos,i)=>'<b class="cross" style="top:'+100*(1-pos/m.length)+'%">'+'ABCDEF'[i]+'</b>').join('')+
+   '<div class="ticks"><span>0</span><span>90</span><span>180</span><span>270 秒</span></div></div>'+(k===2?offsetRail(m,2):'')+'</div></div>';
+ root.innerHTML=hd('北向干线　A → F')+
+   '<div class="probe-tools">'+range('periods','观测周期数',10,240,10)+range('share','渗透率',5,100,5)+range('demand','到达概率',10,100,5)+'</div>'+
+   plot(0)+plot(1)+'<div class="estimate"></div>'+plot(2)+
+   '<div class="numbers"></div><div class="note"></div>';
+ const el=k=>root.querySelector('.'+k);
+ const labels=root.querySelectorAll('.route-key span');
+ const panels=[...root.querySelectorAll('.route')].map(c=>({plan:m.base,plain:true,source:{value:0},canvases:[null,c]}));
+ let sample,base,plan;
+ function render(k,path){
+   const panel=panels[k];
+   panel.prediction={paths:[null,path]};
+   paint(1,panel);
  }
- const first=f.obs.findIndex((c,i)=>c.length&&f.obs[i+1]?.length&&f.obs[i+2]?.length);
- root.innerHTML=hd('单向干线 A → B → C')+
-   '<div class="fine">周期 72 秒，路口间行驶 12 秒。蓝线为行驶，橙线为等待，红绿灯带标出各路口的信号。</div>'+
-   chart('raw')+'<div class="fit"></div>'+ctl(range('offset','B 路口开绿时刻（秒）',18,38,2))+
-   chart()+ '<div class="numbers"></div><div class="note" aria-live="polite"></div>';
- const el=n=>root.querySelector('.'+n);
+ function scenario(){
+   panels[2].plan=plan;
+   const now=sample.predict(plan);
+   render(2,now||{rows:[]});
+   syncRail(root,plan);
+   labels[2].textContent='各路口开绿时刻（秒）';
+   el('numbers').innerHTML=now?stats(['原方案延误',base.delay.toFixed(1)+' 秒/辆'],['当前延误',now.delay.toFixed(1)+' 秒/辆'],['车均停车',base.stops.toFixed(2)+' → '+now.stops.toFixed(2)+' 次']):'';
+   const diff=now?now.delay-base.delay:0;
+   el('note').textContent=!now?'本次未采到车辆，请增加观测周期数或渗透率。':Math.abs(diff)<.05?'与原方案相比，预测车均延误基本不变。':'与原方案相比，预测车均延误'+(diff>0?'增加':'减少')+Math.abs(diff).toFixed(1)+' 秒。';
+ }
  function draw(){
-   const g=+el('offset').value/2,now=options[g-9],check=f.verify(g);
-   el('offsetNow').textContent=2*g+' 秒';
-   let s=panel(0,0,438,227,3,'① 连续三个周期的上报轨迹',f.base,f.obs.slice(first,first+3));
-   s+=panel(small.matches?0:450,small.matches?235:0,438,227,1,'② 全部 80 个周期按红灯起点对齐',f.base,[cars]);
-   el('raw').innerHTML=svg(small.matches?438:888,small.matches?469:233,s,'稀疏观测和周期聚合');
-   el('fit').innerHTML='<b>③ 用聚合轨迹标定原方案</b>　已知每辆车有 20% 的概率上报。按 A 口的投影到达时刻将 '+cars.length+' 条轨迹分组。每组车数除以（80 × 20%），得到对应时刻的到达概率，上限为 1。平均每轮 '+fx(before.flow)+' 辆。上报车平均延误 '+fx(observed,1)+' 秒，模型估计 '+fx(before.delay,2)+' 秒。';
-   el('fit').innerHTML+='<div class="arrivals">'+f.demand.map((a,j)=>'<span>'+(2*j+2)+' 秒 · '+Math.round(a*16)+' 辆<b style="box-shadow:inset 0 -'+Math.round(26*a)+'px #ccebe6">'+fx(100*a,1)+'%</b></span>').join('')+'</div>';
-   const w=small.matches?438:885;
-   el('plot').innerHTML=svg(w,217,panel(0,0,w,213,1,'④ B 口 '+2*g+' 秒开绿 · 橙线越粗，平均排队越长',g,null,now.rows),'调整后的行驶概率与等待');
-   const delta=(v,r)=>Math.abs(v-r)<.05?'基本不变':(v<r?'减少 ':'增加 ')+fx(Math.abs(v-r),2)+' 秒';
-   el('numbers').innerHTML=stats(['原方案 · B 在 36 秒开绿',fx(before.delay,2)+' 秒/辆'],['调整后 · 模型估计',fx(now.delay,2)+' 秒/辆'],['车均延误变化',delta(now.delay,before.delay)]);
-   el('note').textContent='在 11 个候选时刻中，模型估计 '+2*best.g+' 秒开绿时车均延误最低。用另一批 1,024 轮合成车队逐车复核，原方案 '+fx(initial,2)+' 秒/辆，当前方案 '+fx(check,2)+' 秒/辆，'+delta(check,initial)+'。';
+   panels[0].traces=sample.raw;
+   render(0);render(1,{rows:sample.rows});scenario();
  }
- const reset=()=>{el('offset').value=2*best.g;draw()};
- hooks.push(reset);el('reset').onclick=reset;el('offset').oninput=draw;
- small.addEventListener('change',draw);reset();
+ function collect(){
+   const n=+el('periods').value,share=+el('share').value,p=+el('demand').value;
+   el('periodsNow').textContent=n;el('shareNow').textContent=share+'%';el('demandNow').textContent=p+'%';
+   sample=feedbackCase(m,n,share/100,p/100);
+   base=sample.predict(m.base);
+   labels[0].textContent='连续 270 秒内可见 '+sample.raw.length+' 条轨迹';
+   labels[1].textContent=n+' 个周期 · '+sample.count+' 辆上报 · 同一周期重复展示三次';
+   el('estimate').textContent='每周期有 20 次来车机会。按渗透率折算，估计每周期到达 '+(20*sample.fit).toFixed(1)+' 辆，标定到达概率为 '+(100*sample.fit).toFixed(1)+'%。';
+   draw();
+ }
+ bindRail(root,(i,t)=>{if(plan[i]!==t){plan[i]=t;scenario()}});
+ const reset=()=>{plan=m.base.slice();el('periods').value=80;el('share').value=15;el('demand').value=60;collect()};
+ root.querySelectorAll('.probe-tools input').forEach(x=>x.oninput=collect);
+ el('reset').onclick=reset;hooks.push(reset);reset();
+ new ResizeObserver(draw).observe(el('strip'));
 }
