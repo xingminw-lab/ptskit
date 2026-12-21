@@ -4,8 +4,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ptskit"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Probabilistic time-space models for signalized roads"
+license = { file = "LICENSE" }
 requires-python = ">=3.10"
 
 [tool.setuptools.packages.find]

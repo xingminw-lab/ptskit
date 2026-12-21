@@ -1,0 +1,1368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Traffic Modeling, State Estimation and Signal Optimization with Connected Vehicles</title>
+<style>
+.experiment{--ocean:#175577;--accent:#00796f;--warm:#bb562c;--faint:#dde8ee;background:#f6f9fb;border:1px solid #cfdee7;border-radius:10px;padding:16px;margin:20px 0;color:#1b435c;line-height:1.5;font:15px/1.6 "Helvetica Neue","PingFang SC",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:normal}
+.experiment *{box-sizing:border-box}
+.experiment .controls,.experiment .choices{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.experiment .controls{margin:10px 0;gap:10px 15px}
+.experiment .choices{gap:5px}
+.experiment button{font:inherit;font-size:14px;cursor:pointer;background:white;color:var(--ocean);border:1px solid #bed1de;border-radius:6px;padding:5px 11px;touch-action:manipulation}
+.experiment button:hover,.experiment button:focus-visible{box-shadow:0 0 0 2px #7aaec6}
+.experiment button[aria-pressed=true],.experiment .primary{background:var(--ocean);color:white;border-color:var(--ocean)}
+.experiment button[disabled]{opacity:.5;cursor:default}
+.experiment label{display:flex;gap:10px;align-items:center;flex:1;min-width:180px;white-space:nowrap}
+.experiment input[type=range]{min-width:45px;flex:1;width:110px;accent-color:var(--accent);cursor:pointer;min-height:26px}
+.experiment output{font-weight:600;color:var(--accent);min-width:3.3em}
+.experiment .chart{background:white;border-radius:5px;margin:10px 0}
+.experiment svg{width:100%;height:auto;display:block;overflow:visible}
+.experiment .numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:9px 0 5px;gap:8px;border-top:1px solid var(--faint)}
+.experiment .numbers span{font-size:13px;color:#486376}
+.experiment .numbers b{display:block;font-size:21px;line-height:1.35;font-weight:600;color:#124f69;margin-top:3px}
+.experiment .note{font-size:14px;color:#476275;padding-top:5px}
+.experiment .labhead{display:flex;gap:12px;justify-content:space-between;align-items:center}
+.experiment .labhead strong{font-size:17px;color:#123e59}
+.experiment .labhead .reset{border:none;background:none;padding:1px 3px;min-width:36px;color:#17675f}
+.experiment .plotpair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.experiment .chart text{font-family:"Helvetica Neue","PingFang SC",sans-serif}
+.experiment .legend{display:flex;gap:12px;flex-wrap:wrap;color:#416378;font-size:13.5px;margin:8px 0}
+.experiment .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.experiment .fine{margin-top:5px;line-height:1.5;color:#577081;font-size:13px}
+.experiment .track{background:#fff;border-radius:6px;padding:5px 0;margin-top:8px;overflow:hidden}
+.experiment .track svg{width:100%;height:auto}
+@media(max-width:650px){.experiment{padding:10px;margin:15px -6px;font-size:14px}.experiment .labhead strong{font-size:16px}.experiment .numbers span{font-size:12px}.experiment .numbers b{font-size:17px}.experiment .controls{gap:8px}.experiment .plotpair{display:block}.experiment button{padding:6px 9px}.experiment .note{font-size:13px}}
+@media print{.experiment .controls,.experiment .reset,.experiment .choices{display:none}.experiment{padding:9px 12px;margin:12px 0;break-inside:avoid}.experiment .labhead strong{font-size:14px}.experiment .numbers b{font-size:17px}.experiment .note,.experiment .numbers span,.experiment .legend,.experiment .fine{font-size:12px}.experiment .chart{margin:5px 0}.experiment .plotpair{grid-template-columns:1fr 1fr;display:grid}.experiment .numbers{padding:6px 0 2px}.experiment .track svg{max-height:92px}}
+
+.experiment .bydir{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:3px;text-align:right;background:white;padding:8px 12px;font-size:14px;border-radius:5px}
+.experiment .bydir>*:nth-child(4n+1){text-align:left}
+.experiment .bydir>*:nth-child(-n+4){font-size:13px;color:#486376}
+
+.experiment .ticks{position:absolute;inset:100% 0 auto 0;color:#496273;font-size:12px;line-height:22px}
+.experiment .ticks span{position:absolute}
+.experiment .ticks span:nth-child(2){left:33.33%;transform:translateX(-50%)}
+.experiment .ticks span:nth-child(3){left:66.67%;transform:translateX(-50%)}
+.experiment .ticks span:last-child{right:0}
+
+.experiment .pair{color:var(--ocean);background:white;border:1px solid #bdd1de;border-radius:5px;padding:5px 10px;font:inherit}
+.experiment[data-experiment=offsetSearch] .controls>label:first-child{flex:0 0 auto}
+.experiment[data-experiment=offsetSearch] .controls>label:last-child{min-width:200px}
+.experiment .response{cursor:crosshair}
+.experiment .indexNow,.experiment .budgetNow{min-width:4em}
+@media(max-width:650px){
+.experiment[data-experiment=offsetSearch] .controls>label:last-child{width:100%;flex:1 0 100%}
+}
+@media print{.experiment .response svg{max-height:292px}}
+
+.experiment .controls .duration{flex:0 0 auto}
+.experiment .slotNow{min-width:4em}
+.experiment[data-experiment=pts] label:has(input){min-width:min(100%,253px)}
+@media(max-width:650px){
+ .experiment[data-experiment=pts] .controls label{flex-basis:100%}
+ .experiment[data-experiment=pts] .controls .duration{flex-basis:100%}
+ .experiment .duration select{flex:1}
+ .experiment[data-experiment=residual] label{flex-wrap:wrap}
+}
+
+.experiment .observation{font-size:14px;line-height:1.7;background:#e6f2f2;padding:8px 12px;border-left:3px solid #007d72}
+.experiment .timeNow{min-width:4.8em}
+@media print{.experiment .observation{font-size:12px;line-height:1.55}}
+.experiment .input-stats{border-top:0;margin:4px 0 9px}
+.experiment[data-experiment=likelihood] label{flex-wrap:wrap}
+
+.experiment .follow{display:inline-block;margin-top:10px;font-size:14px;font-weight:600;color:#006b64}
+@media print{.experiment .follow{display:none}}
+
+.study-title{font:600 23px/1.45 "Songti SC","STSong",serif;color:#123853;margin:16px 0 10px}
+.study-menu{display:flex;gap:20px;flex-wrap:wrap;border-bottom:1px solid #cccfd4;margin-bottom:16px}
+.study-menu a{font:500 15px/1.55 "PingFang SC",sans-serif;text-decoration:none;color:#446378;padding:6px 0 9px;border-bottom:3px solid transparent}
+.study-menu a[aria-current=page]{border-color:#00796f;color:#00665c;font-weight:600}
+.study,.study-page{scroll-margin-top:58px}
+.experiment .events small{font:12px/1.6 "PingFang SC",sans-serif;color:#34576b}
+@media screen{
+ .study-off{display:none!important}
+ .study-page>h2,.study-page header,.study-page footer{display:none}
+ .study-page .study-title{margin-top:0}
+ .study-page>p:first-of-type{font-size:.93em}
+ .study-page .experiment{margin-top:11px}
+ .study-page .experiment .labhead strong{font-size:16px}
+}
+@media(max-width:640px){
+ .study-menu{gap:4px 10px;display:grid;grid-template-columns:1fr 1fr}
+ .study-menu a{font-size:14px;text-align:center}
+ .study-title{font-size:21px}
+}
+@media print{.study{display:none}}
+
+.experiment [hidden]{display:none!important}
+.experiment select{max-width:100%;font:inherit;font-size:14px;border:1px solid #c6d8e2;border-radius:5px;background:white;color:var(--ocean);padding:5px 7px}
+.experiment .numbers{display:block;line-height:1.9}
+.experiment .numbers b{display:inline;color:#095968;margin:0 0 0 .45em;font-size:1.09em}
+.experiment .numbers span{font-size:14px;display:inline-block;margin-right:1.3em}
+.experiment .record{color:#486376;font-size:14px}
+.experiment .compare{margin-top:10px;font-size:14px}
+.experiment .compare summary{color:#00695c;cursor:pointer}
+.experiment .strip{position:relative;height:clamp(300px,39vw,418px);margin:14px 6px 30px 25px}
+.experiment .strip canvas{position:absolute;inset:0;display:block;width:100%;height:100%;border:1px solid #bccfd9}
+.experiment .cross{position:absolute;left:-23px;font-size:14px;transform:translateY(-50%);color:#45657a}
+.experiment .cross.chosen{font-weight:700;color:#006e60}
+.experiment label.wavecheck{min-width:0;flex:none;gap:4px;cursor:pointer}
+.experiment .wavecheck input{accent-color:var(--accent)}
+.experiment .adjustNow{min-width:3.8em}
+.experiment .chart svg{max-height:370px}
+.experiment .plot svg{margin:auto}
+.experiment[data-experiment=uq] .plot svg{max-height:392px}
+.experiment .follow{display:inline-block;font-size:14px;text-decoration:none;margin-top:9px;color:#006e60}
+@media screen{
+.experiment{background:white;border:0;border-top:2px solid #22766f;border-bottom:1px solid #d2e1e7;margin:26px 0;border-radius:0;padding:17px 0 16px}
+.experiment .chart{margin:12px 0}
+.experiment .labhead strong{font-size:18px;font-weight:550}
+.experiment .fine{font-size:14px;line-height:1.7}
+.experiment .note{font-size:14px;line-height:1.7}
+.experiment .observation{background:#f1f7f7;border:0;padding:10px 13px;font-size:15px}
+.experiment .controls{margin:13px 0}
+.experiment .nextframe,.experiment .infer{color:white;background:#175577}
+}
+@media(max-width:620px){
+.experiment .controls{gap:7px}
+.experiment .controls label{flex-wrap:wrap}
+.experiment .numbers span{margin-right:.8em;font-size:13px}
+.experiment:not([data-experiment=residual]) .chart svg text{font-size:19px}
+.experiment[data-experiment=uq] .chart svg text{font-size:13px}
+.experiment .strip{height:285px}
+.experiment select{font-size:13px}
+}
+@media print{
+.experiment .chart svg{max-height:289px}
+.experiment .strip{height:334px}
+.experiment .compare,.experiment .follow,.experiment .controls{display:none!important}
+.experiment .numbers span{font-size:12px}
+.experiment .numbers b{font-size:13px}
+.experiment[data-experiment=uq] .plot svg{max-height:302px}
+}
+
+/* The plot and its marginal share a single selected time. */
+.experiment[data-experiment=newell]{padding:0;border:0;background:none}
+.experiment[data-experiment=newell] .plot{background:#f4f8fb}
+.experiment .arrange{font-size:13px;color:#46657a}
+.experiment .greenAt{float:right;color:#006c65;font-weight:600}
+.experiment .profile{display:grid;grid-template-columns:repeat(var(--steps),minmax(0,1fr));gap:2px;user-select:none;touch-action:none;margin-top:5px}
+.experiment .column{position:relative;display:block;font-size:13px;padding:0;border:0;border-radius:0;background:white;cursor:ns-resize}
+.experiment .column small{font-size:12px;line-height:21px;color:#154967}
+.experiment .column .well{display:block;height:56px;position:relative;background:linear-gradient(#f0f6f9 49%,#d7e3ec 50%,#f0f6f9 51%)}
+.experiment .well i{display:block;position:absolute;bottom:0;width:100%;background:#8ab3c9}
+.experiment .column.selected .well i{background:#24668a}
+.experiment .column.selected small{color:#004c5b;font-weight:700}
+.experiment .column .stepno{display:block;font-size:12px;border-top:4px solid;line-height:20px}
+.experiment .edge-fig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:13px 0 4px}
+.experiment .edge-fig svg{font-family:system-ui,sans-serif}
+.experiment .readline{color:#20495e;font-size:14px;line-height:1.65;background:#eff7f7;padding:9px 13px;margin:8px 0}
+.experiment details{font-size:14px;margin:10px 0}
+.experiment summary{color:#095774;cursor:pointer;font-weight:550}
+.experiment table{width:100%;border-collapse:collapse;margin:7px 0;font-size:13px;line-height:1.5}
+.experiment th,.experiment td{text-align:center;padding:4px 5px;border-bottom:1px solid #dfe9ee;font-variant-numeric:tabular-nums}
+.experiment th{background:#edf4f7;color:#254960;font-weight:550}
+.experiment td button{font-size:13px;border:0;padding:3px 6px}
+.experiment .included{background:#e6f4ef}
+.experiment .records{max-height:300px;overflow:auto}
+.experiment .records thead{position:sticky;top:0}
+.experiment .postpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.experiment .postpair svg{max-height:380px}
+.experiment .samplecount{font-size:14px;color:#14526a}
+.experiment .cycle-clock td{color:#17394d;border-bottom:3px solid #00816f}
+.experiment .cycle-clock td:nth-child(-n+5){border-bottom-color:#bd514d}
+.experiment .true-row td{color:#607785}
+.experiment .observed-row td{font-weight:600;color:#00675b;background:#f1f9f7}
+@media(max-width:600px){
+.experiment .profile{gap:1px}
+.experiment .column small{font-size:10px}
+.experiment .edge-fig{grid-template-columns:1fr;gap:2px}
+.experiment .qdist svg{height:auto}
+.experiment .arrange{font-size:12px}
+.experiment .greenAt{display:block;float:none}
+.experiment .postpair{gap:2px}
+.experiment .postpair .chart svg text{font-size:17px}
+.experiment .history td,.experiment .history th{font-size:11px;padding:3px 1px}
+.experiment .history th{width:44px}
+.experiment .history td{letter-spacing:-.6px}
+.experiment .matrix th,.experiment .matrix td,.experiment .matrix button,.experiment .records td{font-size:12px;padding:3px 1px}
+.experiment .records td:first-child{min-width:36px}
+}
+@media print{
+.experiment .column{display:block!important}
+.experiment .profile .column .well{height:29px}
+.experiment .arrange,.experiment .note,.experiment .readline{font-size:12px}
+.experiment .edit,.experiment .edges,.experiment .paths,.experiment .traces{display:none}
+.experiment .edge-fig svg{max-height:235px}
+.experiment .postpair svg{max-height:235px!important}
+.experiment .postpair .chart{margin:2px 0}
+.experiment .history td,.experiment .history th{padding:2px 4px;font-size:11px}
+#posterior .experiment{margin:6px 0}
+}
+
+
+.experiment .edge-fig{background:#f4f8fb;padding:10px 7px;gap:6px}
+.experiment .edge-fig svg{display:block;width:100%;font-variant-numeric:tabular-nums}
+.experiment .qdist{border-left:1px solid #d2e2eb}
+@media(max-width:720px){.experiment .edge-fig{grid-template-columns:1fr;padding:5px 0}.experiment .qdist{border-left:none;border-top:1px solid #d2e2eb}}
+
+.experiment .report-pair{display:grid;grid-template-columns:1.48fr 1fr;align-items:center;gap:12px}
+.experiment .updated caption{color:#17405b;font-size:15px;font-weight:600;padding-bottom:6px}
+.experiment .updated td,.experiment .updated th{font-size:14px;padding:7px 4px}
+.experiment .report-pair .plot text{font-size:18px}
+.experiment .outcome{font-weight:550;color:#006e65}
+.experiment[data-experiment=realtime] .plot{max-width:720px;margin:auto}
+.experiment .edge-fig [data-kind]:hover{stroke:#c05b28;stroke-opacity:.23}
+@media(max-width:710px){
+.experiment .report-pair{grid-template-columns:1fr;gap:0}
+.experiment .updated td,.experiment .updated th{font-size:13px;padding:4px}
+}
+@media print{
+.experiment[data-experiment=realtime] .plot{max-width:510px}
+.experiment .report-pair .plot text{font-size:19px}
+.experiment .report-pair .updated th,.experiment .report-pair .updated td{font-size:12px}
+}
+.experiment .rate-axis{position:relative;display:flex;flex:1;min-width:60px}
+.experiment .rate-axis input[type=range]{width:100%;margin:0}
+.experiment .threshold{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:12px;line-height:16px;color:#96441d;pointer-events:none}
+.experiment .threshold:before{content:'';display:block;margin:-5px auto 1px;width:2px;height:6px;background:#b05a25}
+@media screen{.experiment[data-experiment=residual] .controls{margin-bottom:23px}}
+/* Matched rows share one physical time and distance scale. */
+.experiment .route-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.experiment .plan-row{padding:8px 0;border-bottom:1px solid #d6e1e9}
+.experiment .plan-title,.experiment .route-caption{display:flex;align-items:baseline;flex-wrap:wrap;gap:7px 10px}
+.experiment .plan-title{align-items:center;font-size:14px;background:#eff5f8;padding:6px 9px;color:#184a62}
+.experiment .plan-title select{padding:3px 7px}
+.experiment .plan-avg{margin-left:auto}
+.experiment .plan-avg b{font-size:16px;color:#006b60}
+.experiment .route-caption{justify-content:space-between;padding:8px 5px 0 20px;color:#315669;font-size:13px}
+.experiment .route-caption b{color:#173f56}
+.experiment .route-grid .strip{margin:5px 5px 22px 20px;height:auto;aspect-ratio:1.42}
+.experiment .route-grid .cross{left:-15px;font-size:12px}
+.experiment .paper-name{display:none}
+.experiment[data-experiment=carry] .chart svg{max-height:none}
+.experiment[data-experiment=fullCycle] .plot{display:grid;grid-template-columns:minmax(0,2.12fr) minmax(0,1fr);gap:8px;align-items:center}
+.experiment[data-experiment=fullCycle] .plot svg+svg{font-size:15px}
+@media screen and (max-width:740px){
+ .experiment .route-grid{gap:7px}
+ .experiment .route-caption{display:block;padding:4px 0 0 12px;font-size:11px;line-height:1.5}
+ .experiment .route-caption span{display:block}
+ .experiment .route-grid .strip{margin:4px 2px 20px 13px;aspect-ratio:auto;height:clamp(168px,45vw,245px)}
+ .experiment .route-grid .cross{font-size:10px;left:-11px}
+ .experiment .route-grid .ticks{font-size:10px}
+ .experiment .plan-title{padding:4px;gap:3px 6px}
+ .experiment .plan-title select{font-size:12px;padding:3px}
+ .experiment .plan-avg,.experiment .plan-avg b{font-size:12px}
+ .experiment[data-experiment=fullCycle] .plot{display:block}
+ .experiment[data-experiment=fullCycle] .plot svg+svg{height:auto;max-width:222px;margin:8px auto 0}
+ .experiment[data-experiment=fullCycle] .controls:has(.pair){gap:6px;justify-content:space-between}
+ .experiment[data-experiment=fullCycle] label:has(.pair){min-width:0;flex:none;gap:5px}
+ .experiment[data-experiment=fullCycle] .choices{gap:3px}
+ .experiment[data-experiment=fullCycle] .choices button{padding:5px 7px;font-size:13px}
+ .experiment[data-experiment=arterial] .controls{display:grid;grid-template-columns:1fr auto;gap:6px 10px}
+ .experiment[data-experiment=arterial] .controls label:has(.adjust){grid-row:2;grid-column:1/-1;flex-wrap:nowrap}
+ .experiment[data-experiment=arterial] .site{justify-self:start}
+ .experiment[data-experiment=arterial] .plan-title{display:grid;grid-template-columns:auto auto 1fr;align-items:center}
+ .experiment[data-experiment=arterial] .plan-avg{text-align:right;line-height:1.35}
+ .experiment .plan-avg b{white-space:nowrap}
+ .experiment[data-experiment=uq] .history th{min-width:50px;white-space:nowrap}
+}
+@media screen and (max-width:375px){
+ .experiment[data-experiment=arterial] .plan-avg b{display:block}
+ .experiment[data-experiment=arterial] .route-caption{font-size:10px}
+ .experiment[data-experiment=arterial] .ticks{font-size:9px}
+ .experiment[data-experiment=fullCycle] .choices button{padding:5px;font-size:12px}
+}
+@media screen and (min-width:741px) and (max-width:1000px){
+ .experiment .route-grid .strip{aspect-ratio:auto;height:clamp(206px,26vw,242px)}
+ .experiment .route-caption{font-size:12px;gap:1px 6px}
+}
+@media screen{
+ .experiment[data-experiment=fullCycle] .plot{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+ .experiment[data-experiment=fullCycle] .plot svg+svg{font-size:inherit}
+ .experiment[data-experiment=residual] .chart svg{max-height:none}
+ .experiment[data-experiment=uq] .postpair .chart{margin-block:6px}
+ .experiment .plan-row+.plan-row{padding-top:12px}
+}
+@media print{
+ .experiment .paper-name{display:block}
+ .experiment .plan-title select,.experiment[data-experiment=arterial] .fine{display:none}
+ .experiment .plan-title,.experiment .plan-avg b{font-size:12px;padding:2px 3px}
+ .experiment .plan-row{padding:3px 0}
+ .experiment .route-caption{font-size:11px;padding-top:1px}
+ .experiment .route-grid{gap:10px}
+ .experiment .route-grid .strip{height:190px;margin:2px 6px 16px 20px;aspect-ratio:auto}
+ .experiment .route-grid .cross,.experiment .route-grid .ticks{font-size:10px}
+ .experiment[data-experiment=arterial] .observation{font-size:12px;padding:4px}
+ .experiment[data-experiment=carry] .chart svg{max-height:395px}
+ .experiment[data-experiment=residual] .chart svg{max-height:245px}
+}
+/* The same cell colours and reading order carry through to the arithmetic. */
+.experiment .edge-fig + .readline{margin:0 0 10px;background:#f1f7f7;padding:10px 14px}
+.experiment .rule{display:flex;gap:6px 18px;align-items:center;flex-wrap:wrap}
+.experiment .rule .chance{color:#00695e;font-size:18px;margin-left:auto}
+.experiment .symbolic{font-size:16px;font-family:"STIX Two Math","Cambria Math","Times New Roman",serif;color:#193e59;line-height:1.55}
+.experiment .symbolic sub{font-size:.77em;line-height:0}
+.experiment .sum-op{display:inline-flex;vertical-align:middle;align-items:center;flex-direction:column;margin:0 3px;line-height:1}
+.experiment .sum-op>span{font-size:1.27em}
+.experiment .sum-op small{font-size:.75em;margin-top:2px}
+.experiment .arithmetic{font-size:16px;line-height:2.05;overflow-wrap:normal;font-variant-numeric:tabular-nums;margin:4px 0 2px}
+.experiment .term,.experiment .result{display:inline-block;padding:1px 7px;border:1px solid;border-radius:4px;font-weight:550;line-height:1.42;white-space:nowrap}
+.experiment .term.queue{background:#fff6eb;color:#903c15;border-color:#d27c50}
+.experiment .term.arrival,.experiment .term.empty{background:#e8f2fc;color:#145782;border-color:#6697bc}
+.experiment .result{background:#dbf2eb;color:#006257;border-color:#409582}
+.experiment .qdist [data-factor].lit{stroke-width:4;fill:currentColor;fill-opacity:.12}
+.experiment .term:hover{box-shadow:0 0 0 1px currentColor}
+@media screen and (max-width:720px){
+ .experiment .rule{gap:4px 8px}
+ .experiment .symbolic{order:1;flex-basis:100%;font-size:16px}
+ .experiment .edge-fig + .readline{padding:9px 10px}
+ .experiment .arithmetic{font-size:14px}
+ .experiment .term,.experiment .result{padding:1px 4px}
+}
+@media print{
+ .experiment .edge-fig + .readline .rule{font-size:12px}
+ .experiment .rule .chance,.experiment .symbolic,.experiment .arithmetic{font-size:13px}
+ .experiment .edge-fig + .readline .arithmetic{line-height:1.58;margin:2px 0}
+ .experiment .edge-fig + .readline .term,.experiment .edge-fig + .readline .result{padding:0 5px}
+}
+
+.experiment .arithmetic .product,.experiment .arithmetic .equals{white-space:nowrap}
+.experiment .qdist [data-factor].lit{stroke:#a63704;stroke-width:4.2;fill:#ffd367;fill-opacity:.28}
+
+.experiment[data-experiment=residual] .slice-note{background:#f1f7f7;color:#20495e;margin:5px 0 10px;padding:8px 12px;font-size:14px;line-height:1.65}
+.experiment[data-experiment=residual] .phase-label{cursor:default}
+.experiment[data-experiment=residual] .phase-label.subdued{opacity:.62}
+.experiment[data-experiment=residual] :is(.phase-edges,.phase-leader,.phase-dot).subdued{opacity:.13}
+.experiment[data-experiment=residual] .stepNow{min-width:4.8em;text-align:right}
+@media screen{
+ .experiment[data-experiment=residual] .controls{column-gap:32px;row-gap:24px}
+ .experiment[data-experiment=residual] .controls label{min-width:min(100%,280px);flex-wrap:nowrap}
+ .experiment[data-experiment=residual] .demand{margin-top:6px}
+
+}
+@media print{
+ .experiment[data-experiment=residual] .slice-note{display:none}
+ .experiment[data-experiment=residual] .chart svg{max-height:305px}
+ .experiment[data-experiment=residual] .phase-label{opacity:1}
+}
+
+.experiment .route-caption>span{display:flex;gap:0 .85em;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.experiment .route-caption>span>i{font-style:normal;white-space:nowrap}
+.experiment .plan-avg{font-variant-numeric:tabular-nums}
+@media screen and (max-width:740px){
+ .experiment[data-experiment=arterial] .plan-title{grid-template-columns:auto 1fr}
+ .experiment[data-experiment=arterial] .plan-title select{justify-self:start}
+ .experiment[data-experiment=arterial] .plan-avg{grid-column:1/-1;text-align:left;margin:2px 0}
+ .experiment[data-experiment=arterial] .plan-avg b{display:inline}
+ .experiment .route-caption>span{display:block}
+ .experiment .route-caption>span>i{font-style:normal;display:block}
+}
+
+/* Each direction in a plan shares the baseline of the taller caption. */
+.experiment .direction-panel{display:grid;grid-template-rows:1fr auto;grid-template-columns:minmax(0,1fr)}
+.experiment .route-caption{align-content:flex-start}
+@media screen and (min-width:741px) and (max-width:930px){
+ .experiment .route-caption{display:block}
+ .experiment .route-caption>span{margin-top:2px}
+}
+
+@media screen {
+ .experiment[data-experiment=residual] .controls{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:24px 17px}
+ .experiment[data-experiment=residual] .controls label{min-width:0}
+ .experiment[data-experiment=residual] .controls input{min-width:0}
+ .experiment[data-experiment=residual] .controls .rate-axis{min-width:75px}
+}
+@media screen and (max-width:850px){
+ .experiment[data-experiment=residual] .controls{grid-template-columns:minmax(0,1fr) auto}
+ .experiment[data-experiment=residual] .controls label:first-child{grid-column:1/-1}
+ .experiment[data-experiment=residual] .controls label{font-size:14px;gap:6px}
+}
+@media print{.experiment[data-experiment=newell] .chart svg{max-height:343px}}
+
+@media print{.experiment[data-experiment=clockView] .chart svg{max-height:215px}}
+
+*{box-sizing:border-box}
+body{margin:0;color:#19394e;background:#fff;font:17px/1.7 system-ui,sans-serif}
+main,nav{max-width:1020px;margin:auto;padding:0 24px}
+nav{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding-block:12px;font-size:14px;color:#19465b}
+nav a{text-decoration:none}nav b{margin-right:auto;color:#006e65;font-size:18px}
+a{color:#09618a;text-underline-offset:3px}
+header{background:#edf5f7;border-top:3px solid #087e73;padding:35px 5%;margin:5px auto 26px}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.18;color:#103a53;text-wrap:balance}
+h1{font-size:clamp(30px,4vw,48px);max-width:840px;margin:10px 0 22px}
+h2{border-top:1px solid #afc9d1;margin:48px auto 22px;padding-top:25px;font-size:32px}
+h3{font-size:24px;margin:30px auto 14px}p,h2,h3,.eq,footer{max-width:790px;margin-inline:auto}
+header small{font-weight:600;color:#006b63}header p{margin:0;font-size:16px}
+.eq{font:italic 21px/1.6 Georgia,serif;text-align:center;padding:12px 4px;color:#075877}
+aside{max-width:790px;margin:22px auto;border-left:3px solid #168577;padding:8px 18px;background:#f1f8f7}
+figure.experiment{width:100%;background:#f5f9fb;margin:24px auto;padding:16px;border-top:2px solid #187c77}
+.experiment .chart svg{display:block;width:100%;height:auto;max-height:none}
+.experiment .numbers span{white-space:normal}
+.experiment .labhead .reset{min-width:46px}
+.experiment[data-experiment=arterial] .route-caption{flex-wrap:wrap}
+.experiment .plan-avg{white-space:normal}
+.experiment .plan-title{flex-wrap:wrap}
+#ledger svg{max-width:850px;margin:auto}
+figcaption,.legend-en,footer{font-size:15px;color:#446173;line-height:1.55}
+footer{margin-block:40px}
+.experiment .controls label{min-width:0;white-space:normal;flex-wrap:wrap}
+input[type=range]{min-width:85px;max-width:100%}
+@media(max-width:720px){
+ body{font-size:16px}main,nav{padding-inline:14px}nav{gap:10px}nav a:not(:last-child){display:none}
+ figure.experiment{padding:9px 5px}h2{font-size:26px}header{padding:18px 12px}
+ .experiment .numbers b{font-size:16px}.experiment .numbers span{font-size:12px}
+}
+</style>
+</head><body>
+<nav><b>ptskit</b><a href="#observation">Observation</a><a href="#model">Model</a><a href="#estimation">Estimation</a><a href="#arterial">Coordination</a><a href="index.html" lang="zh-CN">中文读本</a></nav>
+<main>
+<header><small>Transportation research · University of Michigan doctoral work</small>
+<h1>Traffic Modeling, State Estimation and Signal Optimization with Connected Vehicles</h1>
+<p>Xingmin Wang · Interactive research edition</p></header>
+<p>Traffic signals allocate a city’s road capacity in time. A timing plan can remain in service for years while the demand it was designed for changes. Deciding where to retime a signal requires observations across an entire network. Deciding how to retime it requires a model of the traffic that a new plan would produce.</p>
+<p>My <a href="https://deepblue.lib.umich.edu/handle/2027.42/177983">doctoral research at the University of Michigan</a> examined how far a small sample of connected vehicles could take us toward both goals. The work linked trajectory processing, a stochastic queueing model, inference from sparse observations and coordinated signal timing. A single representation of the queue supports two directions of reasoning. We can predict the stops a timing plan would cause, and use observed stops to infer traffic we could not see.</p>
+<p>In Birmingham, Michigan, our field study evaluated 34 signalized intersections. New timings were implemented on two corridors and at two isolated intersections. The largest reported reductions were 20% in delay and 30% in stops. The <a href="https://doi.org/10.1038/s41467-024-45427-4">published study</a> describes the evaluation. <a href="https://news.engin.umich.edu/2024/02/improving-traffic-signal-timing-with-a-handful-of-connected-vehicles/">Michigan Engineering</a> and <a href="https://techxplore.com/news/2024-05-red-yellow-green-white-smarter.html">The Associated Press</a> covered the work.</p>
+<aside>All experiments below use synthetic records. The field results give the research context. The experiments test the reasoning behind the method under stated assumptions.</aside>
+<h2 id="observation">1 &nbsp; Traffic observations and trajectory processing</h2>
+<p>A loop detector observes consecutive vehicles at a single location. A connected vehicle reveals locations along a single trip. A high sampling frequency makes a stop easier to locate, while the fraction of vehicles that report determines how much of the queue we can see.</p>
+<h3>From coordinates to movements</h3>
+<p>Sort records by trip and time. Split gaps that cannot support continuous motion. At each fix, project the position onto feasible road segments. In a hidden Markov model, the emission density measures agreement with the fix. The transition weight measures the feasibility of traveling between candidates through the network. The Viterbi algorithm selects the path with the highest joint score.</p>
+<p>Suppose the previous and following fixes are both on road B. The current fix is 4 m from A and 8 m from B. Under Gaussian lateral error with a 4 m standard deviation, A is 4.48 times as likely from this fix alone. With illustrative stay and switch probabilities of 0.9 and 0.1, the two transitions favor staying on B by a factor of 81. The combined odds are about 18 to 1 for B–B–B over B–A–B.</p>
+<p>Split the matched route at intersections. The pair of incoming and outgoing links identifies the movement, even where the exact lane is unknown. Measure distance along the route with zero at the stop line. A stopped vehicle contributes several time stamps at the same position, producing a horizontal segment on a time–space plot.</p>
+<h3>Inferring the signal clock</h3>
+<p>Drivers are familiar with countdowns to the next green. Estimating the mean cycle is one part of that problem. A vehicle starting at time <i>s*</i>, a distance <i>d</i> upstream, gives an estimate of the start of green, <i>s* − d/w</i>. Here the departure wave travels upstream at 5 m/s. Combine estimates less than 10 seconds apart within one movement, weighting by inverse distance.</p>
+<figure id="clock" class="experiment"></figure>
+<p>With missing cycles, adjacent records may be two or three cycles apart. Given a trial cycle C, assign each gap to its nearest positive multiple hC. Update C by dividing the sum of gaps by the sum of their assigned cycle counts, retaining h &lt; 6. Repeat from several starting values. Half the actual period can also explain the gaps. The <a href="https://doi.org/10.1016/j.trc.2025.105324">cycle inference method</a> penalizes departures of the inferred counts from a geometric distribution. This one-movement illustration uses a fixed synthetic clock. Predicting the next change under actuated control requires more information.</p>
+<h3>Cycle alignment and stationarity</h3>
+<p>Subtract a common phase reference from the clock in each cycle. A stop at 28.5 s in the second of three 20 s cycles moves to 8.5 s, with its distance and duration intact. Overlay the aligned trajectories of the same movement. The aggregate shows sampled vehicles. Converting that picture to a distribution for all vehicles requires a sampling model.</p>
+<p>Cycle stationarity means that distributions at corresponding phases are stable across the selected cycles. Demand can vary strongly within a cycle. Adjacent cycles can be dependent. A change of plan or steadily increasing queues calls for separate analysis.</p>
+<h2 id="model">2 &nbsp; From vehicle motion to a stochastic queue</h2>
+<p>In Newell’s simplified single-lane model, a vehicle can travel freely or follow its predecessor with a time lag τ and a space shift h. Take free speed v = 15 m/s, jam spacing h = 7.5 m and τ = 1.5 s. The saturation headway is τ + h/v = 2 s. For physical time s and upstream distance x, transform the coordinates to</p>
+<div class="eq">u = s + x/v, &nbsp; n = x/h.</div>
+<p>Free motion keeps u constant. A stop keeps n constant. Projecting the endpoints of a stop to the line removes the distance-dependent travel time. The first endpoint gives the free-flow arrival time and the second gives the crossing time under the assumed discharge dynamics.</p>
+<figure class="experiment"><div class="chart" id="ledger"></div><figcaption>Four vehicles in cycle 22. The third stops 22.5 m upstream at 8.5 s. Its projected arrival is at 10 s, and it crosses at 14 s. The orange column contains one arrival and one departure. The fourth vehicle passes without stopping.</figcaption></figure>
+<h3>Conservation in the projected clock</h3>
+<p>A vehicle contributes one to the queue after its projected arrival and before its crossing. Subtract the counts in successive columns. Each vehicle still waiting cancels. Only arrivals A and departures B remain. Count arrivals before service, with S equal to one on an effective green step and zero otherwise.</p>
+<div class="eq">B<sub>t</sub> = min(S<sub>t</sub>, X<sub>t−1</sub> + A<sub>t</sub>)<br>X<sub>t</sub> = X<sub>t−1</sub> + A<sub>t</sub> − B<sub>t</sub>.</div>
+<p>Both steps 4 and 5 end with two vehicles. The tail moves from cell 2 to cell 3 as the release wave advances by one cell. With a single queue and g elapsed green steps, waiting vehicles occupy cells g + 1 through g + X. Queue size and tail position carry different information.</p>
+<h3>Probabilistic time–space diagrams</h3>
+<p>Start with an empty queue. In the next illustration the first three steps are red, with independent arrivals of probability a. No new vehicles arrive in the three green steps. Each row of the table is an exact queue size. A horizontal waiting segment at cell 2 after step 3 occurs whenever at least two vehicles are present.</p>
+<figure class="experiment" id="probability"><div class="controls"><label>Arrival probability per red step<input type="range" min="0" max="100" step="5" value="50"><output></output></label></div><div class="chart"></div><div class="note"></div></figure>
+<p>A moving segment involves a different event. On step 3 the arriving vehicle moves from cell 3 to 2 only if at most one vehicle was present after step 2. With independent arrivals the probability is a × [P(X₂ = 0) + P(X₂ = 1)]. At a = 0.5 the result is 3/8. Once the departure wave reaches a cell, the probability of passing that cell equals the departure probability for the step. Summing expected queue sizes over steps and multiplying by the step duration gives total expected waiting time for a clearing cycle.</p>
+<h3>Queues spanning cycles</h3>
+<p>When a queue survives the green, it can start moving and stop again. Track the old and new queues jointly. A vehicle may transfer from one to the other while the signal is still red. The internal transfer Y cancels from total queue conservation, yet determines where people wait.</p>
+<div class="eq">X′<sub>old</sub> = X<sub>old</sub> + A − Y<br>X′<sub>new</sub> = X<sub>new</sub> + Y − B</div>
+<figure class="experiment" id="residual"><div class="controls"><label>Arrival probability per step<input type="range" min="0" max="100" step="5" value="65"><output></output></label></div><div class="chart"></div><div class="note"></div></figure>
+<p>Each cycle has four red and four green steps. Demand exceeds mean capacity when 8a &gt; 4. Even below that threshold a queue can persist with positive probability. Two cycles starting empty do not establish a steady state, and a two-queue model cannot represent an arbitrary number of surviving queues.</p>
+<h2 id="estimation">3 &nbsp; State estimation from sparse trajectories</h2>
+<p>Return to the ten-step movement. Each of steps 1, 3, 5 and 10 independently admits a vehicle with probability a. Each vehicle reports its trajectory with probability φ. Only the reports enter the estimator. An empty report slot may mean no arrival or an unobserved vehicle. The probability of a report is aφ, so counts alone constrain a product.</p>
+<h3>Observation likelihood and real-time filtering</h3>
+<p>In cycle 22 the first two opportunities are silent. With a = 0.5 and φ = 0.2, the conditional probability of an unreported arrival at either opportunity is q = a(1 − φ)/(1 − aφ) = 4/9. The queue before step 5 has probabilities 25/81, 40/81 and 16/81 for zero, one and two vehicles. If the reporting car stops in cell 3, the two earlier arrivals are certain under this model. One departure on green leaves two vehicles.</p>
+<figure class="experiment" id="bayes"><div class="controls"><label>Step 5 observation<select><option>No report</option><option>Pass through</option><option>Stop in cell 2</option><option selected>Stop in cell 3</option></select></label></div><div class="chart"></div><div class="note"></div></figure>
+<p>For each proposed state, weight each possible arrival by its transition probability and the likelihood of the report. Map the surviving mass through service and normalize. The normalizing constant is the probability of the observation given the past. Multiplying these constants across the record gives a likelihood for the assumed parameters.</p>
+<h3>Parameter identification and uncertainty</h3>
+<p>The first 80 cycles yield 32 reports from 320 opportunities. The last informative report in each cycle reveals a total of nine hidden arrivals among 25 earlier silent opportunities. The fitted report probability is 0.10 and the conditional hidden-arrival probability is 9/25. Hence â = 0.10 + 0.90 × 9/25 = 0.424 and φ̂ = 0.10/0.424 ≈ 0.236.</p>
+<figure class="experiment" id="posterior"><div class="controls"><label>Cycles<input type="range" min="20" max="320" step="20" value="80"><output></output></label><label><input type="checkbox" checked> Include stop positions and direct passes</label></div><div class="chart"></div><div class="note"></div></figure>
+<p>The plot uses equal prior mass on a grid from 0.02 to 0.98 in steps of 0.02. A long ridge reflects parameter combinations explaining the same report count. Position evidence restricts how many missing arrivals could have occurred. A 90% posterior interval describes uncertainty conditional on the model and observations. Repeated synthetic samples at a fixed truth provide a separate test of coverage. See the <a href="https://doi.org/10.1016/j.trc.2026.105961">uncertainty quantification study</a>.</p>
+<h2 id="arterial">4 &nbsp; Coordinated signal timing</h2>
+<p>Six signals share a 90 s cycle and 40 s of effective green. Link travel times from A to F are 20, 16, 24, 18 and 22 seconds. Twenty opportunities per cycle carry an expected nine southbound and twelve northbound arrivals. Each direction has one lane. There is no turning, passing or physical spillback.</p>
+<p>The equal-band problem maximizes a common width of uninterrupted green at the assumed travel speed. The probabilistic alternative weights the queueing delay incurred by vehicles. It searches each offset in turn with the others fixed. This coordinate search gives a feasible local solution. Move one clock and compare both directions under the same demands.</p>
+<figure class="experiment" data-experiment="arterial" id="twoWay"></figure>
+<h3>What is lost between signals?</h3>
+<p>Shift the upstream probability of departure by a fixed travel time. This gives the downstream arrival probability at each instant. Treating different instants as independent loses the dependence created when the upstream queue discharges as a platoon. Compare the model and the replay of 1,024 synthetic cycles. A similar mean delay for one plan cannot validate independence under a new plan.</p>
+<p>Keeping the joint law of all queues would preserve more information. With m queues and K + 1 possible sizes each, the full table has (K + 1)<sup>m</sup> entries. Which dependencies must be retained to rank alternative timings reliably? This is a central question for extending the method to real-time coordination.</p>
+<footer><a href="index.html#refs" lang="zh-CN">Full bibliography and Chinese edition</a> · <a href="https://github.com/xingminw-lab/ptskit">Source and contribution guide</a><p>© 2026 Xingmin Wang and contributors. Academic and noncommercial use is free under the <a href="https://github.com/xingminw-lab/ptskit/blob/main/LICENSE">project license</a>. Commercial use requires prior written permission.</p></footer>
+</main><script>(() => {
+const B='#185b85',T='#007d72',O='#c05b28',D='#163c53',G='#dce7ec',F='#536f80',R='#c04a48';
+const seq=(n,fn)=>Array.from({length:n},(_,i)=>fn(i));
+const sum=a=>a.reduce((x,y)=>x+y,0), mean=a=>sum(a.map((v,i)=>v*i));
+const fx=(x,d=2)=>Number(x.toFixed(d)).toString(), percent=(v,d=1)=>v>1e-12&&v<.0005?'&lt;0.05%':v>.9995&&v<1-1e-12?'&gt;99.95%':fx(100*v,d)+'%';
+const line=(x,y,X,Y,c=G,w=1,a='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="'+c+'" stroke-width="'+w+'" '+a+'/>';
+const box=(x,y,w,h,c,r=0,alpha=1)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'" opacity="'+alpha+'"/>';
+const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="white" stroke-width="1.4"/>';
+const text=(x,y,s,c=F,size=13,align='middle',weight=400)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+size+'" text-anchor="'+align+'" font-weight="'+weight+'">'+s+'</text>';
+const path=(points,c,w=2,opt='')=>'<polyline points="'+points.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round" '+opt+'/>';
+const svg=(w,h,s,label)=>'<svg role="img" aria-label="'+label+'" viewBox="0 0 '+w+' '+h+'">'+s+'</svg>';
+const legend=(...a)=>'<div class="legend">'+a.map(([c,l])=>'<span><i style="background:'+c+'"></i>'+l+'</span>').join('')+'</div>';
+const stats=(...a)=>a.map(([l,v])=>'<span>'+l+'<b>'+v+'</b></span>').join('');
+const hd=s=>'<div class="labhead"><strong>'+s+'</strong><button class="reset" type="button">Reset</button></div>';
+const range=(id,title,min,max,step=1)=>'<label>'+title+'<input type="range" class="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'"><output class="'+id+'Now"></output></label>';
+const buttons=(id,options)=>'<div class="choices">'+options.map(([k,v])=>'<button type="button" data-'+id+'="'+k+'">'+v+'</button>').join('')+'</div>';
+const ctl=s=>'<div class="controls">'+s+'</div>';
+const player='<button class="play primary" type="button">Play</button>';
+const chart=(n='plot')=>'<div class="chart '+n+'"></div>';
+const end='<div class="numbers"></div><div class="note"></div>';
+// Related views keep their sample and clock when changing coordinates.
+const menu=(key,items,title)=>'<select class="'+key+'" aria-label="'+title+'">'+
+ items.map(([i,name])=>'<option value="'+i+'">'+name+'</option>').join('')+'</select>';
+const hooks=[];
+function value(get,id,v,label){
+  get(id).value=v;get(id+'Now').textContent=label;
+}
+
+// Synthetic departure waves. The estimator never receives the generator's clock.
+function startRecords(coverage=.5,period=90,cycles=180){
+ let seed=381;
+ const uniform=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ const obs=[];
+ for(let i=0;i<cycles;i++){
+  const seen=uniform(),two=uniform()<.4,j=uniform(),bias=(uniform()-.5)*3;
+  if(seen>=coverage)continue;
+  const d=7.5*(1+Math.floor(j*3));
+  obs.push([i*period+30+d/5+bias,d]);
+  if(two)obs.push([i*period+30+(d+15)/5+.6*bias,d+15]);
+ }
+ return obs;
+}
+function greenTimes(records,w=5){
+ const points=records.map(([s,d])=>[s-d/w,1/d]).sort((a,b)=>a[0]-b[0]);
+ const groups=[];
+ for(const [t,weight] of points){
+  if(!groups.length||t-groups.at(-1).last>=10)groups.push({sum:0,mass:0});
+  const g=groups.at(-1);g.last=t;g.sum+=t*weight;g.mass+=weight;
+ }
+ return groups.map(g=>g.sum/g.mass);
+}
+function fitCycle(records,duration){
+ const times=greenTimes(records);
+ const gaps=times.slice(1).map((s,i)=>s-times[i]);
+ if(gaps.length<2)return null;
+ const M=6,candidates=[];
+ for(let start=40;start<=150;start+=2){
+   let C=start;
+   const assign=d=>Math.max(1,Math.round(d/C));
+   for(let k=0;k<40;k++){
+     let seconds=0,cycles=0;
+     for(const d of gaps){const n=assign(d);if(n<M){seconds+=d;cycles+=n}}
+     if(!cycles){C=NaN;break}
+     const next=seconds/cycles,done=Math.abs(next-C)<1e-7;
+     C=next;if(done)break;
+   }
+   if(!(C>=40&&C<=150))continue;
+   const hist=Array(M).fill(0);
+   let J=0;
+   for(const d of gaps){
+     const h=assign(d);if(h<=M)hist[h-1]++;
+     if(h<M)J+=(d-C*h)**2;
+   }
+   const count=hist.reduce((s,n)=>s+n,0);
+   const alpha=Math.min(.999,times.length*C/duration);
+   const G=hist.reduce((s,n,i)=>{
+     const q=alpha*(1-alpha)**i/(1-(1-alpha)**M);
+     return n?s+n/count*Math.log(n/count/q):s;
+   },0);
+   candidates.push({C,J,G,score:J+1200*G});
+ }
+ const best=candidates.sort((a,b)=>a.score-b.score)[0];
+ return best?{...best,gaps,times}:null;
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={greenTimes,startRecords,fitCycle};
+
+function clockView(root,en=false){
+ const label=(a,b)=>en?b:a;
+ const draw=()=>{
+   const coverage=+root.querySelector('input').value/100;
+   const records=startRecords(coverage),out=fitCycle(records,180*90);
+   const {C,gaps,times}=out;
+   const small=window.matchMedia('screen and (max-width:650px)').matches;
+   const W=small?460:810,r=W-24,L=43,x=t=>L+(r-L)*t/480;
+   const f=small?14:16;
+   let z=text(16,24,label('同一流向的开绿时刻 · 前 480 秒','Inferred green starts · first 480 s'),D,f,'start',600);
+   z+=line(L,84,r,84,F,1.2);
+   for(let n=0;n<=480;n+=small?120:60)z+=text(x(n),107,n,F,f-1);
+   times.forEach((v,i)=>{
+    if(v>480)return;
+    z+=line(x(v),64,x(v),85,B,2.5)+dot(x(v),65,5,B);
+    if(i){const last=times[i-1];z+=line(x(last),65,x(v),65,B,1)+text(x((v+last)/2),55,Math.round(v-last)+' s',B,f)}
+   });
+   const bins=Array(48).fill(0);
+   for(const d of gaps)if(d<480)bins[Math.floor((d+5)/10)]++;
+   const top=Math.max(...bins,1),Y=c=>282-114*c/top;
+   z+=text(16,142,label('相邻记录的时间差 · 频数','Gaps between records · count'),D,f,'start',600);
+   for(const n of [0,Math.ceil(top/2),top])z+=line(L,Y(n),r,Y(n))+text(L-8,Y(n)+4,n,F,13,'end');
+   for(let n=0;n<=480;n+=small?120:60)z+=text(x(n),303,n,F,f-1);
+   bins.forEach((c,i)=>{if(c)z+=box(x(i*10-5),Y(c),x(10)-L,282-Y(c),B,2,.84)});
+   for(let h=1;h*C<=474;h++){
+     const v=x(C*h);
+     z+=line(v,164,v,282,O,1.7,'stroke-dasharray="5 3"')+text(v,160,(h>1?h:'')+'C',O,f-1);
+   }
+   z+=text(W/2,330,label('时间差（秒）','Time gap (seconds)'),D,f);
+   root.querySelector('.plot').innerHTML=svg(W,340,z,label('开绿记录和相邻记录的时间差','Green starts and histogram of time gaps'));
+   root.querySelector('output').textContent=Math.round(coverage*100)+'%';
+   root.querySelector('.numbers').innerHTML=stats([label('起步记录 → 合并后','Starts → merged'),records.length+' → '+times.length],[label('估计周期','Estimate'),C.toFixed(2)+' s'],[label('生成真值','Simulated truth'),'90 s']);
+   root.querySelector('.note').textContent=label('虚线是估计周期的整数倍。','Dashed lines are multiples of the estimate. ')+
+      label('共得到 ','Of ')+gaps.length+label(' 个间隔，其中 ',' gaps, ')+gaps.filter(v=>v>1.5*C).length+
+      label(' 个跨越至少两个周期。超过 480 秒的间隔未画出。',' span two or more cycles. Gaps above 480 s are off the chart.');
+ };
+ root.innerHTML='<div class="fine">'+label('固定周期，180 轮。每轮独立抽样，若观测到起步，记录一辆或两辆车。','180 fixed cycles. An observed cycle yields one or two start records.')+'</div>'+
+ ctl(range('coverage',label('每周期有起步记录的概率','Cycle coverage'),25,90,5))+chart()+end;
+ const input=root.querySelector('input');input.value=50;input.oninput=draw;
+ window.matchMedia('screen and (max-width:650px)').addEventListener('change',draw);draw();
+}
+
+// Transform each physical trajectory, then read the two endpoints of its wait.
+function trajectoryPanel(svgKit,english=false,small=false){
+ const {text,line,dot,box,path,svg,B,T,O,D,F,R}=svgKit;
+ const cars=[[1,1,5],[3,2,6],[5,3,7],[10,0,10]],L=(zh,en)=>english?en:zh;
+ const x0=small?62:53,width=small?540:370,H=small?217:166;
+ const size=small?21:15,W=small?632:900;
+ let z='';
+ for(const mode of [0,1]){
+  const X=t=>x0+(!small&&mode?450:0)+width*t/10;
+  const Y=n=>H+(small?64+mode*337:58)-n*H/4;
+  z+=text(X(0),Y(4)-24,mode?L('Newell 坐标 · 格号','Newell coordinates · cell'):L('物理时空 · 上游距离（米）','Physical space · distance (m)'),D,size+2,'start',650);
+  for(let n=0;n<=4;n++)
+   z+=line(X(0),Y(n),X(10),Y(n))+text(X(0)-9,Y(n)+5,mode?n:7.5*n,F,size,'end');
+  for(let t=0;t<=10;t++){
+   z+=line(X(t),Y(0),X(t),Y(4))+text(X(t),Y(0)+31,mode?t:2*t,t===5?O:F,size);
+   if(t)z+=box(X(t-1)+1,Y(0)+6,width/10-2,5,t<=4?R:T,1);
+  }
+  const pos=(t,n)=>[X(t-(mode?0:n/4)),Y(n)];
+  z+=line(...pos(5,4),...pos(5,0),O,1.7,'stroke-dasharray="4 4"');
+  for(const [a,k,b] of cars){
+    const c=a===5?O:B;
+    z+=path([pos(a,4),pos(a,k)],c,4);
+    if(k){
+     z+=path([pos(a,k),pos(b,k)],a===5?O:T,4)+path([pos(b,k),pos(b,0)],c,4);
+     for(const v of [a,b])z+=dot(...pos(v,k),5,c);
+    }
+    z+=dot(...pos(b,0),4,c);
+  }
+  z+=text(X(5),Y(0)+60,mode?L('投影步 t','Projected step t'):L('物理时刻 s（秒）','Time s (seconds)'),F,size);
+ }
+ const start=small?712:318,dx=(W-108)/10;
+ const rows=[L('步 t','Step t'),L('到达 A','In A'),L('排队 X','Queue X'),L('过线 B','Out B')];
+ for(let i=0;i<4;i++){
+  const y=start+i*34;
+  z+=text(88,y+6,rows[i],i===2?T:D,small?18:16,'end',600);
+  for(let t=1;t<=10;t++){
+   const x=96+dx*(t-1),v=[t,cars.filter(([a])=>a===t).length,cars.filter(([a,k,b])=>a<=t&&t<b).length,cars.filter(([a,k,b])=>b===t).length][i];
+   z+=box(x,y-16,dx-2,31,t===5?'#fbe8d9':i===2?'#d8efee':i===0?'#e2edf5':'#fff',2);
+   z+=text(x+dx/2-1,y+6,v,t===5?O:i===2?T:D,small?21:17,'middle',t===5||i===2?650:400);
+  }
+ }
+ return svg(W,start+133,z,L('四辆车在物理时空和 Newell 坐标中的轨迹与逐步排队表','Four trajectories, their projected coordinates and the queue ledger'));
+}
+
+/* A forward implementation of Supplementary Note 3, Wang et al. (2024),
+ * doi:10.1038/s41467-024-45427-4. Indices t start at 1. The state is
+ * (X_t^(c-1), X_t^(c)), after service. A waiting edge starts at (t, n), while a
+ * moving edge ends at (t, n-1). N is a display crop only.
+ */
+function queueDiagram(red, green, arrivals, N) {
+  const period=red+green;
+  if (![red,green,N].every(n=>Number.isInteger(n)&&n>0) ||
+      !Array.isArray(arrivals)||!arrivals.length||arrivals.length%period||
+      arrivals.some(a=>!Number.isFinite(a)||a<0||a>1))
+    throw new RangeError('Supply whole cycles and valid Bernoulli probabilities');
+  const zero=()=>Array(N+1).fill(0);
+  function accumulate(map,r,q,p) {
+    const key=r+','+q;
+    if(!map.has(key))map.set(key,{r,q,p:0});
+    map.get(key).p+=p;
+  }
+  let states=new Map();
+  accumulate(states,0,0,1);
+  return arrivals.map((a,i)=>{
+    const t=i+1, step=i%period+1, cycle=Math.floor(i/period);
+    const g=Math.max(0,step-red), split=green+step;
+    const row={t,cycle,step,a,g,split,enter:zero(),old:zero(),transfer:zero(),
+      wait:zero(),exit:zero(),again:zero(),r:0,q:0,y:0,b:0,total:[0]};
+    const next=new Map();
+    const add=(edge,lo,hi,p)=>{
+      for(let n=Math.max(1,lo);n<=Math.min(hi,N);n++) edge[n]+=p;
+    };
+    for(const state of states.values()){
+      const boundary=step===1 && cycle>0;
+      if(boundary && state.r>0)throw new RangeError('An older queue persists beyond the two-queue assumption');
+      // Keep legacy r/q storage for the joint law. A cycle boundary
+      // changes the roles of the two columns, not the position of a car.
+      const xUp=boundary?state.q:state.r, xDown=boundary?0:state.q;
+      for(const A of [0,1]){
+        const p=state.p*(A?a:1-a);
+        if(!p)continue;
+        // S3–S7. Never factor the joint state into marginal distributions.
+        const Y=Number(xUp+A>0), B=Number(g>0 && xDown+Y>0);
+        const r=xUp+A-Y, q=xDown+Y-B;
+        accumulate(next,r,q,p);
+        row.r+=p*r;row.q+=p*q;row.y+=p*Y;row.b+=p*B;
+        while(row.total.length<=r+q)row.total.push(0);
+        row.total[r+q]+=p;
+        // S1 and the five types in Fig. 3. Weight complete events before
+        // marginalizing, including direct transit through an empty queue.
+        if(A)add(row.enter,cycle?split+r+1:g+q+1,N,p);
+        add(row.old,split+1,split+r,p);
+        if(cycle && Y)add(row.transfer,g+q+1,split,p);
+        add(row.wait,g+1,g+q,p);
+        if(B)add(row.exit,1,g,p);
+        if(xUp && Y && q && g+q<=N)row.again[g+q]+=p;
+      }
+    }
+    // The cycle labels stay fixed across the boundary in the two-cycle demo.
+    if(arrivals.length===2*period)row.meanX=cycle?[row.r,row.q]:[row.q,0];
+    row.states=Array.from(next.values());
+    states=next;
+    return row;
+  });
+}
+
+// Arrival slots transcribed from the synthetic trajectory diagram, Fig. 1a.
+function twoCycles(extra=0) {
+  const slots=[1,2,4,5,6,8,13,16];
+  return Array.from({length:16},(_,i)=>slots.includes(i+1)?1:
+    (i>=8 && i<12?extra:0));
+}
+
+// Synthetic two-cycle variation. Keep the original Fig. 1 sequence available
+// separately in twoCycles() for comparison with the supplement.
+function carryLesson(extra=0){
+  const fixed=[1,3,4,5,6,7,14,16];
+  return Array.from({length:16},(_,i)=>fixed.includes(i+1)?1:i>=8&&i<12?extra:0);
+}
+// B.2 starts empty. All 16 slots (green included) are independent opportunities.
+// At a=1 the last arriving car waits at cell 16. Two more cells expose its approach.
+function uniformCycles(a){
+  return queueDiagram(4,4,Array(16).fill(a),18);
+}
+
+// Read the five regions of Supplementary Fig. 3 from the same PTS edges
+// which are drawn. A horizontal slice is a sum of occupancy probabilities.
+// For a flow use one cut, never sum all the segments a car traverses.
+function cycleSlice(row){
+  if(row.cycle!==1)throw new RangeError('The annotated slice belongs to cycle 2.');
+  const count=v=>v.reduce((a,b)=>a+b,0),up=row.split,down=row.g;
+  return [
+    {kind:'enter',value:row.enter.at(-1),cell:row.enter.length-1},
+    {kind:'old',value:count(row.old),cell:up+1,cycle:1},
+    {kind:'transfer',value:row.transfer[up],cell:up},
+    {kind:'wait',value:count(row.wait),cell:down+1,cycle:2},
+    {kind:'exit',value:row.exit[1],cell:1}
+  ];
+}
+if(typeof module!=='undefined' && module.exports)module.exports={queueDiagram,twoCycles,carryLesson,uniformCycles,cycleSlice};
+
+// Common random numbers reproduce the book's original 320 synthetic cycles.
+// Only observed (projected step, stop cell) pairs enter the likelihood.
+function arrivalExperiment(){
+ const steps=[1,3,5,10];
+ function generate(draws,n,a,phi){
+   return draws.slice(0,n).map(c=>{
+     const cars=[],reports=[];
+     c.forEach(([u,w],i)=>{
+       if(u>=a)return;
+       const t=steps[i],rank=cars.length+1;
+       const cell=4+rank>t?rank:0;
+       cars.push(t);
+       if(w<phi)reports.push([t,cell]);
+     });
+     return {cars,reports};
+   });
+ }
+ function summarize(reports){
+   const totals=Array(4).fill(0);
+   let m=0,u=0,k=0;
+   for(const list of reports){
+     const early=list.filter(([t])=>t!==10);
+     for(const [t] of list){totals[steps.indexOf(t)]++;m++}
+     if(early.length){
+       const [t,cell]=early.at(-1);
+       u+=steps.indexOf(t)+1-early.length;
+       k+=(cell||1)-early.length;
+     }
+   }
+   return {n:4*reports.length,m,u,k,totals};
+ }
+ function estimate({n,m,u,k},rank){
+   const grid=Array.from({length:49},(_,i)=>(i+1)/50),p=[];
+   for(const a of grid)for(const phi of grid){
+     const v=a*phi,q=a*(1-phi)/(1-v);
+     p.push(m*Math.log(v)+(n-m)*Math.log1p(-v)+(rank?k*Math.log(q)+(u-k)*Math.log1p(-q):0));
+   }
+   const mx=Math.max(...p),d=p.map(v=>Math.exp(v-mx)),total=d.reduce((x,y)=>x+y,0);
+   const marginal=outer=>{
+     const v=grid.map((_,i)=>grid.reduce((r,_,j)=>r+d[outer?49*i+j:49*j+i]/total,0));
+     const at=q=>{let s=0;return grid[v.findIndex(x=>(s+=x)>=q)]};
+     return [grid.reduce((s,x,i)=>s+x*v[i],0),at(.05),at(.95)];
+   };
+   return {a:marginal(true),phi:marginal(false),heat:d.map(x=>Math.round(255*x))};
+ }
+ return {generate,summarize,estimate,steps};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports=arrivalExperiment;
+
+
+// Independent Monte Carlo reference. One draw per potential arrival.
+// A route is an ordered array of individual vehicles, not a flow curve.
+// The same seeded arrivals are reused when comparing alternative timings.
+function pointQueue({input, seed=2026, cycles, period, green, links, order, aggregate}) {
+  const mod=t=>((t%period)+period)%period;
+  const zeros=n=>new Float64Array(n);
+  const freeTime=links.reduce((a,b)=>a+b,0);
+  function synthetic(a, seed) {
+    const cars=[];
+    for(let c=0;c<cycles;c++)for(let j=0;j<period;j++){
+      if(!a[j])continue;
+      seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+      if(seed/4294967296<a[j])cars.push(c*period+j);
+    }
+    return cars;
+  }
+  const streams=input.map((a,d)=>synthetic(a,seed+d));
+  // Newell's translated leader trajectory in inverse (passage-time) form.
+  // R[n] is the last time the car is at cell n upstream. A stopped car can
+  // occupy a cell for an interval. A cell takes 0.25 slots to traverse and
+  // the leader's trajectory is shifted upstream one cell and later by 0.75.
+  function newell(arrivals, b, cells) {
+    const size=arrivals.length, span=cycles*period;
+    const R=zeros(cells+1).fill(-Infinity);
+    const rank=new Uint16Array(size), leave=zeros(size);
+    // At most one arrival per step. Two full cycles include an empty cut.
+    for(let j=-Math.min(size,2*period);j<size;j++) {
+      const a=j<0?arrivals[size+j]-span:arrivals[j];
+      let stop=0;
+      // Descending order reads the preceding car's times at n-1.
+      for(let n=cells;n>=1;n--){
+        const free=a-.25*n;
+        R[n]=Math.max(free,R[n-1]+.75);
+        if(n===1) {
+          const phase=mod(R[1]+.25-b);
+          if(phase>=green)R[1]+=period-phase;
+        }
+        if(!stop && R[n]>free)stop=n;
+      }
+      R[0]=R[1]+.25;
+      if(stop>=cells)throw Error('This trajectory needs physical spillback');
+      if(j>=0) {
+        // In this experiment queues clear every cycle. Each delayed car
+        // has one stop, with free-running segments on both sides of it.
+        if(stop && (R[stop]+stop*.25!==R[0] || R[stop+1]+(stop+1)*.25!==a))
+          throw Error('Single-stop representation violated');
+        rank[j]=stop;
+        leave[j]=R[0];
+      }
+    }
+    return {rank,leave};
+  }
+  function replay(offsets, index=0, empirical=false) {
+    const paths=order.map((ids,d)=>{
+      const first=streams[d], count=first.length;
+      let times=first, delay=0, stops=0, entry;
+      const traces=[], rows=[];
+      for(let j=0;j<count;j++)if(Math.floor(first[j]/period)===index)traces.push({j,legs:[]});
+      ids.forEach((id,k)=>{
+        const travel=k?links[Math.min(id,ids[k-1])]:8;
+        const arrivals=k?times.map(t=>t+travel):times;
+        const b=offsets[id], span=cycles*period;
+        // Cars are ordered by their original, unwrapped entry times. One
+        // warm-up pass includes a waiting tail from the last observed cycle.
+        let last=-Infinity;
+        function pass(){
+          return arrivals.map(at=>{
+            const ready=Math.max(last+1,at);
+            const phase=mod(ready-b);
+            return last=ready+(phase<green?0:period-phase);
+          });
+        }
+        pass();
+        last-=span;
+        const boundary=last;
+        const queue=pass();
+        const follower=newell(arrivals,b,4*travel);
+        times=follower.leave;
+        if(!k)entry=times;
+        if(last-span!==boundary)throw Error('Missing periodic boundary');
+        for(let j=0;j<count;j++) {
+          if(queue[j]!==times[j])throw Error('Newell and FIFO disagree on departure');
+          delay+=times[j]-arrivals[j];
+          stops+=+(times[j]>arrivals[j]);
+        }
+        if(empirical) {
+          // Accumulate edge counts in projected coordinates, before shear.
+          const cells=4*travel;
+          const matrix=()=>Array.from({length:period},()=>zeros(cells+1));
+          const moves=matrix(), holds=matrix(), out=zeros(period);
+          for(let j=0;j<count;j++){
+            const t=mod(arrivals[j]), u=mod(times[j]);
+            const rank=follower.rank[j];
+            out[u]+=1/cycles;
+            for(let n=cells;n>rank;n--)moves[t][n]+=1/cycles;
+            for(let n=rank;n>0;n--)moves[u][n]+=1/cycles;
+            for(let h=arrivals[j];h<times[j];h++)holds[mod(h)][rank]+=1/cycles;
+          }
+          rows.push({id,cells,out,moves,holds});
+        }
+        for(const {j,legs} of traces) {
+          const at=arrivals[j]-index*period, leave=times[j]-index*period;
+          // A stop's spatial rank is the position of its eventual service
+          // slot in the green. An empty queue permits immediate passage.
+          const rank=follower.rank[j];
+          legs.push({id,at,leave,rank,cells:4*travel});
+        }
+      });
+      const nonstop=times.filter((t,i)=>t-entry[i]===freeTime).length;
+      return {count:count/cycles,delay:2*delay/count,stops:stops/count,traces,rows,
+              nonstop:nonstop/count, entry};
+
+    });
+    return aggregate(paths);
+  }
+  return {streams,replay,newell};
+}
+if(typeof module!=='undefined' && module.exports)module.exports=pointQueue;
+
+/* Six bidirectional point queues. One slot = 2 s, one cell = 7.5 m.
+ * Distances in cells grow from A (south) toward F (north). */
+function arterialModel(seed=2026) {
+  const period = 45, green = 20, red = period - green, cycles = 1024;
+  const links = [10, 8, 12, 9, 11], sites = [32];
+  links.forEach(t => sites.push(sites.at(-1) + 4*t));
+  const length = sites.at(-1) + 32;
+  const base = [5, 12, 25, 26, 42, 4];
+  const mod = t => ((t % period) + period) % period;
+  const signed = t => mod(t + 22) - 22;
+  const order = [[5,4,3,2,1,0], [0,1,2,3,4,5]];
+  const zeros = n => new Float64Array(n);
+  const sum = arr => arr.reduce((a,b)=>a+b,0);
+  function demand(d) {
+    const a = zeros(period);
+    for (let j=0;j<green;j++) a[mod(Math.floor(j*period/green) + 3*d)] = d ? .60 : .45;
+    return a;
+  }
+  const input = [demand(0), demand(1)];
+
+  // A repeating set of at most G possible arrival slots per cycle, each with
+  // at most one arrival. This holds after a link shift as well. Even in the
+  // full-demand case the queue empties by the end of each green. Thus there
+  // is a known empty cut immediately before red for every relative offset.
+  function approach(a, b, cells, edges=true) {
+    const p = zeros(green+2), out = zeros(period);
+    p[0]=1;
+    const moves = [], holds = [], mean = zeros(period);
+    let stops=0;
+    for (let i=0;i<period;i++) {
+      const t=mod(b-red+i), rate=a[t], open=i>=red;
+      const g=open ? i-red+1 : 0;
+      // Summing the occupied states avoids tiny negative releases when a
+      // numerically empty queue has p[0] slightly greater than one.
+      let release=0;
+      if(open)for(let k=1;k<=green;k++)release+=p[k];
+      release=Math.min(1,release);
+      const through=open ? rate*(1-release) : 0;
+      out[t]=Math.min(1,release+through);
+      stops+=rate-through;
+
+      // A new arrival facing k waiting vehicles stops at cell g+k in green
+      // (unless k=0), or cell k+1 in red. A previously stopped departure
+      // traverses cells g..1. Direct and released traffic are disjoint.
+      if(edges) {
+        const move=zeros(cells+1);
+        let inbound=through;
+        for(let n=1;n<=cells;n++) {
+          const k=n-1-(open?g:1);
+          if(k>=(open?1:0) && k<p.length)inbound+=rate*p[k];
+          move[n]=inbound+(n<=g?release:0);
+        }
+        moves[t]=move;
+      }
+
+      for(let k=green;k>0;k--)p[k]=(1-rate)*p[k]+rate*p[k-1];
+      p[0]*=1-rate;
+      if(open) {
+        p[0]+=p[1];
+        for(let k=1;k<=green;k++)p[k]=p[k+1];
+      }
+      const wait=edges ? zeros(cells+1) : null;
+      let tail=0;
+      for(let k=green;k>0;k--) {
+        tail+=p[k];
+        mean[t]+=tail;
+        if(edges && g+k<=cells)wait[g+k]=tail;
+      }
+      if(edges)holds[t]=wait;
+    }
+    if(Math.abs(p[0]-1)>1e-8)throw Error('Green does not clear this approach');
+    return {a,b,cells,out,moves,holds,mean,delay:2*sum(mean),stops};
+  }
+
+  function forecast(offsets, edges=true) {
+    const paths=order.map((ids,d)=>{
+      const rows=[];
+      let a=input[d], delay=0, stops=0;
+      for(let k=0;k<ids.length;k++) {
+        const id=ids[k], travel=k ? links[Math.min(id,ids[k-1])] : 8;
+        if(k) {
+          const out=rows.at(-1).out;
+          a=out.map((_,t)=>out[mod(t-travel)]);
+        }
+        const row=approach(a,offsets[id],4*travel,edges);
+        delay+=row.delay;
+        stops+=row.stops;
+        rows.push({...row,id});
+      }
+      const count=sum(input[d]);
+      return {rows,count,delay:delay/count,stops:stops/count};
+    });
+    return aggregate(paths);
+  }
+  function aggregate(paths) {
+    const avg=key=>paths.reduce((s,p)=>s+p.count*p[key],0)/paths.reduce((s,p)=>s+p.count,0);
+    return {paths,delay:avg('delay'),stops:avg('stops')};
+  }
+
+  const simulate=typeof pointQueue==='function'?pointQueue:require('./point-queue.js');
+  const {streams,replay}=simulate({input,seed,cycles,period,green,links,order,aggregate});
+
+  // Empirical two-slot table for the first stop line. Times are absolute
+  // slots, including the cyclic boundary, and must be paired by period.
+  function pairAtEntry(entry,first=14){
+    const flags=new Uint8Array(cycles);
+    for(const t of entry){
+      const phase=mod(t);
+      if(phase!==first && phase!==first+1)continue;
+      const c=(Math.floor(t/period)%cycles+cycles)%cycles;
+      flags[c]|=phase===first?2:1;
+    }
+    const counts=[0,0,0,0];
+    for(const flag of flags)counts[flag]++;
+    const n1=counts[2]+counts[3],n2=counts[1]+counts[3],both=n1*n2/cycles;
+    return {counts,independent:[cycles-n1-n2+both,n2-both,n1-both,both]};
+  }
+  function travel(d,i) {
+    return Math.abs(sites[i]-sites[order[d][0]])/4;
+  }
+  // Project each green back to the first stop line. The common feasible
+  // interval may straddle time zero. Here G < C/2 so it is connected.
+  function band(plan,d) {
+    const inBand=t=>plan.every((b,i)=>mod(t+travel(d,i)-b)<green);
+    let width=0, start=0;
+    for(let t=0;t<period;t++)if(inBand(t)){
+      if(!inBand(t-1))start=t;
+      width++;
+    }
+    return {start,width,contains:t=>mod(t-start)<width};
+  }
+  // Fixed speeds, cycle and splits. Set the north band anchor first and
+  // enumerate all relative south band starts. The two equal bands fit at
+  // node i iff width + circular distance between their starts <= G.
+  function maxBand(slack=.5) {
+    let width=-1, gaps;
+    for(let delta=0;delta<period;delta++) {
+      const diff=sites.map((_,i)=>signed(delta+travel(0,i)-travel(1,i)));
+      const possible=green-Math.max(...diff.map(Math.abs));
+      if(possible>width){width=possible;gaps=diff}
+    }
+    if(width<=0)throw Error('No two-way green band');
+    return sites.map((_,i)=>{
+      const start=base[0]+travel(1,i)+Math.min(0,gaps[i]);
+      const spare=green-width-Math.abs(gaps[i]);
+      return mod(start-Math.round(slack*spare));
+    });
+  }
+  function wave(d) {
+    const plan=base.slice(), ids=order[d];
+    for(let k=1;k<ids.length;k++){
+      const i=ids[k], j=ids[k-1];
+      plan[i]=mod(plan[j]+links[Math.min(i,j)]);
+    }
+    return plan;
+  }
+  // Optimize approximate two-way delay, not stops or exact replay.
+  function improve(start) {
+    const plan=start.slice();
+    let best=forecast(plan,false).delay;
+    for(let iter=0;iter<4;iter++) {
+      const before=best;
+      for(let i=0;i<plan.length;i++) {
+        let chosen=plan[i];
+        for(let t=0;t<period;t++) {
+          plan[i]=t;
+          const value=forecast(plan,false).delay;
+          if(value<best-1e-7){best=value;chosen=t}
+        }
+        plan[i]=chosen;
+      }
+      if(best===before)break;
+    }
+    return plan;
+  }
+  return {period,green,red,links,sites,length,base,mod,signed,order,cycles,
+          input,streams,approach,forecast,replay,pairAtEntry,wave,improve,travel,band,maxBand};
+}
+if(typeof module!=='undefined' && module.exports)module.exports=arterialModel;
+
+// Each row owns its signal plan. Both directions and both rows use the same axes.
+function arterial(root){
+ const m=arterialModel(),letters='ABCDEF',T=m.period;
+ const presets=[m.base,m.maxBand(),m.maxBand(0),m.wave(0),m.wave(1),m.improve(m.base)];
+ const options=[[0,'Base plan'],[1,'Max band Ⅰ'],[2,'Max band Ⅱ'],[5,'PTS plan'],[3,'Southbound wave'],[4,'Northbound wave'],[6,'Adjusted']];
+ const sites=Array.from(letters,(name,i)=>[i,name+'']);
+ const keys=sites.map(([i])=>'<span class="cross" style="top:'+100*(1-m.sites[i]/m.length)+'%">'+letters[i]+'</span>').join('');
+ const dirs=['South F → A','North A → F'];
+ const strip=(d,i)=>'<div class="direction-panel"><div class="route-caption"><b>'+dirs[d]+'</b><span></span></div>'+
+   '<div class="strip">'+keys+'<canvas class="route" role="img" aria-label="'+(i?'Lower':'Upper')+', '+dirs[d]+', 0 to 270 s"></canvas>'+
+   '<div class="ticks"><span>0</span><span>90</span><span>180</span><span>270 s</span></div></div></div>';
+ const row=i=>'<div class="plan-row '+(i?'bottom-plan':'top-plan')+'">'+
+  '<div class="plan-title"><b class="paper-name"></b>'+
+  menu(i?'preset':'reference',options,(i?'Lower':'Upper')+' plan')+
+  menu('source',[[0,'PTS'],[1,'Replay']],(i?'Lower':'Upper')+' evaluation')+
+  '<span class="plan-avg"></span></div>'+
+  '<div class="route-grid">'+strip(0,i)+strip(1,i)+'</div></div>';
+ root.innerHTML=hd('Two-way coordination')+
+  '<div class="fine">Each row is one plan. Green shading marks the continuous band. Waiting at one signal counts as one stop. Both rows use the same demand.</div>'+
+  row(0)+row(1)+
+  ctl(menu('site',sites,'Signal in lower plan')+range('adjust','Lower plan shift',-44,44,2)+
+   '<label class="wavecheck"><input type="checkbox" class="bands" checked>Green band</label>')+
+  '<div class="observation" aria-live="polite"></div>'+
+  '<details class="compare"><summary>Compare against vehicle replay</summary><p class="direct-result"></p></details>';
+ const get=key=>root.querySelector('.'+key);
+ const fmt=x=>x.toFixed(1);
+ const width=795,height=510,x=t=>width*t/(3*T),y=position=>height*(1-position/m.length);
+ const panels=[...root.querySelectorAll('.plan-row')].map(el=>({
+   el,selector:el.querySelector('select'),source:el.querySelector('.source'),
+   canvases:[...el.querySelectorAll('.route')]
+ }));
+ let showBand=true;
+ function draw(d,panel){
+    const {plan,prediction,observed}=panel;
+    const layer=+panel.source.value;
+    const canvas=panel.canvases[d];
+    const viewport=window.matchMedia('print').matches?{width,height}:canvas.getBoundingClientRect();
+    canvas.width=Math.max(1,Math.round(viewport.width*2));
+    canvas.height=Math.max(1,Math.round(viewport.height*2));
+    const ctx=canvas.getContext('2d');
+    ctx.scale(canvas.width/width,canvas.height/height);
+    ctx.fillStyle='white';ctx.fillRect(0,0,width,height);
+    const up=d?1:-1, rows=(layer?observed:prediction).paths[d].rows;
+    function stroke(x1,y1,x2,y2,color,size,weight=1) {
+      if(weight<.001 || x2<0 || x1>width)return;
+      ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=size;
+      ctx.globalAlpha=Math.min(1,weight);
+      ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+    }
+    for(let i=1;i<3;i++)stroke(x(i*T),0,x(i*T),height,'#acc0c9',1.3);
+    const ink='#12334b';
+    const band=m.band(plan,d);
+    if(band.width && showBand) {
+      const a=m.order[d][0], b=m.order[d].at(-1);
+      const run=m.travel(d,b), y1=y(m.sites[a]), y2=y(m.sites[b]);
+      for(let j=-2;j<3;j++) {
+        const start=band.start+j*T, end=start+band.width;
+        ctx.beginPath();
+        ctx.moveTo(x(start),y1);ctx.lineTo(x(end),y1);
+        ctx.lineTo(x(end+run),y2);ctx.lineTo(x(start+run),y2);ctx.closePath();
+        ctx.globalAlpha=1;ctx.fillStyle='#96e6b7';ctx.fill();
+        for(const t of [start,end])stroke(x(t),y1,x(t+run),y2,'#48ae71',1.55);
+      }
+    }
+    // Consecutive edges of identical mass are one physical line segment.
+    function bundle(t,series,site) {
+      let n=1;
+      while(n<series.length) {
+        const p=series[n];
+        let end=n;
+        while(end+1<series.length && Math.abs(series[end+1]-p)<1e-8)end++;
+        if(p>.001)for(let j=-1;j<=3;j++){
+          const a=t+j*T;
+          stroke(x(a-end/4),y(site-up*end),x(a-(n-1)/4),y(site-up*(n-1)),ink,2,p);
+        }
+        n=end+1;
+      }
+    }
+    for(const row of rows) {
+      const site=m.sites[row.id];
+      for(let t=0;t<T;t++) {
+        bundle(t,row.moves[t],site);
+        // Merge consecutive time slots of the same occupancy at a fixed cell.
+        for(let n=1;n<=m.green;n++) {
+          const p=row.holds[t][n];
+          if(p<.001 || (t && Math.abs(p-row.holds[t-1][n])<1e-8))continue;
+          let end=t+1;
+          while(end<T && Math.abs(row.holds[end][n]-p)<1e-8)end++;
+          for(let j=-1;j<=3;j++){
+            stroke(x(t+j*T-n/4),y(site-up*n),x(end+j*T-n/4),y(site-up*n),ink,2.05,p);
+          }
+        }
+      }
+    }
+    // Continue discharges beyond the last stop line to the edge of the view.
+    const last=rows.at(-1);
+    last.out.forEach((p,t)=>{
+      for(let j=-1;j<3;j++)stroke(x(t+j*T),y(m.sites[last.id]),x(t+j*T+8),y(m.sites[last.id]+up*32),ink,2,p);
+    });
+    plan.forEach((b,i)=>{
+      const yy=y(m.sites[i]);
+      stroke(0,yy,width,yy,'#ce5752',4.4);
+      for(let j=-1;j<3;j++)stroke(x(b+j*T),yy,x(b+j*T+m.green),yy,'#008368',4.6);
+    });
+    ctx.globalAlpha=1;
+  }
+
+
+
+ function sharePlan(){
+   document.querySelector('[data-experiment=fullCycle]')?.dispatchEvent(new CustomEvent('timing',{detail:panels[1].plan.slice()}));
+ }
+ root.closest('section')?.querySelector('a[href="#fullCycle"]')?.addEventListener('click',sharePlan);
+ function refresh(){
+   const site=+get('site').value,bottom=panels[1],plan=bottom.plan;
+   const off=2*m.signed(plan[site]-m.base[site]);
+   showBand=get('bands').checked;
+   value(get,'adjust',off,(off>0?'+':'')+off+' s');
+   get('adjust').setAttribute('aria-label','Lower '+letters[site]+' shift from baseline (seconds)');
+   for(const panel of panels){
+     const {el,selector,source,plan,prediction}=panel;
+     const sample=+source.value;
+     if(sample&&!panel.observed.paths[0].rows.length)panel.observed=m.replay(plan,0,true);
+     panel.current=sample?panel.observed:prediction;
+     const key=presets.findIndex(a=>a.every((t,k)=>t===plan[k]));
+     selector.value=String(key===-1?6:key);
+     el.querySelector('.paper-name').textContent=selector.selectedOptions[0].textContent+' · '+source.selectedOptions[0].textContent;
+     el.querySelector('.plan-avg').innerHTML='Mean delay <b>'+fmt(panel.current.delay)+' s</b>　Stops <b>'+panel.current.stops.toFixed(2)+' stops/veh</b>';
+     el.querySelectorAll('.cross').forEach((c,j)=>c.classList.toggle('chosen',j%6===site));
+     el.querySelectorAll('.route-caption span').forEach((cap,d)=>{
+       const bandwidth=2*m.band(plan,d).width;
+       const path=panel.current.paths[d];
+       cap.innerHTML='<i>Delay '+fmt(path.delay)+' s</i><i>Stops '+path.stops.toFixed(2)+' stops/veh</i>'+(showBand?'<i>Band '+bandwidth+' s</i>':'');
+       draw(d,panel);
+     });
+   }
+   const delta=bottom.current.delay-panels[0].current.delay;
+   const change=Math.abs(delta)<.05?'Equal mean delay. ':'Change in mean delay (lower vs. upper) '+(delta<0?'−':'+')+'<b>'+fmt(Math.abs(delta))+' s</b>. ';
+   const diff=bottom.current.stops-panels[0].current.stops;
+   const stopChange=Math.abs(diff)<.005?'Similar stop counts. ':'Change in stops '+(diff<0?'−':'+')+'<b>'+Math.abs(diff).toFixed(2)+' stops</b>. ';
+   get('observation').innerHTML='Lower '+letters[site]+' turns green at '+plan[site]*2+' s. '+change+stopChange+'Differences use unrounded values.';
+   const pair=m.pairAtEntry(bottom.observed.paths[1].entry);
+   get('direct-result').textContent='Replay over 1,024 cycles gives '+fmt(bottom.observed.delay)+ ' s/vehicle and '+bottom.observed.stops.toFixed(2)+' stops/veh. Marginal propagation gives '+fmt(bottom.prediction.delay)+' s/vehicle and '+bottom.prediction.stops.toFixed(2)+' stops/veh. Consecutive northbound arrivals at B (48 and 50 s) occur in '+pair.counts[3]+' cycles. Under independence the expectation is '+fx(pair.independent[3],1)+' cycles.';
+ }
+ function compute(panel,p){
+   panel.plan=p.slice();
+   panel.prediction=m.forecast(p);
+   panel.observed=m.replay(p,0,!!+panel.source.value);
+ }
+ function update(panel,p){
+   compute(panel,p);
+   if(panel===panels[1]&&!document.querySelector('#wr-outline'))sharePlan();
+   refresh();
+ }
+ function reset(){
+   get('site').value='2';get('compare').open=false;get('bands').checked=true;
+   for(const panel of panels)panel.source.value='0';
+   compute(panels[0],presets[1]);update(panels[1],presets[5]);
+ }
+ for(const panel of panels){
+   panel.selector.querySelector('[value="6"]').disabled=true;
+   panel.selector.onchange=()=>update(panel,presets[+panel.selector.value]);
+   panel.source.onchange=refresh;
+ }
+ get('adjust').oninput=e=>{
+   const i=+get('site').value,next=panels[1].plan.slice();
+   next[i]=m.mod(m.base[i]+Number(e.target.value)/2);
+   update(panels[1],next);
+ };
+ get('site').onchange=get('bands').onchange=refresh;
+ get('reset').onclick=reset;
+ root.addEventListener('relative-plan',e=>{get('bands').checked=true;update(panels[1],e.detail)});
+ const resize=new ResizeObserver(()=>{for(const panel of panels)if(panel.plan)for(const d of [0,1])draw(d,panel)});
+ resize.observe(get('strip'));
+ hooks.push(reset);reset();
+}
+
+const draws=[[[0.3664610768773662, 0.8210864014353655], [0.9307069850749575, 0.5852346397215241], [0.6760082628717551, 0.7510861359060746], [0.653977021227083, 0.44088794650072094]], [[0.6663894900891519, 0.1630269250442964], [0.9084326003870912, 0.2760420857169059], [0.062264455768297755, 0.7028965119776898], [0.5498637038824705, 0.5731753491728956]], [[0.7026999415970624, 0.1759134757177041], [0.7408272764593938, 0.9142699692005747], [0.7809476738411479, 0.9089349807889405], [0.3292847426649369, 0.8746286615652944]], [[0.014482951200488592, 0.2107936139442358], [0.14624948287040218, 0.02333418992458558], [0.2783964222052283, 0.37083737732412136], [0.9781153522389765, 0.5541504939224751]], [[0.31102686971748894, 0.395674138489879], [0.9071691351112289, 0.14441384432900062], [0.5986796911418979, 0.1511182151170366], [0.4684083376053769, 0.6566099016166778]], [[0.9862712620040436, 0.4810335648899067], [0.6531022880404174, 0.023505913955975788], [0.9595121531310793, 0.18356062538226325], [0.2088733456342966, 0.4774287453328575]], [[0.3438875839179607, 0.8719024747865399], [0.6887418142701773, 0.8037005725226581], [0.8588942526779989, 0.09047199220519242], [0.5794598353975015, 0.40197300504474]], [[0.537701038358087, 0.5520348094355332], [0.15438046812706696, 0.938576308303646], [0.3076110897004577, 0.16106224496202448], [0.7729935556045774, 0.39149898770076963]], [[0.7791168056027012, 0.5032533387524948], [0.01069823807976178, 0.812549566596341], [0.4608132475071266, 0.07974161982296624], [0.01777455818288265, 0.14554992570377456]], [[0.18977039629006331, 0.25268349378922894], [0.7494611344217117, 0.24190408685371334], [0.8509201103105417, 0.15423276055786594], [0.9864217555888347, 0.461598649235867]], [[0.43923650239309286, 0.7153783866332131], [0.2266484449894398, 0.815014648567133], [0.2862811547478673, 0.9827650429138513], [0.87191269622582, 0.5388451963124551]], [[0.2331248752522439, 0.889827890525678], [0.8280842057430706, 0.16149603979558658], [0.5645562086650777, 0.7949157989068236], [0.9809060573260927, 0.47516743375847015]], [[0.5572843822709834, 0.13469978857360532], [0.2789671263365995, 0.1884963471549953], [0.7990169719783143, 0.2557246925635672], [0.04813411198377404, 0.6156652394226193]], [[0.6273506183184722, 0.5375279987695005], [0.8751454153797869, 0.6890505301137945], [0.5932249437502031, 0.5883106278739668], [0.9581814174001059, 0.7417194245567343]], [[0.41369197051555306, 0.06848735833967623], [0.5376488700094877, 0.3532098062224589], [0.31754377082212804, 0.510430115008923], [0.5320941157359326, 0.7291780362759269]], [[0.7636004847306762, 0.01560649516186019], [0.9075728171434662, 0.6489223714549154], [0.718229293908025, 0.4754088238454418], [0.7989934245559699, 0.8856834973222499]], [[0.4751042013987772, 0.33417489899635766], [0.6189486426374701, 0.8887306016640536], [0.3320781062944068, 0.529444686454378], [0.6175212519101789, 0.29723260723404155]], [[0.5257281670657258, 0.5839901967761556], [0.6374852890281997, 0.025959671919487004], [0.10424236821261423, 0.058617482958613576], [0.1210736267600423, 0.054372496628745104]], [[0.3223037859752017, 0.3091600932820182], [0.9943936063330495, 0.6827164368047097], [0.7459739734494404, 0.5955835001236798], [0.42533371669103015, 0.30337508565911364]], [[0.7157710832245711, 0.8652533481219298], [0.38612479704827507, 0.13950734511216634], [0.9872130503231668, 0.47411502459697186], [0.049591106282569464, 0.2887788108802567]], [[0.7396329880235043, 0.24078126943164668], [0.5920293699312866, 0.9936573952635112], [0.3580183900700562, 0.5449269616792058], [0.4214886487831113, 0.5870667137130295]], [[0.162289598962001, 0.8893399367176329], [0.3333827212817083, 0.8343964288165283], [0.31275398667374954, 0.1547105345027554], [0.0022896214717061936, 0.615359907721851]], [[0.483806126165524, 0.6346533794810493], [0.5965620872528046, 0.46646303618110274], [0.6110272357846491, 0.3956590229222474], [0.6129544543464609, 0.30140610041841887]], [[0.32947585029203086, 0.08553740742440796], [0.45070317965921636, 0.41947580491766656], [0.5887145106747288, 0.9052872408999014], [0.3073103848284623, 0.1258945717457166]], [[0.6548145743662412, 0.8590033769698879], [0.2276103831952302, 0.9850908402711105], [0.7573917122747895, 0.6221414030443818], [0.22356413686300258, 0.7846617840384943]], [[0.4886062434738876, 0.24337059782560333], [0.615092409265883, 0.9576790481493119], [0.5388977647302342, 0.8411962619075382], [0.4242118133360204, 0.9922224583890094]], [[0.7731483147285974, 0.10105445846971495], [0.790119797465006, 0.3483489481186228], [0.7246835115927653, 0.525030275504517], [0.12699348390927157, 0.40985943630615573]], [[0.22010420204382342, 0.6776571738208674], [0.9734103321399414, 0.8875689723715647], [0.6155511036303913, 0.5616954029899167], [0.42766780676349414, 0.7415426179211152]], [[0.594951473010319, 0.20272841033397548], [0.7948546891839642, 0.5332855274229077], [0.590070421482817, 0.0962906406614521], [0.37088671711268073, 0.7394706264011545]], [[0.4179106452111354, 0.9767368315820533], [0.48995691841308375, 0.17274568923988742], [0.4542437854138981, 0.6386752297100029], [0.2181640006302823, 0.6931780790249001]], [[0.23220037663672854, 0.9062470336890717], [0.3867081829400387, 0.2880258012021901], [0.16471927345593418, 0.5686434736577924], [0.8965580368813322, 0.9357882038931664]], [[0.6715987160465957, 0.40929997789513406], [0.693060603135971, 0.9249600276417688], [0.07072647273103716, 0.13249589333768386], [0.008266461020792315, 0.5697806021715701]], [[0.886454429475073, 0.3926556268246616], [0.7258398751665376, 0.14840953596740125], [0.45242755402631984, 0.6937345388742792], [0.3058169591325497, 0.7479700809516987]], [[0.8400466600063169, 0.3317143470977466], [0.6211070152501269, 0.48910031848095414], [0.11012413402073362, 0.04239697920821217], [0.794394341579653, 0.911414148007213]], [[0.9032364966784147, 0.049616793044882423], [0.10203646091453156, 0.975880665599166], [0.2641097058960006, 0.8494013261492145], [0.507169914713108, 0.5701600240835331]], [[0.44375701284759483, 0.38122768802181173], [0.6632912536211283, 0.671862773557718], [0.4833424945213788, 0.06814458418815683], [0.9266349942763193, 0.9489476426237364]], [[0.31129197183619184, 0.9355993647179683], [0.2939631955525511, 0.5373664855428343], [0.6476758041736062, 0.32221977676540625], [0.5951683000884825, 0.012641448894930352]], [[0.8007093747338426, 0.8646381029681213], [0.5357845276720709, 0.12899810529418065], [0.8018971418603211, 0.2909779512404588], [0.4896493088180104, 0.6317825400295909]], [[0.7928235824887647, 0.3918120379049832], [0.6943828901476762, 0.738773135449441], [0.8119799643671114, 0.9135516457701517], [0.9259512298151787, 0.9942732331670299]], [[0.393413782111694, 0.43835355929422193], [0.4742142596711213, 0.29997793827022934], [0.7234874846136837, 0.9927420208917606], [0.7001686741051137, 0.010550614152132876]], [[0.8089469513514825, 0.31642533879388335], [0.7340440954966847, 0.17296809644147693], [0.2191481661859035, 0.20079538772065042], [0.3041374291697819, 0.4028513392723667]], [[0.8454759416521053, 0.44671111465145796], [0.2179374467490972, 0.8057329646961637], [0.9816888839733443, 0.13109857654317825], [0.03399933119824572, 0.04868326361455122]], [[0.10671004743358181, 0.11157763382584507], [0.13064190273724718, 0.1814282631879427], [0.5299073309546128, 0.30954092028599856], [0.39899945947370097, 0.41256560407611]], [[0.24891571145360225, 0.6752598101136111], [0.8728687981731015, 0.4340594150251289], [0.9847860498009808, 0.12144110371684635], [0.25319861717112513, 0.2864273162513711]], [[0.4306412856802183, 0.019132102700235687], [0.5133960152293684, 0.7665404240206845], [0.8282135269190795, 0.7342682406436774], [0.7391155667225757, 0.11576479634769132]], [[0.9335887998959611, 0.0015175110767058353], [0.03988712093590485, 0.6361448550772145], [0.06239566842680988, 0.9654796036753048], [0.8078809949103238, 0.7331062706272912]], [[0.5017447539061068, 0.32083150391350834], [0.5482447954905773, 0.07020970783762726], [0.46257145069309824, 0.7521104888703378], [0.7456926142768118, 0.47468804660070374]], [[0.8918146372928495, 0.7604539284937945], [0.38026471399964235, 0.8749579967336566], [0.2287003038907045, 0.9032563592732085], [0.6211582760125413, 0.3415459829004083]], [[0.4294443105729443, 0.7931206499045883], [0.3471079079782283, 0.88693691193942], [0.2260653698065126, 0.84199318445014], [0.10239783992619977, 0.950038019211928]], [[0.7235354489355625, 0.7413746876645535], [0.32868782883119485, 0.8092319304433531], [0.6447236134625122, 0.5757518308809443], [0.3723644417792894, 0.9099503154356186]], [[0.07536166817844436, 0.25100788386560713], [0.28723096181233987, 0.2350903308726099], [0.7915658640249461, 0.7815535154986399], [0.2266506657796581, 0.47506807219180747]], [[0.7805908667423584, 0.573558171309574], [0.6470186349170579, 0.9741171674251853], [0.454512046546207, 0.46190919763941896], [0.031632159711343144, 0.4917715607486407]], [[0.2821736676249249, 0.7206654666932084], [0.5516645981875592, 0.7011192929000465], [0.7046943942079712, 0.14624807293295283], [0.8863451569584574, 0.280959250525335]], [[0.6948929351552849, 0.9304689841683593], [0.013403054339977127, 0.6129081331289498], [0.661123093557141, 0.1209977198829496], [0.08050027302187923, 0.15181190632804742]], [[0.790337002130694, 0.06832701989685674], [0.3049859668739202, 0.19899642615837154], [0.6287904669861821, 0.5846562954418881], [0.9873193459030885, 0.6462180122183683]], [[0.8001155977912224, 0.49168368490293635], [0.4230349687240126, 0.19656887630139663], [0.6923163839375605, 0.8193106172885574], [0.5010327321379916, 0.1430295012188938]], [[0.5404970296883468, 0.6998512107275229], [0.28133094689674776, 0.6198127945715021], [0.343622769531599, 0.43313749306876115], [0.42099589173119234, 0.2907739854599155]], [[0.9257737658239495, 0.051693142159854766], [0.5122737376480603, 0.39199081026960714], [0.7616988203291428, 0.025312063340765856], [0.9331911606024584, 0.1020317462974476]], [[0.7363753354075124, 0.2949681378055543], [0.24600897364882424, 0.6337896034077553], [0.02631589839947035, 0.6238381378875923], [0.24484197392873264, 0.7662758738929001]], [[0.47962262971391645, 0.9907893156303651], [0.24787350828220212, 0.49183726465463584], [0.8006394859842053, 0.5863668067073431], [0.013331681687401398, 0.9803413348721481]], [[0.4879685156591077, 0.9417826435494013], [0.07708599240499237, 0.549582235420568], [0.3239629946362953, 0.9215647623164887], [0.6606570275580768, 0.9524301827465899]], [[0.46028470332822335, 0.23823500418533694], [0.15920288663389115, 0.27035514105589187], [0.8023483157172102, 0.6259485854913431], [0.7274970540357062, 0.7134091180642236]], [[0.56556666673366, 0.8016078648565748], [0.6265309636355272, 0.10783333549403984], [0.009584449243936755, 0.9326137476506454], [0.44997697630711253, 0.17977027718743477]], [[0.16559458654837722, 0.3673436796826669], [0.4692141267727967, 0.22723582657220032], [0.3526369809290636, 0.048026783366457604], [0.9309378912262976, 0.5880288938038535]], [[0.24252430507499667, 0.3307981171898292], [0.5218319170785176, 0.21284187340060867], [0.9894410567439215, 0.2552668374723398], [0.6377697779279203, 0.6413627252759228]], [[0.8160509491571718, 0.8015169301641276], [0.9625432712513654, 0.7020287138910535], [0.4103924113766071, 0.2699900839839877], [0.1756351204682488, 0.6408069680624049]], [[0.3787436878298035, 0.004993528433892558], [0.4491810065115318, 0.013635355205702249], [0.0010911389625284373, 0.5217870786018559], [0.5512177422113335, 0.2585491457441671]], [[0.7008994033462977, 0.6480461062945597], [0.0015638185071916721, 0.04179023407060678], [0.21938834706259625, 0.9767557264882347], [0.11997719123344652, 0.632892797312518]], [[0.4893460749304346, 0.8049780177077996], [0.6262595381768501, 0.5956020777472281], [0.2472751732635875, 0.7045101803731959], [0.9919724876949733, 0.04211196644553028]], [[0.5600347145290947, 0.5291415237872964], [0.9394504156319806, 0.7444597575435811], [0.7429897043595651, 0.9658398207101266], [0.6460331903092961, 0.6656541678106667]], [[0.8835955008287996, 0.9914712689875658], [0.4886631662652944, 0.33760388956007836], [0.08878435795838535, 0.681447578205732], [0.04296372085064182, 0.21407112405684092]], [[0.26476091310290506, 0.17924033528030447], [0.9331649299959408, 0.1785063227269078], [0.05865591719495877, 0.2077091685101098], [0.4454152609975456, 0.5773271466458322]], [[0.9927450215775556, 0.5741771264261694], [0.3411901155267568, 0.10030579834028375], [0.4078468657187573, 0.929006773813673], [0.10698509121098487, 0.21208744092179854]], [[0.3286179004318104, 0.2902850853489165], [0.5692508108435862, 0.36218776493431737], [0.714792345228494, 0.2640244226408942], [0.9688345040322753, 0.9625356627723166]], [[0.0294705856100399, 0.9110831841435272], [0.552117333285347, 0.28442383007222527], [0.4367762581434016, 0.9558685421010206], [0.2904455679268738, 0.818416004148417]], [[0.1514736516056322, 0.10772880971617727], [0.7317832252972536, 0.9510139665997723], [0.374004069244964, 0.195085032930978], [0.1875491607885693, 0.7667014726824691]], [[0.860441461427402, 0.5541791399341662], [0.664840464971058, 0.8098301374411685], [0.8285813508465243, 0.684616634053845], [0.4429530524350864, 0.8466392651057876]], [[0.95016240912839, 0.7262612441473736], [0.19715654762875234, 0.2469954600871881], [0.15102378827490115, 0.4679316946646419], [0.5742489839346053, 0.35501477534021664]], [[0.6174308345403683, 0.16525956244016748], [0.6540096551129218, 0.04673674478820122], [0.5570792641624519, 0.00809650419428054], [0.7790015722434663, 0.566704318651434]], [[0.8642570978291336, 0.5472829326093355], [0.5217191400858014, 0.36545075932969684], [0.41560443247598944, 0.743589497860849], [0.32321646452040786, 0.4908011969293723]], [[0.10252907187013505, 0.24126116589720614], [0.37384194855431185, 0.45288941616756395], [0.9843277710847971, 0.0918794613711379], [0.2915511874661042, 0.13719048886389107]], [[0.2340942105522016, 0.48326465739281543], [0.2840157417853918, 0.3064416464401304], [0.2895774069806739, 0.20540368339805626], [0.3199215308582456, 0.8653213462455401]], [[0.26112652761481825, 0.9029755252928758], [0.20924884275547384, 0.18135348392851414], [0.7819133447003668, 0.2868874281506516], [0.6837969144383357, 0.09135976122620793]], [[0.7500652771747238, 0.8883040831316631], [0.6253598664272737, 0.9406663231174931], [0.04848023831299819, 0.7591941877900503], [0.2569339881077626, 0.9999118179325934]], [[0.32667413259150113, 0.928002117181453], [0.3562219785765468, 0.27606572498905046], [0.2241482715202887, 0.48816593904899797], [0.5096000309676907, 0.7959469396445621]], [[0.6385290294459005, 0.18183279547326658], [0.39205679209258504, 0.5304407438453743], [0.039960774597965765, 0.5880586045749736], [0.6043478250189344, 0.2208169452794917]], [[0.40534684048901637, 0.5802334699127384], [0.08844009113902263, 0.6059474248922457], [0.07802824167503897, 0.847551354046895], [0.2087700047073039, 0.4191969882963391]], [[0.10747223468178146, 0.07600631380716971], [0.49667298148981553, 0.567007664639321], [0.14263269760637232, 0.8303815530258523], [0.4441363129529824, 0.8442680687322999]], [[0.04926697170308114, 0.8607445659401991], [0.38002429446773467, 0.8474709318763356], [0.8020003015009685, 0.1846896078808703], [0.7335158033049551, 0.6389750738521102]], [[0.028476915029554073, 0.6007831528469348], [0.7490265433141666, 0.6589327908204717], [0.45481183626338173, 0.9256197414063614], [0.6344489727692249, 0.7926371430860267]], [[0.5801229392848356, 0.7406461735580339], [0.4457989203770961, 0.31672787731333774], [0.5580777264295563, 0.5879289093259226], [0.49071964998103756, 0.533964056322544]], [[0.9597270847371303, 0.45372570076891305], [0.6005080366829967, 0.21269099089426458], [0.668283546406434, 0.9711277679967241], [0.8859752040834931, 0.36829138894119373]], [[0.8310457648979724, 0.8368390159678398], [0.17557778318413408, 0.9801155829176325], [0.46228854890588045, 0.7505253121552535], [0.9224396841401383, 0.8964136075745835]], [[0.8439997675180261, 0.11619732481982759], [0.8470660497658595, 0.6605137140234801], [0.35710026292597574, 0.18080348094192844], [0.046066614269221984, 0.5499337987875023]], [[0.04866655280288923, 0.08679531892011472], [0.4600032412468591, 0.3303214190273597], [0.883201409661803, 0.23832858844640525], [0.4012190291815956, 0.794117886687912]], [[0.9833159687876508, 0.906270140192793], [0.5455674152230723, 0.9132477444644178], [0.2799673374380022, 0.6940807545954016], [0.691181909328864, 0.980410710985298]], [[0.42266236449350614, 0.5931877129256606], [0.3550685328408001, 0.1332817636564987], [0.9719250144811056, 0.8489871031914865], [0.6718436583152352, 0.7289522954719623]], [[0.12679254808192142, 0.7532216527214756], [0.7282424834162009, 0.3701948914188916], [0.13311603925393656, 0.2505869206723089], [0.779701636088848, 0.03206641504479679]], [[0.01228444435552356, 0.7695976535296306], [0.4223064426245492, 0.36869742422778273], [0.4479986727259041, 0.1897452983073371], [0.12129367008849667, 0.36830291345068944]], [[0.7002952866346509, 0.3669293017754105], [0.1891973591552344, 0.8695634325760514], [0.3450122863176148, 0.015888860092680313], [0.42146101387118395, 0.6745648699359252]], [[0.374333642994097, 0.11546734690150962], [0.05907115676546215, 0.26926830985585004], [0.7643032716062998, 0.30954472251814824], [0.6040725694952218, 0.7722368396314233]], [[0.3142481736377921, 0.5348793282698332], [0.23837637268477907, 0.8507143270196806], [0.3682787756710003, 0.5588171191406547], [0.4348200105357154, 0.12620615122637835]], [[0.49309517044189, 0.002162726738427323], [0.384913154160341, 0.3536493949184193], [0.5846046518142515, 0.5589895465094763], [0.08513560364900097, 0.47855492427898205]], [[0.32828418559593164, 0.27642662983674005], [0.8669831469974272, 0.907683087692245], [0.7197004349887143, 0.7876122197212236], [0.6306834859660899, 0.35232349236419247]], [[0.27720359841611997, 0.06466400146927775], [0.2431454758119702, 0.591340426566796], [0.8773801694727058, 0.8097563959232587], [0.36945261469239554, 0.6568763414650804]], [[0.7788692598177881, 0.6947186238527802], [0.03469720590171499, 0.25656191971849096], [0.7614730310466393, 0.991570185490294], [0.8228829593923718, 0.3661641518218355]], [[0.31473528842732723, 0.3351131852372313], [0.31527651060632955, 0.5644625354738865], [0.46656834404292724, 0.11708231256574997], [0.19763406107929105, 0.15187291854822726]], [[0.2305609355911058, 0.14516397160754313], [0.1588611024515746, 0.6927303096339482], [0.93172239068855, 0.5130372338228162], [0.7525746636996112, 0.22334891037667026]], [[0.1252143799166845, 0.9275277853706163], [0.7334531254550112, 0.6041186611012715], [0.8952059382335543, 0.13802916535276488], [0.1352699156043461, 0.5832212486746654]], [[0.26378295120928075, 0.40949958434223865], [0.3049824645350634, 0.2651926560799899], [0.42881861094603824, 0.6908661435523064], [0.8898524698160984, 0.6990649905980877]], [[0.7206396548564451, 0.9354934270750875], [0.029351787378495198, 0.5256976551362873], [0.024899539182304697, 0.6160242092842226], [0.06258861615041378, 0.28195470263818534]], [[0.13698191852631636, 0.19545841414426157], [0.25840228256389464, 0.46115548222441216], [0.6734370503351779, 0.208985113366565], [0.2648728405159595, 0.48997952434086856]], [[0.12955382144521288, 0.6770223496346529], [0.3543516471258136, 0.01127584570868978], [0.5323109100389661, 0.7040247393544492], [0.677913409423929, 0.22448483753309367]], [[0.03281973642331937, 0.03799965849280096], [0.9760063645318747, 0.5703220923181775], [0.15997647347025823, 0.825206424312403], [0.216969299360118, 0.6036564107623449]], [[0.666288733058734, 0.22298604838968838], [0.92574459769269, 0.3121230044479322], [0.11104205100128339, 0.05322691305362903], [0.3596640042655693, 0.12868947254297347]], [[0.961379049175653, 0.005428718870326921], [0.5315667455033107, 0.5068469242756211], [0.001579430206328225, 0.4302077295415154], [0.41396626391762925, 0.21894283363263012]], [[0.24857957955088328, 0.0740741116464958], [0.43334244523799037, 0.3024863512092145], [0.8454696179099278, 0.36500165574464716], [0.5142330742186327, 0.11417221742909478]], [[0.5227568040058123, 0.15092838480215243], [0.318369909066466, 0.026719122784429117], [0.6385604282458767, 0.8231047520556711], [0.7292685502445266, 0.19123262116680995]], [[0.9210047660467198, 0.012117296700889901], [0.5757496078244181, 0.7968735851403346], [0.4588189491250586, 0.6041328312938222], [0.5594741185723676, 0.896981468307983]], [[0.3746016455718818, 0.4347320733162825], [0.9181982118712134, 0.2581004122057139], [0.3711713592865554, 0.7974721435563729], [0.7122446567893811, 0.4903371279306489]], [[0.1437734541139608, 0.02921667150691387], [0.27816316391868623, 0.15849923904808627], [0.971773274781841, 0.2541442637258342], [0.8319840427543559, 0.34120525675895097]], [[0.4457706303127983, 0.3675304792934736], [0.6553861101270229, 0.815296896649867], [0.7741490189502803, 0.3872846887408977], [0.5275162317617513, 0.7663884192851977]], [[0.8591076157758035, 0.2381998221002365], [0.361267402202185, 0.5944066871096075], [0.5262124259644264, 0.3145681610926335], [0.2628726794744304, 0.33038221224661624]], [[0.706234170428532, 0.9624770466097268], [0.710980886350075, 0.6738778808850692], [0.4247382964659199, 0.3508048671833015], [0.4468016188134316, 0.9528332663344246]], [[0.04862676399422905, 0.47116535730058673], [0.2477449119778885, 0.7846787201701064], [0.5971956424504999, 0.8251993161524888], [0.887190096134909, 0.8842156067595079]], [[0.924476129385732, 0.8774309742005272], [0.9664052607177334, 0.493668838053984], [0.49410756637593733, 0.3425169014503685], [0.6954614181281142, 0.6581465487404714]], [[0.7922333962611049, 0.7416498758080105], [0.8823438132800104, 0.2878849714044003], [0.05326627838260989, 0.8589427769819666], [0.8108410597808905, 0.30366350856112223]], [[0.31487426769854887, 0.8111702030528225], [0.13061935479602926, 0.9672420807283952], [0.34630365331132074, 0.3221032150328157], [0.9537976357183781, 0.18462221154439273]], [[0.7891387582495366, 0.9399538490198183], [0.42064123277178245, 0.17641294243955696], [0.2044876583616625, 0.4043844129468033], [0.22819278243601127, 0.33602883738773726]], [[0.37888918706770314, 0.4956189647563257], [0.16833500247556266, 0.04874193372317315], [0.7967402342118154, 0.15149553952269135], [0.3726697005638272, 0.20010202279306144]], [[0.9128886228874776, 0.12820104012091527], [0.5404191656417026, 0.8436934738712455], [0.6762749620857091, 0.8078187363465851], [0.19438246724277908, 0.3295872275368038]], [[0.8338219344344082, 0.8142788721755683], [0.05213627749594474, 0.8303184936514033], [0.4296523645267297, 0.9318749011866894], [0.7479811315753896, 0.7272736288161722]], [[0.10356497927862751, 0.6199548465912581], [0.3684611081400807, 0.4606513685994579], [0.8488770684683576, 0.639243958457279], [0.5260632432844689, 0.6886366321016567]], [[0.5875203614735685, 0.8697454715068269], [0.27748055987823117, 0.516901334594565], [0.005277096066931497, 0.25133270499236315], [0.034574344441803406, 0.6499123013578173]], [[0.8644954745172937, 0.06862514426963617], [0.08646841932679228, 0.4409758756518667], [0.6679707050936018, 0.7270303558751168], [0.39807532221370745, 0.7392609075793323]], [[0.8614145159284984, 0.005637036018946939], [0.22726128084311514, 0.8565405510225486], [0.04442547052405765, 0.5080147085989515], [0.6003006755807282, 0.5161059378693116]], [[0.5097903953940776, 0.8733100917931079], [0.13381865548729222, 0.625767197579222], [0.5645866177104077, 0.6547525219335791], [0.19853926818578593, 0.7722814457331243]], [[0.5497842376283723, 0.6919655534248939], [0.6815308036206713, 0.8145334303615677], [0.04789969749951928, 0.27358487132549303], [0.11793921754753423, 0.7419115363656291]], [[0.2040640594369153, 0.8165062489518624], [0.7094095764786805, 0.6847055705114322], [0.014637746211934144, 0.7684088858663441], [0.5251230945919313, 0.31151205193199727]], [[0.05974159911085819, 0.5854253730092698], [0.10779042793342475, 0.06332284556644763], [0.1877555081222284, 0.859969989561523], [0.22321085209309222, 0.4148784308345498]], [[0.8259437111866329, 0.20136561452172164], [0.5680811369399306, 0.06107761422492641], [0.3245005988989178, 0.7915739811249106], [0.9360599909025914, 0.08033175764123446]], [[0.1519563007551209, 0.4060291129753242], [0.29150789031426605, 0.3326230586493406], [0.15332545716624968, 0.8510603013904272], [0.5390539940884471, 0.4704697454077582]], [[0.4261687816237504, 0.8646542826720552], [0.18966864198984568, 0.32328384919120157], [0.584018566477606, 0.7670089793138177], [0.9558882923755526, 0.5505476075811488]], [[0.3269281357112457, 0.4055128580640355], [0.478461806932042, 0.8447009225539932], [0.894867116578531, 0.9279730573561003], [0.04663158542262669, 0.8332964587721475]], [[0.2566429731267307, 0.2354509179006199], [0.08191670582723942, 0.5046938393491238], [0.6540216715429996, 0.07115560980409819], [0.5472531247011648, 0.5389606858650035]], [[0.21347751220953215, 0.0885235231851702], [0.06368318949072693, 0.11838489971249377], [0.4008845517980717, 0.21824304117023985], [0.868628169535917, 0.2715081206298603]], [[0.378285152775508, 0.13965709981142815], [0.4277037897662944, 0.5557634675180213], [0.05251645592840681, 0.01524729145451087], [0.11493043149567528, 0.89446829602846]], [[0.26763774601452595, 0.5253319816281743], [0.4534632037591978, 0.678818810480374], [0.6237262317792525, 0.5888709855072826], [0.07833065428021835, 0.28090540835692945]], [[0.9198202343504364, 0.02325308564440498], [0.49037173572980963, 0.6464885970763615], [0.20081048191223805, 0.6783422441462073], [0.6977031360768338, 0.9583582061308589]], [[0.7587580463605581, 0.5636455922151807], [0.9896323382685634, 0.2779549718375707], [0.2953052417872164, 0.6806095570477002], [0.2467616182759752, 0.9338664299691035]], [[0.044688477498031176, 0.8345643148109941], [0.6358935904221468, 0.23926362438328375], [0.5730264904617467, 0.2267045081302247], [0.42616778858175464, 0.8652001456102043]], [[0.14450166760069316, 0.532557093614795], [0.8714403850321246, 0.7542642601366488], [0.2153652807478399, 0.20441539176802603], [0.7217859464435582, 0.1084409591494172]], [[0.6765948243492926, 0.17415125293459544], [0.39069555186348515, 0.44035620919532603], [0.4384188698410635, 0.7146639122969785], [0.8691097002374628, 0.924605764428443]], [[0.6610667360252063, 0.601170377688298], [0.04596093263522927, 0.9145890881737536], [0.44592875647696695, 0.05805868997184238], [0.26254905474189927, 0.8430609076867472]], [[0.9695089995400598, 0.28463719894448325], [0.6107358033940018, 0.6928325096325406], [0.266796127499513, 0.12369547049963558], [0.3382766444131726, 0.26948743970767974]], [[0.36960882768570036, 0.3514616282729178], [0.4251402673405441, 0.43575106594311863], [0.10959302558024797, 0.7892270011781811], [0.5736979321278527, 0.37773972344297746]], [[0.22355002191344564, 0.4287048021718287], [0.33749106081047964, 0.2789437715296973], [0.251285195703728, 0.5268815069517693], [0.5781711926353397, 0.31797954494999703]], [[0.2725578626760038, 0.6357683113807877], [0.7383387141794819, 0.032194675451674204], [0.851872929929824, 0.19013778220438438], [0.2899550478806663, 0.2792676040255019]], [[0.8008892921793817, 0.034749036564085456], [0.8987053634463227, 0.08557990549360295], [0.09559485269397183, 0.2312488496801387], [0.7925212622895923, 0.9187696830669704]], [[0.47823815943352666, 0.2850084360096484], [0.06207682231056211, 0.6467970858879457], [0.3547514850698057, 0.7617348844772316], [0.31808926379769986, 0.09644097356192272]], [[0.9263361485893724, 0.2392885556126686], [0.8469649502966338, 0.8407744202327839], [0.11363261943836234, 0.0881157963207716], [0.4561232976613512, 0.5897264971301386]], [[0.24207713060571812, 0.2925813293458014], [0.8751180883898874, 0.6527026409542785], [0.40164857340372706, 0.08831624230005775], [0.8777913669668174, 0.041844307498385636]], [[0.8601347811355097, 0.7198533337090979], [0.49992818061504296, 0.2487745118316711], [0.8745337549978437, 0.13762780095477423], [0.35484661047821586, 0.5588949819533662]], [[0.4092496936294352, 0.49472185514054934], [0.3141783874396137, 0.6632159313277354], [0.680220785792357, 0.39136134160564195], [0.5460306726862147, 0.12563317197962431]], [[0.8339881973552167, 0.3372166025834452], [0.23868032232241576, 0.18200373751815113], [0.9119791083759297, 0.3129753789605846], [0.7822967877536741, 0.023029416159649707]], [[0.022360605783310672, 0.4968601987673962], [0.31572307866501936, 0.649711282361265], [0.8960135947187906, 0.011916093327814292], [0.46303054305845903, 0.19312700683761108]], [[0.8164595418125143, 0.2960389640911577], [0.811825348967931, 0.9881137869513514], [0.6530820089325831, 0.7129129739584803], [0.665697563654642, 0.07327781695746527]], [[0.2907562899480719, 0.7669747166681119], [0.31880146990797664, 0.43463231857323303], [0.10251759986793374, 0.6412944417785935], [0.7286229785292313, 0.027767328221695697]], [[0.5381319457834013, 0.5028758029357205], [0.2907417455587681, 0.2014255737633055], [0.9017405512158303, 0.42815450923962683], [0.8181908148693685, 0.5222923816634291]], [[0.11457710136398636, 0.116924264795913], [0.8305121220086557, 0.7528675775223792], [0.06546088130225691, 0.8674832459181915], [0.9045365047560905, 0.38619570964012695]], [[0.722044216323068, 0.4194469731524886], [0.5255549827677408, 0.7185407042446896], [0.7904094903780534, 0.18217553870951453], [0.08319035554533016, 0.21522163124237603]], [[0.2547815329401265, 0.9568331770884893], [0.44503741530234586, 0.5591503302785944], [0.7317911456293451, 0.5740618127233161], [0.9822085504441733, 0.9189704522988317]], [[0.3189931051658521, 0.6621727360301183], [0.2297275978449812, 0.14306684001670855], [0.16261716764981926, 0.37234325259502254], [0.4363105876063458, 0.6107722326939989]], [[0.7934721954281259, 0.8705196349445989], [0.9814334969542977, 0.3265223977446138], [0.8765419676147307, 0.6558774619936457], [0.4168986817725161, 0.9302083362426912]], [[0.05305551347757964, 0.6324819045310173], [0.6232699410672258, 0.3118538869758357], [0.500341636723672, 0.7667717481551928], [0.04733676158029576, 0.3831349998994622]], [[0.08542625856539221, 0.10860001018863041], [0.18827808230092646, 0.9507809142071252], [0.6155569226493155, 0.8749392024863583], [0.3548579443669173, 0.8179365388386445]], [[0.891973316853645, 0.225508961039932], [0.7241722398936778, 0.5850683758743094], [0.14494048382205527, 0.606474332529643], [0.059236572339082416, 0.06059531505055882]], [[0.45367830325264924, 0.30211624458369946], [0.3405877417803743, 0.9339520795148865], [0.6484782264235135, 0.19696336261712521], [0.22545076700697875, 0.3374168757187489]], [[0.8299954421831547, 0.5391037817554618], [0.49943141315740003, 0.47737180203482577], [0.3369253823879681, 0.511317600233831], [0.8657535343242301, 0.7227573585106957]], [[0.019480433859432433, 0.3740482629368923], [0.4301263469111475, 0.5855416467695331], [0.7945867573063883, 0.8828476926890768], [0.5825477486215476, 0.8320779725666754]], [[0.38835331017704455, 0.6803293855331607], [0.32993121734334063, 0.163843944778286], [0.3844367010668207, 0.967931300487759], [0.20683663604890712, 0.05896757001698716]], [[0.8050978484203354, 0.5362968539548023], [0.9980869119912148, 0.46272838607692357], [0.0729789538054687, 0.5261166543625454], [0.6403895509900978, 0.34778599254404763]], [[0.09026464234335274, 0.08710561258407379], [0.6957425686843446, 0.25130016068629757], [0.7611113663330354, 0.1442739782127329], [0.3836375642409793, 0.16298168574024818]], [[0.2027748353797405, 0.27447373046329204], [0.41202227739786945, 0.12736692197040522], [0.45430575812512, 0.9902150396677737], [0.5354734911757186, 0.5950326926967103]], [[0.22530652644711846, 0.44428968351248643], [0.3084577314572513, 0.8358126118997093], [0.1358296896039396, 0.9957160293880718], [0.606297089216303, 0.424775006378882]], [[0.4025319697177331, 0.2603755909622224], [0.5053610041806368, 0.3453423230178351], [0.3637726156436486, 0.9779900975643995], [0.8470536396123107, 0.9602478912290557]], [[0.31599546991038086, 0.6643326063434325], [0.5415127774186563, 0.060737379253640755], [0.02549564979862884, 0.28015267869521776], [0.3362498052346985, 0.9149494806782091]], [[0.2073096315845967, 0.970779853750198], [0.6504571235590784, 0.9015136346455479], [0.12281338671183184, 0.4872888794366762], [0.8410647875438579, 0.45934230359175054]], [[0.6978708928633008, 0.9016220947075534], [0.2883109483629588, 0.8997088763838463], [0.6202929399312463, 0.9150700487943149], [0.43855867562057294, 0.4356501585944287]], [[0.5614468993128111, 0.09310083470931008], [0.9661664824552323, 0.6677118939593623], [0.11167490722417883, 0.4052140776424328], [0.9950485994250975, 0.29121843761061716]], [[0.128035736298592, 0.9161124899477103], [0.9734643225341663, 0.33575671125178574], [0.6747468191169914, 0.5210388195524717], [0.9971437614108681, 0.1723243859765391]], [[0.4353455450038506, 0.1608609231573933], [0.8823669459596963, 0.9155564719242294], [0.258448110090578, 0.24123669087563615], [0.37603063367840495, 0.8856448225355189]], [[0.33365976613821013, 0.008126892020173804], [0.7760719033259221, 0.7899140350092533], [0.5816970032664721, 0.24878368558729624], [0.5459305079279372, 0.6474850614707894]], [[0.6186273801125179, 0.27094886378327565], [0.07232745655575945, 0.10780812129307815], [0.5851482059170771, 0.507744452957964], [0.4632803110249497, 0.08036633151789085]], [[0.33858513318873573, 0.2612647172527598], [0.26376081697496323, 0.49760759947218935], [0.37420386022389707, 0.896389358328475], [0.513615470108747, 0.29275647879884603]], [[0.24868403722103405, 0.509414295610275], [0.11086908915452653, 0.6805951690367903], [0.566234166292449, 0.07435288472506174], [0.5961681070070343, 0.2987141689726782]], [[0.27201766274611683, 0.806994585958262], [0.7024008567564877, 0.5304068283965799], [0.11752513824874045, 0.6143200181287073], [0.2961022006678048, 0.5637769650855607]], [[0.5520241410308366, 0.6949397572045757], [0.5341152353805085, 0.6086180751007881], [0.3629836176967113, 0.11902342884598327], [0.33308389968198515, 0.5579229357366107]], [[0.19622002644078462, 0.05967765005015224], [0.35082441621513616, 0.545438781914758], [0.858234624648309, 0.04326178119187829], [0.8043030396952514, 0.6104123285338905]], [[0.12402451359745548, 0.7034526121732041], [0.32267084705574267, 0.8142376252059743], [0.057143567868011114, 0.6208890875777279], [0.42151460608548463, 0.575334905050455]], [[0.45396920958329656, 0.607690662812835], [0.42634424011862393, 0.31688238325215623], [0.6787373907467877, 0.0033982663931027], [0.7983135226454905, 0.946132797225243]], [[0.15596780597387372, 0.22881146027211863], [0.5592060661857763, 0.4804136815069877], [0.23604800938362402, 0.891493107398271], [0.09045932961361525, 0.8002710269835824]], [[0.7662725088036066, 0.3746885630762129], [0.12312390790445638, 0.38140571205847784], [0.9192968913752114, 0.9407672623955498], [0.7948730644622894, 0.9544503692261014]], [[0.6727331597579674, 0.37745791433693876], [0.0627749909270715, 0.8365373005811431], [0.510676802950978, 0.39128919461676814], [0.5391434158496197, 0.11327021647895086]], [[0.7306350581736127, 0.6002072435616331], [0.39405609593524005, 0.8226721855557448], [0.8312833657394413, 0.4279301851813174], [0.3857161022603518, 0.299310425076023]], [[0.9771036653898456, 0.3944913194349048], [0.26829286269926556, 0.7727163290581462], [0.8940962823523646, 0.2005310022617709], [0.6905124479602338, 0.8038619496604572]], [[0.8977579000496186, 0.7086116281805979], [0.491735438176074, 0.7765888692841256], [0.8651771428502416, 0.39172491719462954], [0.22295907702686812, 0.44092035303785027]], [[0.19302814292310566, 0.8277619143019511], [0.263510111799645, 0.3117462344936821], [0.5950497643003165, 0.28473361167342126], [0.9575322868947642, 0.4861562271278276]], [[0.12028842027029618, 0.9877118954242737], [0.6823385596531448, 0.687240039559633], [0.4274727154722183, 0.7270952964535337], [0.9967172610309958, 0.19309838524247547]], [[0.9828624048131165, 0.37038769982640096], [0.38061700282507915, 0.3685640382269453], [0.2783201491223587, 0.1628347186596908], [0.773607679938545, 0.9430744638455155]], [[0.9780729552970255, 0.22478538144979143], [0.09441695148736606, 0.12943539001062287], [0.606824279690477, 0.28681642922169004], [0.2623177522324496, 0.40211097592548295]], [[0.47319242932202166, 0.25245812057334605], [0.4294304347483956, 0.4133353390227409], [0.9646375461947343, 0.5020322516509527], [0.29302258470677334, 0.6336199047363875]], [[0.4544514235770547, 0.8584009814188375], [0.9263968692473684, 0.27550490923782034], [0.73224963673697, 0.23037391028756038], [0.5203368007915369, 0.5887988729375602]], [[0.8695156578122496, 0.9850317249764331], [0.26887216362833255, 0.5294865741434053], [0.9517818792519698, 0.4712472904211603], [0.1194898625054086, 0.676898879171448]], [[0.123499500728248, 0.758853307870387], [0.3085816579935422, 0.3234318153335767], [0.5909716123937053, 0.09688853030538946], [0.58486903384693, 0.6718138390752831]], [[0.22866054743860265, 0.42042630344095844], [0.6577842983632562, 0.6192153470923317], [0.864127946999224, 0.7762915981253086], [0.43712630223253346, 0.03588359777782146]], [[0.4040676547682508, 0.8391464292720672], [0.5280826380943466, 0.6131358959098568], [0.6142628964780419, 0.9811084757735856], [0.015916100055784477, 0.5077661434658041]], [[0.19897262066340393, 0.9942195850611469], [0.20372491159252115, 0.017783479063553043], [0.9355567853305211, 0.06776147048799552], [0.7898282251772102, 0.183535024314896]], [[0.6198602542117663, 0.9853238521252127], [0.23602299554356787, 0.4764566271403916], [0.07080379191996533, 0.948097334268441], [0.4601188416790508, 0.9998132286811833]], [[0.7419768426959724, 0.39539431787670776], [0.10350104316648268, 0.1888002385939307], [0.7053412520112478, 0.2149352165855366], [0.4513171121928171, 0.5504300985893653]], [[0.6233852947318013, 0.4056548957322694], [0.013914734567630038, 0.6075007021571877], [0.7194350602000051, 0.6116072552733628], [0.8303749712213618, 0.001651551994042877]], [[0.33701223570654615, 0.5313536963643158], [0.5505259038042315, 0.9904382538603071], [0.2470796250541426, 0.2522090954905004], [0.9539401945156877, 0.6838412453452624]], [[0.03562484988813519, 0.5603517645769448], [0.29975639666069376, 0.4279933947601866], [0.05873917121330374, 0.9567207864997687], [0.48110415262317596, 0.2512464916550379]], [[0.39948932682632354, 0.1648625370693274], [0.037107991291235876, 0.07131954882598868], [0.3091477666663658, 0.7746950826976652], [0.1204933008300979, 0.8957401312477515]], [[0.6910270132109456, 0.98464815139445], [0.09346542461979346, 0.48770237080860535], [0.03656521661655565, 0.017836932087390678], [0.851776732628218, 0.7901291620462183]], [[0.7852322145109499, 0.9468258045350758], [0.47061757570179563, 0.9678534669747103], [0.1284668239850295, 0.5443589542519842], [0.8502155138074482, 0.4010960938426994]], [[0.3378260114430791, 0.6026157832896334], [0.07070534657365257, 0.05874571248795257], [0.5383198094390651, 0.5866018395366038], [0.1442232302557518, 0.12392314951894001]], [[0.4775401865702188, 0.05951171021371415], [0.14788546825414883, 0.6485037413070683], [0.2415738630511589, 0.6927389609711172], [0.25140284280240666, 0.8649927186843239]], [[0.92422656581144, 0.3936438619865956], [0.8822615998731443, 0.8176347346431343], [0.6752490855062141, 0.39868950467368447], [0.475303671205764, 0.9935092516151817]], [[0.12564375853076892, 0.621790401673199], [0.10871637379907317, 0.42685246680328415], [0.0724044937913948, 0.05759526763810563], [0.909562590725414, 0.3552090885278897]], [[0.16354366420341548, 0.642656113101825], [0.5321700004887213, 0.5725771918909394], [0.20207086516851314, 0.27293406987154234], [0.14787734958956267, 0.40271092959475663]], [[0.7045018644679535, 0.40917216877937845], [0.6802655715623759, 0.9220342005004342], [0.7110639201237497, 0.3036418852826298], [0.1148776355676785, 0.47786736039411193]], [[0.5463021034282484, 0.48287321164625285], [0.13994405192379322, 0.6480664856796424], [0.6720328978802459, 0.8541231597430464], [0.31250123411122444, 0.6960619760366075]], [[0.6269683308946762, 0.21403172157892947], [0.18068431178704492, 0.5621584045908684], [0.861913454622984, 0.3907792896571963], [0.09842378844764066, 0.06661725601725133]], [[0.8562493711758858, 0.1785543734391305], [0.2057519274876347, 0.03555459581399345], [0.39967528308388445, 0.5995647121021118], [0.4016092410600621, 0.21602622843311992]], [[0.7382898628832779, 0.8448571468466065], [0.9387304654435161, 0.9058910937152785], [0.013464297457519647, 0.5998074820628829], [0.8635159084771439, 0.9017634085578996]], [[0.36721433333209996, 0.518375609160862], [0.9635761510512247, 0.6720846217353255], [0.7708525808594675, 0.9522428018218754], [0.45199212084895557, 0.451432507573888]], [[0.9563445296554446, 0.8893075053069117], [0.014370123518290367, 0.8607049138166911], [0.5873959702127143, 0.2932647973753474], [0.45648020304095427, 0.15655068682858553]], [[0.6882561317634972, 0.12328509832172618], [0.9061007657877395, 0.3995606755338925], [0.32599069649551404, 0.2297670313617276], [0.8004174975066526, 0.3236144044240906]], [[0.9731024586657079, 0.9411108562954209], [0.37756607135697107, 0.8307100698102508], [0.6986346335702219, 0.78539728285634], [0.16045079902295156, 0.30157093624964293]], [[0.8453774052955303, 0.45458587050966726], [0.48415963843591203, 0.908170911691585], [0.07371513829315224, 0.7060153648704238], [0.5572193571738566, 0.3993519125460333]], [[0.78189438940573, 0.26185318800167734], [0.7740038537013967, 0.35910343328845007], [0.9024621837749471, 0.6025220915874501], [0.5803577265688854, 0.27765570692494534]], [[0.9281701609970806, 0.12264769239223972], [0.1815084841095913, 0.026254994668767906], [0.4693463131799145, 0.267877021064427], [0.3398714803767028, 0.39193512454440327]], [[0.38159406942368024, 0.8878622270539377], [0.6072651000555712, 0.4292030310412782], [0.2690853690452356, 0.8487075760660736], [0.7866090998224968, 0.8962449904437875]], [[0.9421545430805859, 0.13134601484719877], [0.9815583064608834, 0.13337586255779266], [0.29022976773468645, 0.5472411605243365], [0.32139706199098816, 0.27751250852294707]], [[0.18429426093717305, 0.0732148331625363], [0.7688657604307787, 0.23061128995591063], [0.3458932950605711, 0.4808877480782312], [0.13809639374753613, 0.7708259714914757]], [[0.716230428369422, 0.014827942981138764], [0.9537379233628825, 0.6491924512168095], [0.996614191860008, 0.12228443639989084], [0.7904308788221075, 0.9239843598191683]], [[0.16603425359624668, 0.9767366328839081], [0.149477894004314, 0.8610338793678839], [0.2791292490740297, 0.9759920141332248], [0.5926011827820236, 0.809746211853696]], [[0.26263703953102024, 0.44588917377089554], [0.9635577383471913, 0.05296307776017306], [0.53849827733084, 0.868102880411844], [0.8758068237358688, 0.9961490625947942]], [[0.7540123252571738, 0.40614519099635493], [0.9744979327249608, 0.68539027054063], [0.6583441264287995, 0.9712608489546967], [0.7102198937809907, 0.2480533748406183]], [[0.5839540023946953, 0.08335426931840206], [0.20979711104744703, 0.78170454670117], [0.644028140319506, 0.5630570584877167], [0.10284201418120142, 0.97519758341646]], [[0.06536436882208985, 0.5714400774777699], [0.20236417317283162, 0.06263201172079291], [0.18705790520974663, 0.4957177994742745], [0.708776490496786, 0.07955243515178045]], [[0.13679002600099477, 0.8468725866126278], [0.9281147000736144, 0.09048977780487122], [0.9313677801804412, 0.8229028459106582], [0.2967669096063221, 0.008951369354056604]], [[0.6819863226471516, 0.38400572757268703], [0.12224960657236661, 0.2645197779202013], [0.6474769993503852, 0.5163795941820848], [0.08169069935836648, 0.9110742829302475]], [[0.10917471423828107, 0.12347411141137576], [0.300042031390758, 0.26628612648032435], [0.6961701216639848, 0.27725053076570216], [0.24791505606719677, 0.7221110788500158]], [[0.9763526343985794, 0.014522907364221571], [0.9428805436996759, 0.23995815340268267], [0.3655932754927256, 0.5235156428864933], [0.9242025830762116, 0.22655505927621677]], [[0.22268784688443666, 0.7291873492098371], [0.7588476910462026, 0.8752562810223302], [0.7681809751488804, 0.025028257170913837], [0.40200009733275543, 0.9535999047874143]], [[0.5107191462345281, 0.9985131878727493], [0.4543403920248904, 0.26204332367747174], [0.3589424944694549, 0.2841935153568007], [0.08473595605572615, 0.9437310763317783]], [[0.17693155873893263, 0.47727987018183227], [0.4400644175876802, 0.23896557757688153], [0.20096536739149928, 0.7326459979805383], [0.5751130951409907, 0.13518282140444893]], [[0.796714971744644, 0.9510358238741761], [0.9625240587417485, 0.181859842382471], [0.5194702904389096, 0.04360596095957725], [0.2752199995667195, 0.8210555293213839]], [[0.5744425098902027, 0.4671402348044702], [0.4355615570488717, 0.42106929696834294], [0.5633146899154254, 0.6004916320747387], [0.4023785182885652, 0.8102536356212945]], [[0.47689142708519805, 0.5737308098760672], [0.41651250282287067, 0.8611047658094533], [0.690368028726039, 0.9301578586584945], [0.4934535341488073, 0.38394983621323653]], [[0.6284623654764687, 0.24623599151966502], [0.6591026395324104, 0.17283420007062278], [0.33741581324473013, 0.7305327418196285], [0.45197699193574836, 0.34791356076192925]], [[0.28320337966638387, 0.2895459929469393], [0.23157543680212855, 0.08242021389131482], [0.07871857006756966, 0.5540519131011714], [0.1482436303334933, 0.767126638872159]], [[0.804355594366386, 0.792928053062988], [0.19963533401804812, 0.8139371451983191], [0.6865559966621412, 0.7636156024937445], [0.9168410677563942, 0.8494570945727207]], [[0.6816880436776378, 0.424167957882585], [0.015492105192085215, 0.13017287429910251], [0.6823499812086767, 0.9237930513509344], [0.18693574924655965, 0.054854606139191464]], [[0.9040106753514229, 0.9653256771729187], [0.8357457492223958, 0.497951676975947], [0.8939899191548253, 0.6475546492356667], [0.9231274722642204, 0.6761403395533433]], [[0.45586369272323246, 0.9401852545587446], [0.29164919246577725, 0.07459680225685472], [0.513080836246809, 0.9740701323708414], [0.6482386729658844, 0.6926374524843631]], [[0.8367688524561764, 0.31105263960952956], [0.5542042327382322, 0.35851719897007983], [0.6487991872515817, 0.5812370249759962], [0.5842109517835941, 0.5447724447821826]], [[0.6350012243830444, 0.04625174443719504], [0.39946557809967087, 0.7815584914660635], [0.23802983786201548, 0.5876794584684405], [0.8003741595886988, 0.19205640427871495]], [[0.10236758875068319, 0.04810039189498061], [0.26925169017878015, 0.723224275433411], [0.9518541291904047, 0.2518526490838936], [0.49534234834376834, 0.23850191507292196]], [[0.4645521699388362, 0.6072891700575783], [0.09266409017616739, 0.8464446845577107], [0.03613392574760821, 0.15119120051612722], [0.5721486526449344, 0.7813756093762941]], [[0.7786187263520322, 0.9131307906336981], [0.28576572375003506, 0.0909215026734278], [0.9226991869954798, 0.5554439621044195], [0.2135184253073522, 0.0974870480168255]], [[0.5137828732302642, 0.34929800237809117], [0.28067537761356487, 0.1816865779062744], [0.7266086924206662, 0.40076810641704863], [0.327239773899098, 0.42996907045231936]], [[0.21676991449903793, 0.6968862731176336], [0.27415904844236705, 0.9019674774049757], [0.653303427073876, 0.5932436753250069], [0.7558159520347214, 0.9635468014604596]], [[0.5851814523557222, 0.8137440978701083], [0.15523421826207762, 0.004290026397236413], [0.32859569909145514, 0.7102887815829009], [0.6955026152061637, 0.010142567080969389]], [[0.4518950171544759, 0.5443579026836225], [0.8617449695452867, 0.3733981294859958], [0.40084808946309025, 0.6621522400638764], [0.1450515062208535, 0.0483210059800232]], [[0.2658250273111582, 0.5622600558045795], [0.06478752781101382, 0.3893509931421154], [0.8616323941147964, 0.7967236307170606], [0.273654426023049, 0.6361954157946239]], [[0.7113726151163979, 0.5044378313865853], [0.9443124715028355, 0.08335671903179298], [0.9842223624138814, 0.5068904715286138], [0.3101421209791134, 0.6528012440153117]], [[0.5401060225495543, 0.3080933194455876], [0.758713781023268, 0.04725755686629374], [0.6474613749355159, 0.43806884941375834], [0.938295862762886, 0.5861169713645794]], [[0.7897264289028336, 0.36148056035724463], [0.7491308526471745, 0.9908517643780007], [0.7289482245826941, 0.8874969622757601], [0.43836097849454003, 0.21434745457868065]], [[0.4647164591810501, 0.41346505389601096], [0.08675799234532944, 0.9777952245847115], [0.7145831390550746, 0.9257509294702984], [0.060331818929100556, 0.46872151122346195]], [[0.4209236819443557, 0.692319068980739], [0.9392648178805735, 0.9623297928981723], [0.7713503388596167, 0.1368108825955764], [0.2286915324829759, 0.3334215643109756]], [[0.361259631681248, 0.5050238816513863], [0.5714959761539348, 0.4103163238213341], [0.6874912832664036, 0.3585475017274359], [0.46799709751377094, 0.10528820816539886]], [[0.6631900036470894, 0.11171858033541093], [0.24585432751350877, 0.7226844218538034], [0.6259889869832449, 0.7157319644068089], [0.07422269965853423, 0.16839965108185673]], [[0.5920441606942598, 0.2909690359793402], [0.9138631443833868, 0.16761273217978157], [0.23755122420314878, 0.19433600969231657], [0.05359723202618483, 0.8158462134678408]], [[0.9613580934789923, 0.9015815237142909], [0.12712359784182514, 0.798083852156825], [0.41510030300760825, 0.3535540316626099], [0.9180082793137114, 0.14086016304202076]], [[0.6878179373237135, 0.7948256657481958], [0.87222820333921, 0.6555675128353794], [0.26854121302541, 0.19708448774010767], [0.7617830259221969, 0.5926346818285267]], [[0.15341983325612274, 0.9596116855183643], [0.6358644226318781, 0.6419267626290943], [0.12450757345541197, 0.7566462905579985], [0.3318704641384499, 0.8057498928776693]], [[0.41235806318328827, 0.46917706462974185], [0.09452028213071395, 0.11482919219682064], [0.9666232663708622, 0.9191785248998511], [0.27901443928656344, 0.3196723360163437]], [[0.5353037575054586, 0.8667383787933886], [0.1914389983549769, 0.31395918764193786], [0.26637228250874256, 0.007815972326366771], [0.020682021912967752, 0.7801005301842184]], [[0.9519532907597748, 0.28511931433575133], [0.2274903942453289, 0.7763592682954411], [0.8774576894373844, 0.5636902477706072], [0.6637840570253305, 0.5866147984580791]], [[0.40258317465792914, 0.49413525851583795], [0.8288084692338801, 0.32392090836909104], [0.31793206065508905, 0.933735920874006], [0.7867945793038863, 0.9792529774706363]], [[0.3773364358308089, 0.6913132873501162], [0.26899443766692965, 0.19229099590547227], [0.735189306202255, 0.4428310355481563], [0.6363399059960217, 0.7876366681361343]], [[0.2866234526734528, 0.9052691660152349], [0.9483057510897853, 0.9048896127144437], [0.1377313316076868, 0.3258962011630583], [0.11480877664564293, 0.7592171577516886]], [[0.8382060955527959, 0.14028983794270244], [0.3993205473830461, 0.4016780536730389], [0.1552261483852343, 0.9240348388921445], [0.0499163366437696, 0.9479245849875695]], [[0.15682015863142817, 0.9649876304183335], [0.6389770616268415, 0.7687772963661473], [0.11392675486291637, 0.25781874373834013], [0.42175951033005166, 0.4168731892273111]], [[0.1779019190653418, 0.2411259299820212], [0.9616660666384458, 0.27827401356611736], [0.8800642680497388, 0.4389182754947121], [0.15178378137840587, 0.2020753930945408]], [[0.9078901871962347, 0.37000220713951937], [0.4530227715407317, 0.3534398276404557], [0.4735953421589164, 0.3378146017000795], [0.11866172007602083, 0.858519780932387]], [[0.6515324609976463, 0.8853719515342794], [0.7174435695461706, 0.3332116677397682], [0.7739917466603955, 0.999770378107429], [0.9369885312203228, 0.7308601695939414]], [[0.2721526216446758, 0.7973699446861081], [0.6292751432626912, 0.028281091443261075], [0.04872059252156735, 0.5832958453072284], [0.06621155621075003, 0.23291459608814602]], [[0.23056805242055078, 0.12249082266155764], [0.49158675218972947, 0.7861686114893065], [0.7789868107772235, 0.5106313100467849], [0.19547736438826158, 0.15919438269563324]], [[0.5781141294293893, 0.38635099750128044], [0.3397782356106662, 0.11749375902589587], [0.2583343946382821, 0.6230844181614292], [0.8767045599449453, 0.18537668631105875]], [[0.6227572182973778, 0.18401323779068823], [0.3821665860416956, 0.2655982791478473], [0.09114324934508267, 0.3506785998832599], [0.8766859190403986, 0.799165535793085]], [[0.9460771896901773, 0.07951967779792546], [0.11185359714413856, 0.04739723656114159], [0.08027122087430494, 0.9260212760854989], [0.6608462196412904, 0.025117406718662694]], [[0.9594631373725194, 0.21274781683684496], [0.9904587190812282, 0.17363381679111967], [0.9567106857385883, 0.5089430699913051], [0.6600713590194549, 0.9935015513148042]], [[0.37549363891755083, 0.22530546193134904], [0.26342767801392, 0.702184910773634], [0.5981677259405647, 0.8031718511759037], [0.9767668998786789, 0.5276550103522705]], [[0.7507166523440906, 0.6085843027447065], [0.8672881469944468, 0.7687660544524308], [0.8558276705011244, 0.2700360459996445], [0.12098880711978843, 0.12243306505841589]], [[0.3351279783122282, 0.24161912171663202], [0.4069721057767175, 0.21019449071712648], [0.33004201882156103, 0.635431891066888], [0.062158972209772734, 0.2770014057266448]], [[0.30138860002755063, 0.9874726930667792], [0.21548122673747216, 0.5738298932807507], [0.2495290620362688, 0.9650431964938809], [0.004886090672764243, 0.7191499253233792]], [[0.08219415556766496, 0.8588496056727108], [0.7295707862598911, 0.07111405758000344], [0.527914859136449, 0.6693466832943503], [0.308727782785592, 0.6386092059130607]], [[0.03885299179860213, 0.9132317113543159], [0.37987081789398547, 0.16216132167702801], [0.9003775321054538, 0.8053078563792824], [0.9302110241555076, 0.4075697842867728]], [[0.6951149838541969, 0.1306953488435295], [0.005358963574079723, 0.7488285279557273], [0.020976529959242485, 0.11306746795097877], [0.4729831352789484, 0.9285775935169558]], [[0.5705633693266662, 0.7030820928322208], [0.6454018936059237, 0.9050665950466376], [0.7193453290469574, 0.5371408727149467], [0.29470267019924457, 0.484006161357487]], [[0.5926845493673012, 0.5282588839952629], [0.10869093875706026, 0.8510762741227781], [0.9931024929650583, 0.9314343459620205], [0.5324973022131151, 0.4355387219165979]], [[0.4284296099007915, 0.7438578422843185], [0.29988726048932157, 0.13230689615352986], [0.3925353138786415, 0.1469771876879159], [0.22802063003517847, 0.1798396700108188]], [[0.9577388792984858, 0.24600560135560257], [0.22272163865185413, 0.5379760340926043], [0.29222111802847184, 0.8517875909260244], [0.8933355635515727, 0.2786667056843517]], [[0.4655194304812629, 0.7815520647018921], [0.523678120241249, 0.5289344558333943], [0.5619226457174051, 0.45834850884987155], [0.008320183367112932, 0.7253924536710377]], [[0.369890212290764, 0.035749760556497034], [0.9345640474512208, 0.05147470055185133], [0.40792365708666745, 0.2733370900788138], [0.23307695902655268, 0.7461364768759412]], [[0.766136215183232, 0.41179005744299935], [0.9934843382337633, 0.30549367807407446], [0.2721951037038831, 0.21800671122165316], [0.6105811494239758, 0.38690184470904077]]];
+const el=id=>document.getElementById(id);
+const kit={text,line,dot,box,path,svg,B,T,O,D,F,R};
+const narrow=matchMedia('screen and (max-width:650px)');
+function ledger(){
+ el('ledger').innerHTML=trajectoryPanel(kit,true,narrow.matches);
+}
+ledger();narrow.addEventListener('change',ledger);
+clockView(el('clock'),true);
+function connect(id,draw){
+ const node=el(id),input=node.querySelector('input,select');
+ const render=()=>{
+   const output=node.querySelector('output');
+   if(output)output.textContent=input.value+(id==='posterior'?'':'%');
+   const [image,caption]=draw(input,node);
+   node.querySelector('.chart').innerHTML=image;
+   node.querySelector('.note').innerHTML=caption;
+ };
+ node.oninput=render;render();narrow.addEventListener('change',render);
+}
+connect('probability',input=>{
+ const a=+input.value/100,rows=queueDiagram(3,3,[a,a,a,0,0,0],4);
+ const X=(t,k)=>47+49*(t-k/4),Y=k=>204-40*k;
+ const dx=narrow.matches?0:378,dy=narrow.matches?259:0;
+ let g=text(30,22,'Time–space diagram',D,16,'start',600);
+ for(let k=0;k<=4;k++){
+   g+=line(47,Y(k),341,Y(k))+text(31,Y(k)+5,k,F,15,'end');
+ }
+ for(const row of rows){
+   const t=row.t;
+   g+=box(X(t-1,0)+1,211,47,5,t<=3?R:T)+text(X(t,0),236,t,F,14);
+   for(let k=1;k<=4;k++){
+    const v=row.enter[k]+row.exit[k],w=row.wait[k];
+    if(v)g+=line(X(t,k),Y(k),X(t,k-1),Y(k-1),B,5,'opacity="'+v+'"');
+    if(w)g+=line(X(t,k),Y(k),X(t+1,k),Y(k),T,5,'opacity="'+w+'"');
+   }
+ }
+ g+=text(dx+16,dy+22,'Queue size after each step',D,16,'start',600);
+ for(let k=0;k<=3;k++){
+   const y=dy+181-k*40;
+   g+=text(dx+36,y+5,k,D,15);
+   rows.forEach((r,i)=>{
+     const x=dx+72+i*52,p=r.total[k]||0;
+     g+=box(x-25,y-19,50,38,B,2,.05+.93*p);
+     if(i===2&&k>=2)g+=line(x-22,y+16,x+22,y+16,O,3);
+     g+=text(x,y+5,a===.5?(8*p)+'/8':fx(p,2),p>.56?'white':D,14);
+     if(!k)g+=text(x,dy+236,i+1,D,14);
+   });
+ }
+ const p=rows[2].total;
+ return [svg(dx+370,dy+250,g,'Waiting in cell two versus an exact queue size of two'), 'Blue segments represent motion. Teal marks waiting. At step 3 the chance of waiting in cell 2 is <b>'+percent((p[2]||0)+(p[3]||0),2)+'</b>. The two underlined entries are '+percent(p[2]||0,2)+' and '+percent(p[3]||0,2)+'.'];
+});
+connect('residual',input=>{
+ const a=input.value/100,rows=uniformCycles(a);
+ let g='';
+ for(let j=0;j<2;j++){
+   const x=54+j*232;
+   g+=text(x+105,23,['Internal transfer Y','Departure B'][j],D,16,'middle',600);
+   for(let i=0;i<=2;i++)g+=line(x,146-i*50,x+206,146-i*50)+text(x-4,151-50*i,(50*i)+'%',F,12,'end');
+   rows.slice(8).forEach((r,i)=>{
+     const h=100*(j?r.b:r.y);
+     g+=box(x+26*i,146-h,21,h,j?B:T,1)+box(x+26*i,150,21,4,r.g?T:R)+text(x+26*i+10,172,i+9,D,12);
+   });
+ }
+ return [svg(510,184,g,'Second cycle transfer and exit probabilities'), 'Step 9 is red. Transfer probability is '+percent(rows[8].y,2)+' and exit probability is 0%. At step 13 the probabilities are '+percent(rows[12].y,2)+' and '+percent(rows[12].b,2)+'. Demand / capacity = '+fx(2*a)+'.'];
+});
+connect('bayes',select=>{
+ const j=select.selectedIndex,prior=[25/81,40/81,16/81];
+ const p=j?prior.map((_,i)=>Number(i===j-1)):[prior[0]+prior[1]*5/9,prior[1]*4/9+prior[2]*5/9,prior[2]*4/9];
+ const likelihood=j?.1*prior[j-1]:.9;
+ let g='';
+ for(let i=0;i<3;i++){
+  const x=103+153*i;
+  g+=box(x-32,161-prior[i]*124,31,124*prior[i],B,2)+box(x+2,161-p[i]*124,31,124*p[i],T,2);
+  g+=text(x+17,152-p[i]*124,percent(p[i]),T,14)+text(x,184,i+' waiting',D,15);
+ }
+ return [svg(510,198,g,'Queue before and after step five'), 'Blue shows the end of step 4. Teal shows the updated end of step 5 after service. Probability of this report given the past is <b>'+percent(likelihood,2)+'</b>. The updated mean is '+fx(mean(p),3)+' vehicles.'];
+});
+const estimation=arrivalExperiment();
+connect('posterior',(input,node)=>{
+ const n=+input.value,position=node.querySelector('input[type=checkbox]').checked;
+ const obs=estimation.generate(draws,n,.5,.2).map(r=>r.reports);
+ const h=estimation.summarize(obs),result=estimation.estimate(h,position);
+ let g='';
+ result.heat.forEach((v,i)=>{const x=Math.floor(i/49),y=i%49;g+=box(67+6*x,15+(48-y)*6,6.1,6.1,B,0,.04+.96*v/255)});
+ for(let i=0;i<=5;i++){
+  g+=text(64+60*i,328,i/5,F,13)+text(55,314-60*i,i/5,F,13,'end');
+ }
+ g+=text(211,352,'Arrival probability a',D,14)+text(31,166,'φ',D,18);
+ g+=line(207,252,221,252,O,2)+line(214,245,214,259,O,2);
+ const interval=v=>percent(v[0])+' ('+percent(v[1])+'–'+percent(v[2])+')';
+ return ['<div style="max-width:420px;margin:auto">'+svg(405,365,g,'Joint posterior for arrival and penetration')+'</div>',h.m+' reports in '+h.n+' opportunities. The cross is the generating truth. Posterior means and central 90% intervals<br><b>a</b> '+interval(result.a)+' &nbsp; <b>φ</b> '+interval(result.phi)];
+});
+arterial(el('twoWay'));
+
+})();</script></body></html>

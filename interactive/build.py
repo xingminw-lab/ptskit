@@ -22,7 +22,7 @@ def assets(article=False):
     draws=list(experiment_draws())
     samples = dict(uniforms=draws,cases=cases,
                    history=summary(data[:80]))
-    scripts = ['lesson-view.js','full-cycle.js','studies.js','observations.js','residual.js',
+    scripts = ['cycle.js','lesson-view.js','full-cycle.js','studies.js','observations.js','residual.js',
                'point-queue.js','arterial.js','arterial-view.js','pts-sample.js','pts-view.js','inference.js']
     optional = ''
     if not article:
@@ -41,7 +41,7 @@ if __name__=='__main__':
     root=HERE.parent/'outputs'
     root.mkdir(exist_ok=True)
     labs=''.join(f'<div id="{name}" class="experiment" data-experiment="{name}"></div>'
-                 for name in ('newell','six','pts','filter','likelihood','uq','realtime','corridor','fullCycle','arterial','offsetSearch','coordination','carry','residual'))
+                 for name in ('clockView','newell','six','pts','filter','likelihood','uq','realtime','corridor','fullCycle','arterial','offsetSearch','coordination','carry','residual'))
     out=root/'gallery.html'
     out.write_text('<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
                    '<meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -56,6 +56,7 @@ if __name__=='__main__':
     # Each file opens directly on one deterministic synthetic case, without a dashboard.
     css,js=assets(article=True)
     lessons={
+      'clockView':('信号周期估计','同向停车车辆的起步时刻扣除启动波传播时间，得到开绿时刻。观察相邻记录的间隔如何聚集在周期的整数倍附近。'),
       'newell':('停车位置与投影时刻','单车道上，第三辆车在第 8.5 秒停在停止线上游 22.5 米处。用自由流速度 15 米/秒把停车点投影到停止线。'),
       'six':('同一个周期的三种读法','红灯结束时，第二格有车等待和队里恰好有两辆车，这两个事件的概率相同吗？在第 3 步对照图和表。'),
       'pts':('一个信号周期的概率时空图','观察第 5 步。第一辆车启动以后，第二格有车等待时，队中至少还有几辆车？'),
@@ -65,7 +66,7 @@ if __name__=='__main__':
       'realtime':('从车端轨迹到实时排队长度','把时钟从第 4 步移到第 5 步，观察开绿后收到的轨迹怎样改变对排队长度的判断。'),
       'arterial':('干线协调示意','六个路口共享 90 秒周期，每次放行 40 秒。北向从 A 到 F，南向反之。把 C 推迟 8 秒，两个方向的等待时间怎样变化？'),
       'carry':('跨周期等待与二次停车','第一周期到达六辆车，只放行四辆。沿着余下两辆车的轨迹，看它们在下一周期停在哪里。'),
-      'residual':('两支队列的内部转移','第一个绿灯结束后，两辆车仍在等候。调节下一轮红灯的来车概率，观察新的车辆对队尾的影响。'),
+      'residual':('跨周期排队与内部转移','从空队开始，每周期先红四步、再绿四步。新车先进入上游队列，通过内部转移进入下游队列，最后过线。队列上标表示形成周期。'),
       'fullCycle':('单个进口道的完整周期','从一条六路口干线中选择一个进口道。每两秒允许至多一辆车通过，观察红灯时队列形成、绿灯时逐渐消散。')
     }
     for key,(title,lead) in lessons.items():

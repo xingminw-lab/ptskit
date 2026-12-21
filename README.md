@@ -1,12 +1,18 @@
 # ptskit
 
-信号交叉口概率时空图（PTS）的可复算教学实验。以随机点排队为核心，一端连接单车道 Newell 跟驰，一端连接稀疏停车观测、状态估计和干线协调。所有输入均为合成数据。这里复现研究中的主要机制，不含外部轨迹、论文专用绘图文件或生产控制代码。
+[中文读本](https://xingminw-lab.github.io/ptskit/) · [English edition](https://xingminw-lab.github.io/ptskit/en.html) · [参与修改 / Contributing](CONTRIBUTING.md) · [License](LICENSE)
 
-## 阅读专栏
+A reproducible study of traffic signals with sparse connected vehicle observations. Follow the same mathematical model from projected trajectories to probabilistic queues, inference and two-way arterial timing. All experiments use synthetic data. The [English reader](docs/en.html) covers the four chapters with a compact set of interactive figures. The [Chinese reader](docs/index.html) includes extended derivations and appendices. Open either file locally after cloning or downloading the project. No platform account or web service is needed.
 
-[网联汽车数据驱动的交通建模、状态估计与信号优化](docs/index.html) 是组内专栏的独立 HTML 快照。在本地克隆中打开该文件，或在 GitHub 下载原始文件后用浏览器打开。公式、插图、样本和交互脚本均已内嵌。安娜堡的原始视频仅保存在组内主稿，快照改用合成的断面与移动观测示意。没有启用公开发布。
+**Academic and noncommercial use is free. Commercial use requires prior written permission.** See [LICENSE](LICENSE). The included KaTeX files retain their own license.
 
-正文和排版由组内主稿维护。更新实验时修改下方源码，重建实验页。更新专栏时由主稿读取同一份实验源码导出快照，无需直接编辑生成的 HTML。
+## 网联汽车数据驱动的交通建模、状态估计与信号优化
+
+本项目梳理王兴民在密歇根大学的博士研究和后续工作，采用合成数据复现方法。学术研究、教学与非商业复用免费，商业使用须事先获得书面许可。现场试验结论请引用论文。仓库不含实测轨迹和生产控制程序。
+
+四章依次讨论观测与周期估计、概率时空图、状态估计和双向干线协调。读本可以离线打开。重建需要 Python 3.10+ 和 Node.js 20+。使用 `make book` 生成中英文页面，`make test` 运行测试，`make preview` 启动本机预览，`make gallery` 导出独立实验。源文和排版在 `book/`，模型与交互在 `src/ptskit/` 和 `interactive/`。不需要 Lab Platform。
+
+**信号周期估计**　第一章按 [Part C 论文](https://doi.org/10.1016/j.trc.2025.105324)第 4 节构造单流向的固定周期实验。仅向估计器传入起步时刻、停车距离和记录总时长。从 40 至 150 秒每隔两秒取一个初值，按式 (3)–(4) 迭代，取 M = 6。候选评分为保留间隔的平方误差和加 1200 倍截断几何分布的 KL 散度。观测概率按合并后的记录数乘候选周期再除以总时长估计。这些是合成实验的参数选择。范围仅涵盖平均周期，不推断逐次相位切换。
 
 ## 运行
 
@@ -61,6 +67,8 @@ node examples/offset-scan.cjs --rows 2026
 
 前 80 轮共有 32 份报告。由停车排位识别出 25 次未报告的来车机会中有 9 次确有车，得到极大似然估计 42.4% 和 23.58%。实时回放固定这一参数组合。第 22 周期和第 49 周期的真实车辆相同，只有前者上报。核对时将每半秒的位置先截断至当前物理时刻，再按投影时刻筛选事件。估计器不能使用真实排位、未上报车或未来位置。后验网格为 49 × 49，先验等权，采用 90% 等尾区间。
 
+**跨周期排队。** 附录 B.1 展示一条固定车序。B.2 的周期内概率图取自同一车序，列出第 9、10、14 步的外部到达、两支队长、内部转移和过线放行。B.3 从空队开始，两个周期共 16 步都采用同一个独立到达概率 a。每周期 4 步红灯、4 步绿灯，饱和度为 2a。仅计算两周期，不外推为稳态。队长统一记为 $X_t$，上标表示形成该队列的周期。第二周期的五类轨迹段依次对应 $A_t$、$X_t^{(1)}$、$Y_t$、$X_t^{(2)}$、$B_t$。三类流量显示事件概率，两支队列显示按格累加等待概率所得的平均队长。
+
 **相邻路口。** 先用四个到达机会生成完整车队，再构造逐时隙边际相同、彼此独立的离开序列。两种算法都枚举前后两轮，延误差异不含抽样误差。
 
 **双向干线。** 两向各一条车道，共享 90 秒周期和 40 秒有效绿灯。六个信号之间的行程时间为 20、16、24、18、22 秒。每周期每个方向有 20 个入口机会，南北向到达概率分别为 0.45 和 0.60。每轮可全部放完。车辆不转向、不换道、无二次停车或物理回堵。最短路段长于最大停车队列。
@@ -69,10 +77,8 @@ node examples/offset-scan.cjs --rows 2026
 - PTS 将每个路口的出发概率按路段行程时间平移，在下游采用逐步独立的伯努利到达。周期平稳与步间独立是不同假设。
 - 逐车基准保留身份、释放顺序和上下游依赖。固定种子 2026、2027，各生成 1,024 轮，南向 9,133 辆、北向 12,238 辆。用周期延拓补足起点之前的车辆，逐车核对两种过线时刻，按周期聚合边频率。与 PTS 的差距同时包含抽样误差和传播近似。
 - 绿波带采用固定速度与周期，穷举两个方向带起点的相对位置，取可行的最大共同宽度。两套等宽方案只改变剩余绿灯时间的分配。
-- 主图逐个改变一个路口的时钟，优化双向加权延误。曲线实验移动分界一侧的所有时钟，保持其余相邻相对时差，评价全程延误加每次停车 10 秒。贝叶斯优化是此一维问题的扩展对照，初始点为 −30、0、30 秒，搜索只查询所选位置。穷举提供独立基准。
+- 主图逐个改变一个路口的时钟，优化双向加权延误。南北向各计全程车均停车次数，双向按入口车数加权。每个路口从到达到放行的连续等待只算一次。PTS 按到达量减去直接通过量累加，逐车核对按实际等待时隙大于零计数。曲线实验移动分界一侧的所有时钟，保持其余相邻相对时差，评价全程延误加每次停车 10 秒。贝叶斯优化是此一维问题的扩展对照，初始点为 −30、0、30 秒，搜索只查询所选位置。穷举提供独立基准。
 
 ## 研究依据
 
 [博士论文](https://deepblue.lib.umich.edu/handle/2027.42/177983) · [概率时空图与信号优化](https://doi.org/10.1038/s41467-024-45427-4) · [状态估计与不确定性量化](https://doi.org/10.1016/j.trc.2026.105961) · [Newell 跟驰模型](https://www.sciencedirect.com/science/article/pii/S0191261500000448) · [Morgan 与 Little 的等宽绿波问题](https://doi.org/10.1287/opre.12.6.896)
-
-当前为内部审阅版。仓库内实验只用合成车辆。专栏正文聚焦单路口建模和估计。干线仅演示放行曲线如何传递。程序库原有的扩展实验保留在 gallery.html 中。

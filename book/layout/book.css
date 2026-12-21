@@ -1,0 +1,174 @@
+*{box-sizing:border-box}
+:root{--ink:#203d51;--blue:#135d82;--teal:#006c65;--muted:#50697b;--rule:#d4e2eb;--serif:"Songti SC","STSong","Noto Serif CJK SC",serif;--sans:"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+body{margin:0;color:var(--ink)}
+main{min-width:0}
+main section{max-width:900px;margin:20px auto;background:white;border:1px solid #dce6ec;padding:38px 54px}
+main header,main footer{display:flex;justify-content:space-between;gap:1em;color:var(--muted);line-height:1.5;align-items:baseline}
+main header{font-size:.82em;border-bottom:2px solid #216487;padding-bottom:8px}
+main header span:last-child{color:var(--teal);font-weight:500}
+main footer{font-size:.76em;border-top:1px solid var(--rule);margin-top:30px;padding-top:9px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font-family:var(--serif);line-height:1.35;color:#142f44;letter-spacing:.01em;text-wrap:balance}
+h1{margin:24px 0 5px}
+h2{margin:22px 0 15px}
+h2 b{font:.73em var(--sans);color:var(--blue);padding-right:15px;font-weight:550}
+h3{color:#144b67;font-weight:600;font-size:1.06em;line-height:1.5;margin:1.15em 0 .42em}
+strong{color:#113f59;font-weight:600}
+p{margin:.72em 0;text-align:justify}
+p.ref,figcaption{font-size:.87em;color:#496376;line-height:1.75;text-align:left}
+p.ref{border-top:1px solid var(--rule);padding-top:11px;margin-top:1em}
+#preface p.ref{border:0;font-size:.96em;padding:0;margin:5px 0 25px;color:var(--teal)}
+a{color:#0b6289;text-decoration-color:#8db4c5;text-underline-offset:3px}
+a:hover{color:#007a6c}
+figure{margin:18px 0}
+figure svg{display:block;width:100%;height:auto;max-width:100%;border-radius:6px}
+figure figcaption{margin-top:.5em}
+.fullimg{border:none;display:block;background:none;padding:0;width:100%;cursor:zoom-in}
+.fullimg img{width:100%;display:block;border-radius:5px}
+#wr-zoom img{width:min(1200px,180vw);max-width:none}
+aside.read{border-left:3px solid #16847a;background:#edf6f4;margin:18px 0 0;padding:12px 18px;font-size:.91em;line-height:1.74;color:#2b4f55}
+aside.read strong{color:#056b63;padding-right:.8em}
+.katex-display{margin:1em 0;overflow:auto hidden;padding:3px 0;color:#0d3d59}
+.katex{font-size:1.08em}
+table{width:100%;border-collapse:collapse;font-size:.89em;line-height:1.65;margin:16px 0}
+td,th{vertical-align:top;text-align:left;padding:9px 11px;border-bottom:1px solid var(--rule)}
+th{background:#eaf2f7;color:#1c526f;font-weight:600}
+tbody tr:nth-child(even){background:#f7f9fb}
+
+#wr-outline .wr-head{font-weight:600}
+.wr-tools .wr-home{white-space:nowrap}
+@media(max-width:730px){p{line-height:1.78}td,th{padding:7px 5px;font-size:13px}.wr-tools .wr-title{display:none}.wr-tools{justify-content:space-between}.katex-display{font-size:.86em}aside.read{padding:10px 13px}.wr-layout main>section>h1{font-size:1.58em}}
+@page{size:A4;margin:14mm 15mm 13mm}
+@media print{
+html{font:16px/1.73 var(--sans);background:white}
+body{padding:0}
+.wr-layout main>section{margin:0;padding:0;max-width:none;border:none;position:relative;break-before:page;break-inside:avoid;height:269mm}
+.wr-layout main>section:first-child{break-before:auto}
+main header{font-size:13px;padding-bottom:6px}
+main footer{position:absolute;bottom:0;left:0;width:100%;font-size:12px}
+main h1{font-size:32px}main h2{font-size:25px;margin:17px 0 13px}main h3{font-size:17px;margin:15px 0 6px}
+p{margin:.6em 0}p.ref,figcaption{font-size:13.5px}
+table{font-size:14.5px;margin:14px 0}td,th{padding:7px 9px}
+figure{margin:14px 0}aside.read{margin:14px 0 0;padding:10px 15px}
+a{color:var(--blue);text-decoration:none}
+.katex-display{margin:.7em 0}
+#pts .experiment .chart svg{max-height:292px}
+#posterior .experiment .chart svg{max-height:312px}
+#corridor .experiment .chart svg{max-height:200px}
+#corridor .experiment .track svg{max-height:92px}
+
+#refs{font-size:15.2px}
+}
+
+@media print {
+ .wr-layout main>section{width:180mm;max-width:180mm}
+ .wr-layout main>section>h1{font-size:32px}
+ #pts .experiment .chart svg{max-height:284px}
+
+ #refs,#compute{font-size:16px;line-height:1.76}
+ .katex-display{overflow:visible}
+}
+@media(max-width:359px){.katex-display{font-size:.74em}}
+#preface .title-line{display:block}
+@media screen and (max-width:480px){.wr-layout main>section#preface>h1{font-size:clamp(19px,5.95vw,26px)}}
+
+@media print{
+ #fitcurve .experiment .chart svg{max-height:207px}
+ #fitcurve .experiment,#pts .experiment{margin:9px 0}
+ #pts .experiment .chart svg{max-height:266px}
+ #arterial .experiment .side canvas{border-color:#a1b3bd}
+ #arterial .experiment .paired{height:342px}
+}
+
+.projection-static{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 6px}
+.projection-static svg{width:100%;height:auto;background:#f6f9fb;font-family:var(--sans)}
+.study .study-menu a{font-family:var(--sans)}
+a.follow{color:#00695e;font:500 14px/1.5 var(--sans)}
+@media(max-width:600px){.projection-static{display:block}}
+@media screen{.wr-layout main section.study-page{padding-top:26px}.wr-layout main section#sensitivity.study-page{scroll-margin-top:64px}}
+@media print{
+ #residual{font-size:16px;line-height:1.72}
+ #residual .experiment .chart svg{max-height:305px}
+ #queueGraph figure img{max-height:335px;object-fit:contain}
+ #queueGraph figure{margin:10px 0}
+ #residual .katex-display{margin:.42em 0}
+ #carry .experiment .chart svg{max-height:385px}
+ #corridor .experiment .fine{font-size:11.5px}
+ #events .events{margin:5px 0}
+ .anchor{display:none}
+}
+
+.ann video,.ann img{display:block;width:100%;max-width:540px;margin:auto;border-radius:6px}
+.ann img{display:none}
+@media print{
+ .ann video{display:none}.ann img{display:block;max-width:390px}
+ #data figure{margin:9px 0}
+ #decision .chart svg{max-height:228px}
+ .follow{display:none!important}
+}
+
+
+main h3 b{margin-right:.7em;color:#14678d;font-weight:600}
+@media print{
+#optimization table,#notation table,#symbols table{font-size:13px}
+#notation th,#notation td,#symbols th,#symbols td,#optimization td,#optimization th{padding:5px 7px}
+#pts .experiment .note,#six .experiment .note{display:none}
+#six .experiment,#pts .experiment{margin:8px 0}
+#six .experiment .readline,#pts .experiment .readline{margin:5px 0;padding:5px 8px}
+#posterior .experiment .postpair .chart svg{max-height:232px!important}
+}
+@media screen and (max-width:530px){
+ #stationarity .katex-display,#queue .katex-display,#events .katex-display,#fitcurve .katex-display{font-size:clamp(10px,3.25vw,15px)}
+ #symbols .katex{font-size:.96em}
+}
+@media screen and (min-width:910px){
+ main>section:is(#pts,#six,#posterior,#events)>.experiment{margin-left:-20px;margin-right:-20px}
+}
+@media print{
+ #optimization{font-size:15.6px;line-height:1.68}
+ #optimization p{margin:.54em 0}
+ #optimization table{margin:10px 0}
+}
+
+@media print{#stationarity p{margin:.49em 0}#stationarity .katex-display{margin:.55em 0}}
+/* Citations */
+.cite{font-size:.72em;line-height:0;white-space:nowrap}
+.cite a{text-decoration:none;padding:0 .07em}
+#refs .bib{position:relative;padding-left:2.5em;text-align:left;line-height:1.58;scroll-margin-top:6rem;overflow-wrap:anywhere}
+#refs .bib>span:first-child{position:absolute;left:0;color:#185b85;font-weight:600}
+#refs .bib:target{background:#fff4d8}
+#refs .bib .doi{display:inline-block;max-width:100%;overflow-wrap:anywhere;font-size:.94em}
+#refs .bib em{color:#274960}
+@media screen{
+ #refs .bib{margin:0;padding-block:.72em;line-height:1.6}
+ #refs .bib+.bib{border-top:1px solid #e4edf1}
+}
+@media screen and (max-width:600px){
+ #refs .bib{font-size:14px;padding-left:2.15em}
+}
+@media print{
+ body main #refs .bib{font:13.3px/1.46 var(--sans);margin:9px 0}
+ #refs .bib:target{background:none}
+}
+
+@media screen and (max-width:730px){
+ #queueGraph .katex-display{font-size:clamp(10px,2.75vw,15px)}
+}
+@media print{
+ #residual .experiment .demand{margin-top:4px}
+ #residual .experiment .numbers span{font-size:11px}
+ #residual .experiment .chart{margin:4px auto}
+ #residual .experiment .chart svg{max-height:305px}
+ #residual p{margin-block:.46em}
+ #carry .experiment .chart svg{max-height:369px}
+}
+
+#refs .library-pending{color:#5c6e78}
+
+#queueGraph figure img{background:#f7fafc}
+@media print{
+ #queueGraph{font-size:16px;line-height:1.72}
+ #queueGraph p,#residual p{margin:.48em 0;line-height:1.6}
+ #queueGraph .katex-display{margin:.5em 0}
+ #residual p.ref{font-size:13.3px;padding-top:6px}
+}

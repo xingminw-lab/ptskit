@@ -1,20 +1,51 @@
-// Fixed geometry of the third car, with the free-running projection.
+// Transform each physical trajectory, then read the two endpoints of its wait.
+function trajectoryPanel(svgKit,english=false,small=false){
+ const {text,line,dot,box,path,svg,B,T,O,D,F,R}=svgKit;
+ const cars=[[1,1,5],[3,2,6],[5,3,7],[10,0,10]],L=(zh,en)=>english?en:zh;
+ const x0=small?62:53,width=small?540:370,H=small?217:166;
+ const size=small?21:15,W=small?632:900;
+ let z='';
+ for(const mode of [0,1]){
+  const X=t=>x0+(!small&&mode?450:0)+width*t/10;
+  const Y=n=>H+(small?64+mode*337:58)-n*H/4;
+  z+=text(X(0),Y(4)-24,mode?L('Newell 坐标 · 格号','Newell coordinates · cell'):L('物理时空 · 上游距离（米）','Physical space · distance (m)'),D,size+2,'start',650);
+  for(let n=0;n<=4;n++)
+   z+=line(X(0),Y(n),X(10),Y(n))+text(X(0)-9,Y(n)+5,mode?n:7.5*n,F,size,'end');
+  for(let t=0;t<=10;t++){
+   z+=line(X(t),Y(0),X(t),Y(4))+text(X(t),Y(0)+31,mode?t:2*t,t===5?O:F,size);
+   if(t)z+=box(X(t-1)+1,Y(0)+6,width/10-2,5,t<=4?R:T,1);
+  }
+  const pos=(t,n)=>[X(t-(mode?0:n/4)),Y(n)];
+  z+=line(...pos(5,4),...pos(5,0),O,1.7,'stroke-dasharray="4 4"');
+  for(const [a,k,b] of cars){
+    const c=a===5?O:B;
+    z+=path([pos(a,4),pos(a,k)],c,4);
+    if(k){
+     z+=path([pos(a,k),pos(b,k)],a===5?O:T,4)+path([pos(b,k),pos(b,0)],c,4);
+     for(const v of [a,b])z+=dot(...pos(v,k),5,c);
+    }
+    z+=dot(...pos(b,0),4,c);
+  }
+  z+=text(X(5),Y(0)+60,mode?L('投影步 t','Projected step t'):L('物理时刻 s（秒）','Time s (seconds)'),F,size);
+ }
+ const start=small?712:318,dx=(W-108)/10;
+ const rows=[L('步 t','Step t'),L('到达 A','In A'),L('排队 X','Queue X'),L('过线 B','Out B')];
+ for(let i=0;i<4;i++){
+  const y=start+i*34;
+  z+=text(88,y+6,rows[i],i===2?T:D,small?18:16,'end',600);
+  for(let t=1;t<=10;t++){
+   const x=96+dx*(t-1),v=[t,cars.filter(([a])=>a===t).length,cars.filter(([a,k,b])=>a<=t&&t<b).length,cars.filter(([a,k,b])=>b===t).length][i];
+   z+=box(x,y-16,dx-2,31,t===5?'#fbe8d9':i===2?'#d8efee':i===0?'#e2edf5':'#fff',2);
+   z+=text(x+dx/2-1,y+6,v,t===5?O:i===2?T:D,small?21:17,'middle',t===5||i===2?650:400);
+  }
+ }
+ return svg(W,start+133,z,L('四辆车在物理时空和 Newell 坐标中的轨迹与逐步排队表','Four trajectories, their projected coordinates and the queue ledger'));
+}
 function newell(root){
- const X=t=>76+46*t,Y=x=>276-2.42*x;
- let g=text(29,26,'距停止线（米）',D,15,'start',600)+text(775,26,'第 22 周期 · 第三辆车',F,15,'end');
- for(let d of [0,22.5,45,67.5,90])g+=line(X(0),Y(d),X(15),Y(d))+text(64,Y(d)+5,d,F,14,'end');
- for(let t of [0,2,4,6,8,10,12,14])g+=line(X(t),Y(90),X(t),Y(0))+text(X(t),308,t,t===10?O:F,14);
- g+=box(X(0),281,46*8,5,R)+box(X(8),281,46*7,5,T);
- const A=[X(8.5),Y(22.5)],L=[X(12.5),Y(22.5)],Q=[X(10),Y(0)],C=[X(14),Y(0)];
- g+=line(...A,...Q,O,2.4,'stroke-dasharray="5 4"')+line(...L,...C,B,3.6)+line(X(4),Y(90),...A,B,3.6)+line(...A,...L,T,4.5);
- for(const pt of [A,L,C,Q])g+=dot(...pt,5,pt===Q||pt===A?O:B);
- g+=text(X(8.5)-19,Y(22.5)+8,'停车 8.5 秒',O,15,'end',600)+text(X(12.5)+10,Y(22.5)-14,'起步 12.5 秒',D,15,'start',600);
- g+=text(X(10.5),Y(22.5)-12,'等待 4 秒',T,15,'middle',600);
- g+=text(X(9.65),Y(0)-12,'自由流投影',O,14,'end')+text(X(13.5),Y(0)-12,'实际过线',B,14,'end');
- g+=text(X(10.5),98,'投影时刻  u = 8.5 + 22.5 / 15 = 10 秒',D,16)+text(X(10.5),127,'停车排位  n = 22.5 / 7.5 = 3',D,16);
- g+=text(761,308,'秒',F,14);
- root.innerHTML=chart()+'<div class="fine">橙色虚线沿原车速延伸至停止线。行驶时投影时刻不变，停车时格号不变。实际通过比自由行驶晚 4 秒。</div>';
- root.querySelector('.plot').innerHTML=svg(800,324,g,'车辆在上游 22.5 米停车，投影到第 10 秒，实际于第 14 秒过线');
+ const mobile=window.matchMedia('screen and (max-width:650px)');
+ root.innerHTML=chart()+'<div class="fine">第 22 周期。橙色标出第三辆车。第 5 步，车 3 投影到达，车 1 过线，步末仍有车 2 和车 3 等待。第 10 步，车 4 直接通过。</div>';
+ const draw=()=>root.querySelector('.plot').innerHTML=trajectoryPanel({text,line,dot,box,path,svg,B,T,O,D,F,R},false,mobile.matches);
+ mobile.addEventListener('change',draw);draw();
 }
 function likelihood(root){
  const h=data.history;
@@ -31,14 +62,14 @@ function likelihood(root){
      select(root,'choice',m.choice);
      const a=m.candidate/100,phi=h.h/a,best=logLike(h.a,h.phi,m.choice);
      const rel=x=>Math.exp(logLike(x,h.h/x,m.choice)-best);
-     const X=f=>49+611*f,Y=p=>216-161*p;
+     const X=f=>49+611*f,Y=p=>258-203*p;
      let g=text(48,24,'相对似然',D,14,'start',600)+text(660,24,'每种解释的报告概率均为 10%',F,13,'end');
      for(let i=0;i<=4;i++)g+=line(49,Y(i/4),660,Y(i/4))+text(42,Y(i/4)+4,fx(i/4),F,12,'end');
-     for(let i=0;i<=10;i++)g+=text(X(i/10),237,i*10+'%',F,12);
-     g+=box(49,55,61,161,'#e9eff2')+path(seq(301,i=>{const x=.1001+i*.8998/300;return [X(x),Y(rel(x))]}),B,3.2);
+     for(let i=0;i<=10;i++)g+=text(X(i/10),279,i*10+'%',F,12);
+     g+=box(49,55,61,203,'#e9eff2')+path(seq(301,i=>{const x=.1001+i*.8998/300;return [X(x),Y(rel(x))]}),B,3.2);
      if(m.choice)g+=line(X(h.a),Y(0),X(h.a),Y(1),T,1.6,'stroke-dasharray="4 3"')+dot(X(h.a),Y(1),5,T);
-     g+=line(X(a),Y(0),X(a),Y(rel(a)),O,1.6)+dot(X(a),Y(rel(a)),5,O)+text(355,261,'候选到达概率 a',D,13);
-     put('plot',svg(704,269,g,'沿报告概率为 10% 的参数组合，比较加入位置证据前后的相对似然'));
+     g+=line(X(a),Y(0),X(a),Y(rel(a)),O,1.6)+dot(X(a),Y(rel(a)),5,O)+text(355,303,'候选到达概率 a',D,13);
+     put('plot',svg(704,311,g,'沿报告概率为 10% 的参数组合，比较加入位置证据前后的相对似然'));
      value(get,'candidate',m.candidate,percent(a));
      get('fit').disabled=!m.choice;
      put('numbers',stats(['对应渗透率 φ',percent(phi,2)],['候选组合的相对似然',fx(rel(a),3)],['极大似然估计 a',m.choice?percent(h.a):'无法唯一确定']));

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Traffic Modeling, State Estimation and Signal Optimization with Connected Vehicles</title>
+<style>
+/*EXPERIMENTS*/
+*{box-sizing:border-box}
+body{margin:0;color:#19394e;background:#fff;font:17px/1.7 system-ui,sans-serif}
+main,nav{max-width:1020px;margin:auto;padding:0 24px}
+nav{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding-block:12px;font-size:14px;color:#19465b}
+nav a{text-decoration:none}nav b{margin-right:auto;color:#006e65;font-size:18px}
+a{color:#09618a;text-underline-offset:3px}
+header{background:#edf5f7;border-top:3px solid #087e73;padding:35px 5%;margin:5px auto 26px}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.18;color:#103a53;text-wrap:balance}
+h1{font-size:clamp(30px,4vw,48px);max-width:840px;margin:10px 0 22px}
+h2{border-top:1px solid #afc9d1;margin:48px auto 22px;padding-top:25px;font-size:32px}
+h3{font-size:24px;margin:30px auto 14px}p,h2,h3,.eq,footer{max-width:790px;margin-inline:auto}
+header small{font-weight:600;color:#006b63}header p{margin:0;font-size:16px}
+.eq{font:italic 21px/1.6 Georgia,serif;text-align:center;padding:12px 4px;color:#075877}
+aside{max-width:790px;margin:22px auto;border-left:3px solid #168577;padding:8px 18px;background:#f1f8f7}
+figure.experiment{width:100%;background:#f5f9fb;margin:24px auto;padding:16px;border-top:2px solid #187c77}
+.experiment .chart svg{display:block;width:100%;height:auto;max-height:none}
+.experiment .numbers span{white-space:normal}
+.experiment .labhead .reset{min-width:46px}
+.experiment[data-experiment=arterial] .route-caption{flex-wrap:wrap}
+.experiment .plan-avg{white-space:normal}
+.experiment .plan-title{flex-wrap:wrap}
+#ledger svg{max-width:850px;margin:auto}
+figcaption,.legend-en,footer{font-size:15px;color:#446173;line-height:1.55}
+footer{margin-block:40px}
+.experiment .controls label{min-width:0;white-space:normal;flex-wrap:wrap}
+input[type=range]{min-width:85px;max-width:100%}
+@media(max-width:720px){
+ body{font-size:16px}main,nav{padding-inline:14px}nav{gap:10px}nav a:not(:last-child){display:none}
+ figure.experiment{padding:9px 5px}h2{font-size:26px}header{padding:18px 12px}
+ .experiment .numbers b{font-size:16px}.experiment .numbers span{font-size:12px}
+}
+</style>
+</head><body>
+<nav><b>ptskit</b><a href="#observation">Observation</a><a href="#model">Model</a><a href="#estimation">Estimation</a><a href="#arterial">Coordination</a><a href="index.html" lang="zh-CN">中文读本</a></nav>
+<main>
+<header><small>Transportation research · University of Michigan doctoral work</small>
+<h1>Traffic Modeling, State Estimation and Signal Optimization with Connected Vehicles</h1>
+<p>Xingmin Wang · Interactive research edition</p></header>
+<p>Traffic signals allocate a city’s road capacity in time. A timing plan can remain in service for years while the demand it was designed for changes. Deciding where to retime a signal requires observations across an entire network. Deciding how to retime it requires a model of the traffic that a new plan would produce.</p>
+<p>My <a href="https://deepblue.lib.umich.edu/handle/2027.42/177983">doctoral research at the University of Michigan</a> examined how far a small sample of connected vehicles could take us toward both goals. The work linked trajectory processing, a stochastic queueing model, inference from sparse observations and coordinated signal timing. A single representation of the queue supports two directions of reasoning. We can predict the stops a timing plan would cause, and use observed stops to infer traffic we could not see.</p>
+<p>In Birmingham, Michigan, our field study evaluated 34 signalized intersections. New timings were implemented on two corridors and at two isolated intersections. The largest reported reductions were 20% in delay and 30% in stops. The <a href="https://doi.org/10.1038/s41467-024-45427-4">published study</a> describes the evaluation. <a href="https://news.engin.umich.edu/2024/02/improving-traffic-signal-timing-with-a-handful-of-connected-vehicles/">Michigan Engineering</a> and <a href="https://techxplore.com/news/2024-05-red-yellow-green-white-smarter.html">The Associated Press</a> covered the work.</p>
+<aside>All experiments below use synthetic records. The field results give the research context. The experiments test the reasoning behind the method under stated assumptions.</aside>
+<h2 id="observation">1 &nbsp; Traffic observations and trajectory processing</h2>
+<p>A loop detector observes consecutive vehicles at a single location. A connected vehicle reveals locations along a single trip. A high sampling frequency makes a stop easier to locate, while the fraction of vehicles that report determines how much of the queue we can see.</p>
+<h3>From coordinates to movements</h3>
+<p>Sort records by trip and time. Split gaps that cannot support continuous motion. At each fix, project the position onto feasible road segments. In a hidden Markov model, the emission density measures agreement with the fix. The transition weight measures the feasibility of traveling between candidates through the network. The Viterbi algorithm selects the path with the highest joint score.</p>
+<p>Suppose the previous and following fixes are both on road B. The current fix is 4 m from A and 8 m from B. Under Gaussian lateral error with a 4 m standard deviation, A is 4.48 times as likely from this fix alone. With illustrative stay and switch probabilities of 0.9 and 0.1, the two transitions favor staying on B by a factor of 81. The combined odds are about 18 to 1 for B–B–B over B–A–B.</p>
+<p>Split the matched route at intersections. The pair of incoming and outgoing links identifies the movement, even where the exact lane is unknown. Measure distance along the route with zero at the stop line. A stopped vehicle contributes several time stamps at the same position, producing a horizontal segment on a time–space plot.</p>
+<h3>Inferring the signal clock</h3>
+<p>Drivers are familiar with countdowns to the next green. Estimating the mean cycle is one part of that problem. A vehicle starting at time <i>s*</i>, a distance <i>d</i> upstream, gives an estimate of the start of green, <i>s* − d/w</i>. Here the departure wave travels upstream at 5 m/s. Combine estimates less than 10 seconds apart within one movement, weighting by inverse distance.</p>
+<figure id="clock" class="experiment"></figure>
+<p>With missing cycles, adjacent records may be two or three cycles apart. Given a trial cycle C, assign each gap to its nearest positive multiple hC. Update C by dividing the sum of gaps by the sum of their assigned cycle counts, retaining h &lt; 6. Repeat from several starting values. Half the actual period can also explain the gaps. The <a href="https://doi.org/10.1016/j.trc.2025.105324">cycle inference method</a> penalizes departures of the inferred counts from a geometric distribution. This one-movement illustration uses a fixed synthetic clock. Predicting the next change under actuated control requires more information.</p>
+<h3>Cycle alignment and stationarity</h3>
+<p>Subtract a common phase reference from the clock in each cycle. A stop at 28.5 s in the second of three 20 s cycles moves to 8.5 s, with its distance and duration intact. Overlay the aligned trajectories of the same movement. The aggregate shows sampled vehicles. Converting that picture to a distribution for all vehicles requires a sampling model.</p>
+<p>Cycle stationarity means that distributions at corresponding phases are stable across the selected cycles. Demand can vary strongly within a cycle. Adjacent cycles can be dependent. A change of plan or steadily increasing queues calls for separate analysis.</p>
+<h2 id="model">2 &nbsp; From vehicle motion to a stochastic queue</h2>
+<p>In Newell’s simplified single-lane model, a vehicle can travel freely or follow its predecessor with a time lag τ and a space shift h. Take free speed v = 15 m/s, jam spacing h = 7.5 m and τ = 1.5 s. The saturation headway is τ + h/v = 2 s. For physical time s and upstream distance x, transform the coordinates to</p>
+<div class="eq">u = s + x/v, &nbsp; n = x/h.</div>
+<p>Free motion keeps u constant. A stop keeps n constant. Projecting the endpoints of a stop to the line removes the distance-dependent travel time. The first endpoint gives the free-flow arrival time and the second gives the crossing time under the assumed discharge dynamics.</p>
+<figure class="experiment"><div class="chart" id="ledger"></div><figcaption>Four vehicles in cycle 22. The third stops 22.5 m upstream at 8.5 s. Its projected arrival is at 10 s, and it crosses at 14 s. The orange column contains one arrival and one departure. The fourth vehicle passes without stopping.</figcaption></figure>
+<h3>Conservation in the projected clock</h3>
+<p>A vehicle contributes one to the queue after its projected arrival and before its crossing. Subtract the counts in successive columns. Each vehicle still waiting cancels. Only arrivals A and departures B remain. Count arrivals before service, with S equal to one on an effective green step and zero otherwise.</p>
+<div class="eq">B<sub>t</sub> = min(S<sub>t</sub>, X<sub>t−1</sub> + A<sub>t</sub>)<br>X<sub>t</sub> = X<sub>t−1</sub> + A<sub>t</sub> − B<sub>t</sub>.</div>
+<p>Both steps 4 and 5 end with two vehicles. The tail moves from cell 2 to cell 3 as the release wave advances by one cell. With a single queue and g elapsed green steps, waiting vehicles occupy cells g + 1 through g + X. Queue size and tail position carry different information.</p>
+<h3>Probabilistic time–space diagrams</h3>
+<p>Start with an empty queue. In the next illustration the first three steps are red, with independent arrivals of probability a. No new vehicles arrive in the three green steps. Each row of the table is an exact queue size. A horizontal waiting segment at cell 2 after step 3 occurs whenever at least two vehicles are present.</p>
+<figure class="experiment" id="probability"><div class="controls"><label>Arrival probability per red step<input type="range" min="0" max="100" step="5" value="50"><output></output></label></div><div class="chart"></div><div class="note"></div></figure>
+<p>A moving segment involves a different event. On step 3 the arriving vehicle moves from cell 3 to 2 only if at most one vehicle was present after step 2. With independent arrivals the probability is a × [P(X₂ = 0) + P(X₂ = 1)]. At a = 0.5 the result is 3/8. Once the departure wave reaches a cell, the probability of passing that cell equals the departure probability for the step. Summing expected queue sizes over steps and multiplying by the step duration gives total expected waiting time for a clearing cycle.</p>
+<h3>Queues spanning cycles</h3>
+<p>When a queue survives the green, it can start moving and stop again. Track the old and new queues jointly. A vehicle may transfer from one to the other while the signal is still red. The internal transfer Y cancels from total queue conservation, yet determines where people wait.</p>
+<div class="eq">X′<sub>old</sub> = X<sub>old</sub> + A − Y<br>X′<sub>new</sub> = X<sub>new</sub> + Y − B</div>
+<figure class="experiment" id="residual"><div class="controls"><label>Arrival probability per step<input type="range" min="0" max="100" step="5" value="65"><output></output></label></div><div class="chart"></div><div class="note"></div></figure>
+<p>Each cycle has four red and four green steps. Demand exceeds mean capacity when 8a &gt; 4. Even below that threshold a queue can persist with positive probability. Two cycles starting empty do not establish a steady state, and a two-queue model cannot represent an arbitrary number of surviving queues.</p>
+<h2 id="estimation">3 &nbsp; State estimation from sparse trajectories</h2>
+<p>Return to the ten-step movement. Each of steps 1, 3, 5 and 10 independently admits a vehicle with probability a. Each vehicle reports its trajectory with probability φ. Only the reports enter the estimator. An empty report slot may mean no arrival or an unobserved vehicle. The probability of a report is aφ, so counts alone constrain a product.</p>
+<h3>Observation likelihood and real-time filtering</h3>
+<p>In cycle 22 the first two opportunities are silent. With a = 0.5 and φ = 0.2, the conditional probability of an unreported arrival at either opportunity is q = a(1 − φ)/(1 − aφ) = 4/9. The queue before step 5 has probabilities 25/81, 40/81 and 16/81 for zero, one and two vehicles. If the reporting car stops in cell 3, the two earlier arrivals are certain under this model. One departure on green leaves two vehicles.</p>
+<figure class="experiment" id="bayes"><div class="controls"><label>Step 5 observation<select><option>No report</option><option>Pass through</option><option>Stop in cell 2</option><option selected>Stop in cell 3</option></select></label></div><div class="chart"></div><div class="note"></div></figure>
+<p>For each proposed state, weight each possible arrival by its transition probability and the likelihood of the report. Map the surviving mass through service and normalize. The normalizing constant is the probability of the observation given the past. Multiplying these constants across the record gives a likelihood for the assumed parameters.</p>
+<h3>Parameter identification and uncertainty</h3>
+<p>The first 80 cycles yield 32 reports from 320 opportunities. The last informative report in each cycle reveals a total of nine hidden arrivals among 25 earlier silent opportunities. The fitted report probability is 0.10 and the conditional hidden-arrival probability is 9/25. Hence â = 0.10 + 0.90 × 9/25 = 0.424 and φ̂ = 0.10/0.424 ≈ 0.236.</p>
+<figure class="experiment" id="posterior"><div class="controls"><label>Cycles<input type="range" min="20" max="320" step="20" value="80"><output></output></label><label><input type="checkbox" checked> Include stop positions and direct passes</label></div><div class="chart"></div><div class="note"></div></figure>
+<p>The plot uses equal prior mass on a grid from 0.02 to 0.98 in steps of 0.02. A long ridge reflects parameter combinations explaining the same report count. Position evidence restricts how many missing arrivals could have occurred. A 90% posterior interval describes uncertainty conditional on the model and observations. Repeated synthetic samples at a fixed truth provide a separate test of coverage. See the <a href="https://doi.org/10.1016/j.trc.2026.105961">uncertainty quantification study</a>.</p>
+<h2 id="arterial">4 &nbsp; Coordinated signal timing</h2>
+<p>Six signals share a 90 s cycle and 40 s of effective green. Link travel times from A to F are 20, 16, 24, 18 and 22 seconds. Twenty opportunities per cycle carry an expected nine southbound and twelve northbound arrivals. Each direction has one lane. There is no turning, passing or physical spillback.</p>
+<p>The equal-band problem maximizes a common width of uninterrupted green at the assumed travel speed. The probabilistic alternative weights the queueing delay incurred by vehicles. It searches each offset in turn with the others fixed. This coordinate search gives a feasible local solution. Move one clock and compare both directions under the same demands.</p>
+<figure class="experiment" data-experiment="arterial" id="twoWay"></figure>
+<h3>What is lost between signals?</h3>
+<p>Shift the upstream probability of departure by a fixed travel time. This gives the downstream arrival probability at each instant. Treating different instants as independent loses the dependence created when the upstream queue discharges as a platoon. Compare the model and the replay of 1,024 synthetic cycles. A similar mean delay for one plan cannot validate independence under a new plan.</p>
+<p>Keeping the joint law of all queues would preserve more information. With m queues and K + 1 possible sizes each, the full table has (K + 1)<sup>m</sup> entries. Which dependencies must be retained to rank alternative timings reliably? This is a central question for extending the method to real-time coordination.</p>
+<footer><a href="index.html#refs" lang="zh-CN">Full bibliography and Chinese edition</a> · <a href="https://github.com/xingminw-lab/ptskit">Source and contribution guide</a><p>© 2026 Xingmin Wang and contributors. Academic and noncommercial use is free under the <a href="https://github.com/xingminw-lab/ptskit/blob/main/LICENSE">project license</a>. Commercial use requires prior written permission.</p></footer>
+</main><script>/*CODE*/</script></body></html>

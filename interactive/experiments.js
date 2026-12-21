@@ -208,35 +208,36 @@ function realtime(root){
 
 // Figures B1 and B2 use the same forward recursion. The shear is the
 // physical one: 0.5 seconds per cell, or one quarter of a service slot.
-function carryAxes(rows,n,detail) {
- const X=(t,k=0)=>detail?108+34*(t-.25*k):76+36*(t-.25*k), Y=k=>251-203*k/n;
- const old='#885299',next=T,flow=B, internal='#0095aa',leave='#b46b20';
+function carryAxes(rows,n) {
+ const bottom=251;
+ const X=(t,k=0)=>76+36*(t-.25*k), Y=k=>bottom-(bottom-48)*k/n;
+ const old='#cb3841',next='#b63891';
  let g=text(20,24,'上游格号',D,13,'start',600);
  for(let k=0;k<=n;k+=n>8?2:1){
    g+=line(26,Y(k),663,Y(k))+text(19,Y(k)+4,k,F,11,'end');
  }
  for(const {t,g:green} of rows){
    g+=line(X(t,n),Y(n),X(t),Y(0),'#e1e9ef',.9);
-   g+=box(X(t-1),254,detail?34:36,5,green?T:R)+text(X(t),277,t,F,12);
+   g+=box(X(t-1),bottom+3,36,5,green?T:R)+text(X(t),bottom+26,t,F,12);
  }
- g+=text(X(0),277,'0',F,12)+text(674,277,'步',F,12);
- g+=text(X(4),25,'第一周期',D,14,'middle',600)+text(X(12),25,'第二周期',D,14,'middle',600);
+ g+=text(X(0),bottom+26,'0',F,12)+text(681,bottom+26,'步',F,12);
+ g+=text(X(4,0),25,'第一周期',D,14,'middle',600)+text(X(12,0),25,'第二周期',D,14,'middle',600);
  g+=line(X(8,n),Y(n),X(8),Y(0),F,1.2,'stroke-dasharray="3 4"');
  for(const row of rows){
    const {t,cycle}=row;
    for(let k=1;k<=n;k++){
      const segment=(v,color,wait)=>{
-       if(v<1e-8)return;
-       g+=line(X(t,k),Y(k),X(t+Number(wait),wait?k:k-1),Y(wait?k:k-1),color,detail?3.8:2.7,'opacity="'+Math.min(v,1)+'"');
+       if(v<=0)return;
+       g+=line(X(t,k),Y(k),X(t+Number(wait),wait?k:k-1),Y(wait?k:k-1),color,2.7,'opacity="'+Math.min(v,1)+'"');
      };
-     segment(row.enter[k],detail?flow:D,false);
+     segment(row.enter[k],D,false);
      segment(row.old[k],old,true);
-     segment(row.transfer[k],detail?internal:D,false);
+     segment(row.transfer[k],'#008f9e',false);
      segment(row.wait[k],cycle?next:old,true);
-     segment(row.exit[k],detail?leave:D,false);
+     segment(row.exit[k],D,false);
    }
  }
- if(!detail) {
+ {
    const marks=[[],[]];
    for(const row of rows){
      for(let k=1;k<=n;k++){
@@ -256,52 +257,171 @@ function carryAxes(rows,n,detail) {
  return {g,X,old,next};
 }
 function carry(root){
- const s=setup(root,hd('跨周期排队与二次停车')+'<div class="fine">每周期先红四步、再绿四步。第 8 步结束时仍有两辆车等待，观察它们接下来停在哪里。</div>'+ctl(menu('frame',[[0,'车辆轨迹'],[1,'排队车辆数']],'图示')+player+range('step','查看步号',1,16))+
-   legend([D,'行驶及首次停车点'],['#885299','第一周期队列'],[T,'第二周期队列'],[O,'再次停车'])+
-   chart()+end,{step:9,frame:0},(m,get,put)=>{
+ const s=setup(root,hd('跨周期排队与二次停车')+'<div class="fine">每周期先红四步、再绿四步。第 8 步结束时仍有两辆车等待，观察它们接下来停在哪里。</div>'+ctl(player+range('step','查看步号',1,16))+
+   legend([D,'行驶及首次停车点'],['#cb3841','第一周期 Xₜ⁽¹⁾'],['#008f9e','内部转移 Yₜ'],['#b63891','第二周期 Xₜ⁽²⁾'],[O,'再次停车'])+
+   chart()+end,{step:9},(m,get,put)=>{
    const rows=queueDiagram(4,4,carryLesson(),7), t=m.step;
    value(get,'step',t,t+' / 16');
-   let {g,X,old,next}=carryAxes(rows,7,false);
-   get('frame').value=m.frame;
+   let {g,X,old,next}=carryAxes(rows,7);
+   g+=line(X(t,7),48,X(t),251,O,1.5,'stroke-dasharray="4 4"');
    const trajectory=g+'<path fill="'+D+'" d="M'+X(t)+' 253l-4 -7h8z"/>';
-   g='';get('legend').hidden=!!m.frame;
+   g='';
    const Y=v=>430-34*v;
-   g+=text(20,306,'排队车辆数（辆）',D,13,'start',600)+text(655,306,'紫为首轮，青为次轮，虚线为总数',F,12,'end');
+   g+=text(20,306,'排队车辆数（辆）',D,13,'start',600)+text(655,306,'虚线为总队长 Xₜ = Xₜ⁽¹⁾ + Xₜ⁽²⁾',F,12,'end');
    for(let j=0;j<=3;j++)g+=line(X(0),Y(j),X(16),Y(j))+text(65,Y(j)+4,j,F,12,'end');
    g+=line(X(8),319,X(8),430,F,1.2,'stroke-dasharray="3 4"');
-   const curves=[r=>r.cycle?r.r:r.q,r=>r.cycle?r.q:0,r=>r.r+r.q];
+   const curves=[r=>r.meanX[0],r=>r.meanX[1],r=>sum(r.meanX)];
    curves.forEach((fn,i)=>{
      const pts=[[X(0),Y(0)],...rows.map(row=>[X(row.t),Y(fn(row))])];
      g+=path(pts,[old,next,D][i],i===2?2:4,i===2?'stroke-dasharray="6 4"':'');
    });
    for(let j=0;j<=16;j++)g+=text(X(j),450,j,F,12);
    const row=rows[t-1];
-   g+=line(X(t),317,X(t),432,D,1.2)+dot(X(t),Y(row.r+row.q),4,D);
-   put('plot',m.frame?svg(704,199,'<g transform="translate(0 -270)">'+g+'</g>','紫线为上周期队列，青线为本周期队列，虚线为总量'):svg(704,289,trajectory,'两个周期的车辆轨迹及再次停车位置'));
-   put('numbers',stats(['第一周期队列',curves[0](row)+' 辆'],['第二周期队列',curves[1](row)+' 辆'],['第 '+t+' 步总队量',curves[2](row)+' 辆']));
-   put('note',t<8?'第一轮绿灯有四次放行机会。':t===8?'第一轮绿灯结束。两辆车仍停在第 5、6 格。':
+   g+=line(X(t),317,X(t),432,O,1.6)+dot(X(t),Y(sum(row.meanX)),4,O);
+   put('plot',svg(704,465,trajectory+g,'上图为车辆轨迹，下图为同一投影步的排队车辆数。'));
+   put('numbers',stats(['第一周期 Xₜ⁽¹⁾',curves[0](row)+' 辆'],['第二周期 Xₜ⁽²⁾',curves[1](row)+' 辆'],['第 '+t+' 步总队长 Xₜ',curves[2](row)+' 辆']));
+   put('note',t<8?'第一轮绿灯有四次放行机会。':t===8?'第一轮绿灯结束。两辆车仍停在第 5、6 格，跨入第二周期时位置不变。':
      t===9?'第 5 格的车前移至第 1 格再次停车。另一辆仍停在第 6 格。':
-     t===10?'第二辆车从第 6 格移到第 2 格。两车都已转入新队列，总队量仍为 2。':
+     t===10?'第二辆车从第 6 格移到第 2 格。两车都已转入新队列，总队长仍为 2 辆。':
      t<13?'两辆车在第 1、2 格等待第二轮绿灯。':t<16?'第二轮绿灯放行，上一周期的车辆陆续通过停止线。':'最后一辆车直接通过，两支队列均已清空。');
  });
  s.sequence(m=>{m.step=m.step%16+1;return m.step===16},850);
 }
-function residual(root){
- setup(root,hd('跨周期排队的概率时空图')+
-   ctl(range('rate','第二轮红灯到达概率',0,100,5))+
-   legend([B,'外部到达'],['#885299','上一周期队列等待'],['#0095aa','内部转移'],[T,'本周期队列等待'],['#b46b20','过线放行'])+
-   chart()+end,{rate:50},(m,get,put)=>{
-    const p=m.rate/100,rows=queueDiagram(4,4,carryLesson(p),12);
-    const {g}=carryAxes(rows,12,true),last=rows.at(-1);
-    value(get,'rate',m.rate,m.rate+'%');
-    put('plot',svg(704,289,g,'五种轨迹段，颜色深浅表示各段出现的概率。'));
-    put('numbers',stats(['第二轮末平均排队车辆数',fx(last.r+last.q,3)+' 辆'],['第二轮末未清空',percent(1-last.total[0])],['第二轮再次停车',fx(sum(rows.map(r=>sum(r.again))),3)+' 辆']));
-    put('note','第一轮固定。第二轮第 9 至 12 步独立到达，第 14、16 步各有一辆车到达。'+(p===0?'此时回到上一幅图的到达序列。':'颜色深浅表示各段的出现概率。'));
+// A common clock and fixed colours connect the five regions to the balance
+// equations. The blue rays are release waves, not vehicle trajectories.
+function annotatedCycles(rows,t,small){
+ const row=rows[t-1],parts=cycleSlice(row),N=18;
+ const dx=30,X=(step,k=0)=>166+dx*(step-.25*k),Y=k=>392-18.5*k;
+ const palette=['#13824f','#cb3841','#008f9e','#b63891','#ad6509'];
+ const titles=['外部到达','上游排队','内部转移','下游排队','过线放行'];
+ const symbol=['A','X','Y','X','B'];
+ const unit=small?22:15,extra=small?24:17;
+ const width=small?690:961,height=small?815:463;
+ const order=['enter','old','transfer','wait','exit'];
+ const label=(x,y,s,size=unit,c=F,anchor='middle',bold=400)=>text(x,y,s,c,size,anchor,bold);
+ let z=label(10,30,'上游格号',unit,D,'start',600)+label(216,30,'第一周期',extra,D,'middle',600)+label(472,30,'第二周期',extra,D,'middle',600);
+ for(let k=0;k<=N;k+=small?3:2){
+   z+=line(X(1,k),Y(k),X(17,k),Y(k),'#dfebef',1)+label(X(1,k)-11,Y(k)+5,k,unit-1,F,'end');
+ }
+ for(let i=1;i<=17;i++)z+=line(X(i,N),Y(N),X(i),Y(0),'#deeaef',1);
+ z+=line(X(8.5,N),Y(N),X(8.5),Y(0),'#758a99',1.3,'stroke-dasharray="4 4"');
+ z+=line(X(t,N),Y(N),X(t),Y(0),'#e2ebef',11);
+ // The first cycle gives context. In the second, each edge is weighted
+ // by its own probability. Never repaint selected edges at a higher weight.
+ let context='',groups=parts.map(()=>''),guides='',names='',dots='';
+ for(const r of rows)for(let k=1;k<=N;k++){
+   order.forEach((id,i)=>{
+     const v=r[id][k];if(v<=0)return;
+     const wait=!!parts[i].cycle;
+     const edge=line(X(r.t,k),Y(k),X(r.t+Number(wait),wait?k:k-1),Y(wait?k:k-1),
+       r.cycle?palette[i]:'#445865',r.cycle?4.5:2.8,'stroke-opacity="'+Math.min(1,v)+'"');
+     if(!r.cycle)context+=edge;
+     else groups[i]+=edge;
+   });
+ }
+ z+=context;
+ for(let j=0;j<5;j++)z+='<g class="phase-edges" data-kind="'+order[j]+'">'+groups[j]+'</g>';
+ for(const first of [4,12]){
+   // k=t-first. Stop at the last modelled time, even in the last green.
+   const last=16;
+   z+=line(X(first),Y(0),X(last,last-first),Y(last-first),'#3860ba',1.9,'stroke-dasharray="7 5"');
+ }
+ for(let i=1;i<=16;i++){
+   z+=box(X(i-1)+.5,397,dx-1,6,rows[i-1].g?T:R,1);
+   z+=label(X(i),427,i,unit-1,t===i?D:F,'middle',t===i?700:400);
+ }
+ z+=label(X(0),427,0,unit-1)+label(680,427,'步',unit,F,'end');
+ z+='<path d="M'+X(t)+' 395l-6 -9h12z" fill="'+D+'"/>';
+ z+=line(148,450,185,450,'#3860ba',2,'stroke-dasharray="7 5"')+label(196,456,'绿灯启动波',unit-1,F,'start');
+ z+=label(659,456,'深浅表示各段出现概率',unit-1,F,'end');
+ const now='第 '+t+' 步 · '+(row.g?'绿灯':'红灯');
+ if(!small)z+=label(820,30,now,18,D,'middle',650);
+ else z+=label(34,506,now,23,D,'start',650);
+ const value=(p,queue)=>queue?(p>0&&p<.0005?'&lt;0.001':fx(p,3))+' 辆':percent(p,2);
+ const desc=[];
+ parts.forEach(({kind,cell:k,cycle,value:v},i)=>{
+   const c=palette[i],queue=!!cycle,num=value(v,queue);
+   const y=75+i*85,x=695;
+   const before=queue?rows[t-2].meanX[cycle-1]:0;
+   const display=queue?fx(before,3)+' → '+num:num;
+   const ax=X(t+(queue ? .52 : 0),queue?k:k-.5),ay=Y(queue?k:k-.5);
+   const name=titles[i],index=cycle?'⁽'+(cycle===1?'¹':'²')+'⁾':'';
+   const mark=symbol[i]+'ₜ'+index;
+   desc.push(name+mark+'，'+(queue?'平均':'概率')+num);
+   // A marker names an existing edge; when the event is impossible there
+   // must be no connector to an invented path (e.g. a red-light departure).
+   const exists=row[kind][k]>0;
+   if(exists&&!small){
+     const pts=[[ax,ay],[ax+11,ay],[675,y],[x-6,y]];
+     guides+='<g class="phase-leader" data-kind="'+kind+'">'+path(pts,'#fff',4.8)+path(pts,c,1.6)+'</g>';
+   }
+   if(exists){
+     const px=small?ax+10:ax,py=small?ay-2:ay;
+     dots+='<g class="phase-dot" data-kind="'+kind+'">'+dot(px,py,small?12.5:5.2,c)+
+         (small?label(px,py+6,i+1,18,'#fff','middle',650):'')+'</g>';
+   }
+   const y2=552+i*60;
+   if(i){
+     const px=small?340:815,py=small?y2-29:y-32;
+     names+=line(px,py-18,px,py-6,F,1.6)+'<path d="M'+px+' '+py+'l-5 -8h10z" fill="'+F+'"/>';
+   }
+   names+='<g class="phase-label" data-kind="'+kind+'" data-value="'+v+'">';
+   if(small){
+     names+=box(20,y2-27,648,37,c,4,.06)+dot(46,y2-8,14,c)+label(46,y2,i+1,21,'white','middle',650)+
+       label(75,y2,name,23,D,'start',600)+label(242,y2,mark,26,c,'start',650)+
+       label(360,y2,queue?'均值':'概率',20,F)+label(650,y2,display,22,c,'end',650);
+   }else{
+     names+=box(x,y-30,258,61,c,5,.065)+box(x,y-30,3.5,61,c,1)+
+       label(x+12,y-6,(i+1)+'　'+name,17,D,'start',600)+label(940,y-6,mark,20,c,'end',650)+
+       label(x+12,y+18,queue?'平均队长':'发生概率',15,F,'start')+label(940,y+18,display,16,c,'end',650);
+   }
+   names+='</g>';
  });
+ return svg(width,height,z+guides+dots+names,now+'。'+desc.join('。')+'。蓝色虚线为绿灯启动波。');
+}
+
+function residual(root){
+ const mobile=window.matchMedia('screen and (max-width:650px)');
+ const s=setup(root,hd('跨周期排队的概率时空图')+
+   '<div class="fine demand" aria-live="polite"></div>'+
+   ctl('<label>每步到达概率 a<span class="rate-axis"><input type="range" class="rate" min="0" max="100" step="5"><span class="threshold">50% 临界</span></span><output class="rateNow"></output></label>'+
+       range('step','第二周期读数',9,16)+player)+
+   chart()+'<div class="slice-note"></div>'+end,{rate:65,step:13,fresh:true},(m,get,put)=>{
+    const p=m.rate/100,rows=uniformCycles(p),first=rows[7],last=rows[15],t=m.step,row=rows[t-1];
+    const regime=p<.5?'未饱和':p===.5?'临界饱和':'过饱和';
+    const remaining=r=>percent(sum(r.total.slice(1)),2);
+    const avg=r=>fx(sum(r.meanX),4)+' 辆';
+    value(get,'rate',m.rate,m.rate+'%');value(get,'step',t,'第 '+t+' 步');
+    put('demand','两周期共 16 步，均独立到达。每周期平均到达 <b>'+fx(8*p)+' 辆</b>，最多放行 4 辆，饱和度 <b>'+fx(2*p,2)+'（'+regime+'）</b>。');
+    put('plot',annotatedCycles(rows,t,mobile.matches));
+    put('slice-note','第 '+t+' 步末平均排队 <b>'+avg(row)+'</b>。'+
+       (!p?'没有车辆到达。':!row.g?'红灯期间仍可从上游向下游转移，停止线不放行。':'上游向下游转移与停止线放行可以在同一步发生。'));
+    put('numbers',stats(['周期末平均排队',avg(first)+' → '+avg(last)],['未清空概率',remaining(first)+' → '+remaining(last)],['第二周期再次停车',fx(sum(rows.map(r=>sum(r.again))),3)+' 辆']));
+    put('note','箭头从第一周期末指向第二周期末。'+(p===0?'两周期均为空队。':
+      p<.5?'平均需求低于容量，仍可能有车辆留到下一周期。':
+      p===.5?'平均到达量等于容量。空闲的放行机会无法留到下一周期。':
+      '平均需求每周期超过容量 '+fx(8*p-4)+' 辆。若需求持续，排队将不断累积。'));
+ });
+ mobile.addEventListener('change',s.draw);
+ s.sequence(m=>{m.step++;return m.step===16},1300);
+ const play=s.get('play'),toggle=play.onclick;
+ play.onclick=()=>{
+   if(s.m.fresh||s.m.step===16)s.set({step:9,fresh:false});
+   toggle();
+ };
+ s.get('step').oninput=e=>s.set({step:+e.target.value,fresh:false});
+ // No mode switch: a label temporarily isolates the corresponding family.
+ const plot=s.get('plot');
+ const focus=kind=>{
+   plot.querySelectorAll('[data-kind]').forEach(el=>el.classList.toggle('subdued',!!kind&&el.dataset.kind!==kind));
+ };
+ plot.onpointerover=e=>focus(e.target.closest('.phase-label')?.dataset.kind);
+ plot.onpointerleave=()=>focus(null);
+ plot.onpointerup=e=>{if(e.pointerType!=='mouse')focus(null)};
 }
 
 /*ARTERIAL*/
-const labs={arterial,newell,six:pts,pts,carry,residual,likelihood,fullCycle,filter,realtime,uq/*GALLERY*/};
+const labs={clockView,arterial,newell,six:pts,pts,carry,residual,likelihood,fullCycle,filter,realtime,uq/*GALLERY*/};
 document.querySelectorAll('[data-experiment]').forEach(root=>labs[root.dataset.experiment](root));
 connectStudies();
 window.addEventListener('beforeprint',()=>hooks.forEach(reset=>reset()));

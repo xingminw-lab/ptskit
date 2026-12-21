@@ -116,3 +116,34 @@ test('all slider values, teaching examples and search costs',()=>{
   close(model.forecast(plan).delay,49.7,.05);close(model.replay(plan).delay,54.1,.05);
 
 });
+
+test('Stops count a positive wait once per approach, and pool both directions by vehicle count',()=>{
+ for(const plan of variants){
+   const f=model.forecast(plan), replay=model.replay(plan);
+   for(const prediction of [f,replay]){
+     const paths=prediction.paths;
+     close(prediction.stops,sum(paths.map(p=>p.count*p.stops))/sum(paths.map(p=>p.count)));
+     for(const p of paths)assert.ok(p.stops>=0 && p.stops<=6);
+   }
+   for(const p of f.paths)close(p.stops,sum(p.rows.map(row=>row.stops))/p.count);
+   for(const [d,ids] of model.order.entries()){
+     let total=0,times=model.streams[d];
+     for(let i=0;i<ids.length;i++){
+       const id=ids[i],free=i?model.links[Math.min(id,ids[i-1])]:0;
+       // Count by cycle starting at red. Each platoon clears by green end.
+       const departures=[];
+       const start=plan[id]+G;
+       let last=-1;
+       for(const at of times.map(t=>modPeriod(t+free-start)).sort((a,b)=>a-b)){
+         last=Math.max(at,last+1,at-mod(at)+model.red);
+         assert.equal(Math.floor(last/T),Math.floor(at/T));
+         total+=+(last>at);
+         departures.push(modPeriod(start+last));
+       }
+       times=departures;
+     }
+     close(total/times.length,replay.paths[d].stops);
+   }
+ }
+ function modPeriod(t){const span=T*model.cycles;return ((t%span)+span)%span}
+});

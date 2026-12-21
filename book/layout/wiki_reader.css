@@ -1,0 +1,73 @@
+/* Shared layout for long Wiki entries. Publication CSS may style the figures. */
+* { box-sizing:border-box }
+body { margin:0 }
+.wr-bar, #wr-outline, #wr-zoom button { font:15px/1.55 "Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif; color:#244056 }
+.wr-bar { background:#fff; border-bottom:1px solid #dce5ec; position:sticky; top:0; z-index:12 }
+.wr-tools, .wr-layout { max-width:1232px; margin:auto; padding:0 26px }
+.wr-tools, .wr-head { display:flex; align-items:center; gap:24px; height:54px }
+.wr-title { flex:1; text-overflow:ellipsis; white-space:nowrap; overflow:hidden; font-weight:500 }
+.wr-tools a, #wr-outline a { color:#435f73; text-decoration:none }
+.wr-tools a:hover, #wr-outline a:hover, #wr-outline summary:hover { color:#006e67 }
+.wr-tools .wr-home { color:#14557b; font-weight:600 }
+.wr-tools button, .wr-head button { font:inherit; cursor:pointer; color:#205f7d; border:0; background:transparent; padding:5px 0 }
+#wr-toggle { display:none }
+#wr-outline { display:block; position:sticky; top:71px; left:auto; width:100%; max-height:calc(100dvh - 88px);
+  overflow:auto; scrollbar-width:thin; overscroll-behavior:contain; padding:0 6px 10px 0 }
+.wr-head { justify-content:space-between; height:43px; padding:0 10px; font-size:14px; color:#53697a }
+#wr-outline details { border-top:1px solid #d6e0e8; margin:0; padding:0 }
+#wr-outline details[open] { padding-bottom:9px }
+#wr-outline summary { padding:12px 18px 12px 10px; font-weight:600; font-size:15px; cursor:pointer;
+  color:#244862; line-height:1.5; list-style:none; position:relative }
+#wr-outline summary::-webkit-details-marker { display:none }
+#wr-outline summary::after { content:""; width:6px; height:6px; border:solid #627f92; border-width:0 1.5px 1.5px 0;
+  transform:rotate(-45deg); position:absolute; right:7px; top:19px }
+#wr-outline details[open] summary::after { transform:rotate(45deg); top:16px }
+#wr-outline details.wr-active summary { color:#006b63 }
+#wr-outline a { display:block; font-size:14px; line-height:1.5; padding:6px 7px 6px 14px; border-left:3px solid transparent }
+#wr-outline a[aria-current] { color:#005f59; background:#dfefed; border-color:#158076; font-weight:600 }
+#wr-outline a:hover { background:#e6eff5 }
+#wr-outline a.wr-featured { display:flex; justify-content:space-between; align-items:center; padding:10px;
+  border:0; color:#00675f; background:#deefed; font-size:15px; font-weight:600; margin:3px 0 12px }
+#wr-outline a.wr-featured::after { content:"→"; font-size:18px; line-height:1 }
+#wr-outline a.wr-featured[aria-current], #wr-outline a.wr-featured:hover { color:#fff; background:#096e66 }
+#wr-zoom { padding:10px; border:0; max-height:94dvh; max-width:96vw }
+#wr-zoom::backdrop { background:#152b3fc9 }
+#wr-zoom button { display:block; position:sticky; top:0; left:0; margin-left:auto; padding:5px 14px; background:#1d445c; color:white; cursor:pointer; border:none }
+#wr-zoom img { display:block; margin:auto }
+@media screen {
+  html { font:18px/1.84 "Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif; background:#f1f5f8; color:#223c50; scroll-padding-top:66px }
+  .wr-layout { display:grid; grid-template-columns:254px minmax(0,1fr); column-gap:32px; align-items:start }
+  .wr-layout main { width:100%; max-width:none; position:static; margin:0; min-width:0; overflow-wrap:anywhere }
+  .wr-layout main>section { margin:22px auto; padding:38px clamp(32px,4vw,58px); max-width:900px; background:#fff; border:1px solid #dce6ec }
+  .wr-layout main p { margin-bottom:0 }
+  .wr-layout main img, .wr-layout video { max-width:100% }
+  .wr-layout main>section>footer, .wr-layout main>section>header { font-size:14px }
+  .wr-layout main figcaption { font-size:15.5px; line-height:1.7 }
+  .wr-layout main>section :target { scroll-margin-top:12px }
+  .wr-layout main>section>h1 { font-size:2.04em }
+  .wr-layout main>section>h2 { font-size:1.55em }
+}
+@media screen and (max-width:1060px) {
+  .wr-layout { display:block; padding:0 14px }
+  .wr-tools { max-width:935px; gap:18px; padding:0 18px }
+  #wr-toggle { display:block }
+  #wr-outline { display:none; position:fixed; top:54px; left:0; width:min(92vw,354px); padding:10px 18px 18px; max-height:calc(100dvh - 60px);
+    background:white; box-shadow:0 10px 30px #142f4329; z-index:11 }
+  #wr-outline.wr-open { display:block }
+  #wr-outline a { padding:10px 8px 10px 17px; font-size:15px }
+}
+@media screen and (max-width:730px) {
+  html { font-size:17px; line-height:1.82 }
+  .wr-layout { padding:0 }
+  .wr-tools { gap:14px; font-size:14px; padding:0 16px }
+  .wr-title { visibility:hidden }
+  .wr-tools a,.wr-tools button { white-space:nowrap }
+  .wr-tools { gap:clamp(8px,3vw,14px) }
+  .wr-layout main>section { padding:24px 18px; margin:12px 0; border-inline:0 }
+  .wr-layout main>section>h1 { font-size:clamp(21px,6.35vw,29px); letter-spacing:.01em; text-wrap:balance }
+  .wr-layout main>section>h2 { font-size:1.36em }
+  .wr-layout main>section>header, .wr-layout main>section>footer { font-size:12px }
+  .wr-layout main figcaption { font-size:14.5px }
+  .wr-layout main>section>p { text-align:left; text-wrap:pretty }
+}
+@media print { .wr-bar,#wr-outline,#wr-zoom { display:none } }

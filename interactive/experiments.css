@@ -122,7 +122,7 @@
 .experiment .controls{gap:7px}
 .experiment .controls label{flex-wrap:wrap}
 .experiment .numbers span{margin-right:.8em;font-size:13px}
-.experiment .chart svg text{font-size:19px}
+.experiment:not([data-experiment=residual]) .chart svg text{font-size:19px}
 .experiment[data-experiment=uq] .chart svg text{font-size:13px}
 .experiment .strip{height:285px}
 .experiment select{font-size:13px}
@@ -217,3 +217,162 @@
 .experiment .report-pair .plot text{font-size:19px}
 .experiment .report-pair .updated th,.experiment .report-pair .updated td{font-size:12px}
 }
+.experiment .rate-axis{position:relative;display:flex;flex:1;min-width:60px}
+.experiment .rate-axis input[type=range]{width:100%;margin:0}
+.experiment .threshold{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:12px;line-height:16px;color:#96441d;pointer-events:none}
+.experiment .threshold:before{content:'';display:block;margin:-5px auto 1px;width:2px;height:6px;background:#b05a25}
+@media screen{.experiment[data-experiment=residual] .controls{margin-bottom:23px}}
+/* Matched rows share one physical time and distance scale. */
+.experiment .route-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.experiment .plan-row{padding:8px 0;border-bottom:1px solid #d6e1e9}
+.experiment .plan-title,.experiment .route-caption{display:flex;align-items:baseline;flex-wrap:wrap;gap:7px 10px}
+.experiment .plan-title{align-items:center;font-size:14px;background:#eff5f8;padding:6px 9px;color:#184a62}
+.experiment .plan-title select{padding:3px 7px}
+.experiment .plan-avg{margin-left:auto}
+.experiment .plan-avg b{font-size:16px;color:#006b60}
+.experiment .route-caption{justify-content:space-between;padding:8px 5px 0 20px;color:#315669;font-size:13px}
+.experiment .route-caption b{color:#173f56}
+.experiment .route-grid .strip{margin:5px 5px 22px 20px;height:auto;aspect-ratio:1.42}
+.experiment .route-grid .cross{left:-15px;font-size:12px}
+.experiment .paper-name{display:none}
+.experiment[data-experiment=carry] .chart svg{max-height:none}
+.experiment[data-experiment=fullCycle] .plot{display:grid;grid-template-columns:minmax(0,2.12fr) minmax(0,1fr);gap:8px;align-items:center}
+.experiment[data-experiment=fullCycle] .plot svg+svg{font-size:15px}
+@media screen and (max-width:740px){
+ .experiment .route-grid{gap:7px}
+ .experiment .route-caption{display:block;padding:4px 0 0 12px;font-size:11px;line-height:1.5}
+ .experiment .route-caption span{display:block}
+ .experiment .route-grid .strip{margin:4px 2px 20px 13px;aspect-ratio:auto;height:clamp(168px,45vw,245px)}
+ .experiment .route-grid .cross{font-size:10px;left:-11px}
+ .experiment .route-grid .ticks{font-size:10px}
+ .experiment .plan-title{padding:4px;gap:3px 6px}
+ .experiment .plan-title select{font-size:12px;padding:3px}
+ .experiment .plan-avg,.experiment .plan-avg b{font-size:12px}
+ .experiment[data-experiment=fullCycle] .plot{display:block}
+ .experiment[data-experiment=fullCycle] .plot svg+svg{height:auto;max-width:222px;margin:8px auto 0}
+ .experiment[data-experiment=fullCycle] .controls:has(.pair){gap:6px;justify-content:space-between}
+ .experiment[data-experiment=fullCycle] label:has(.pair){min-width:0;flex:none;gap:5px}
+ .experiment[data-experiment=fullCycle] .choices{gap:3px}
+ .experiment[data-experiment=fullCycle] .choices button{padding:5px 7px;font-size:13px}
+ .experiment[data-experiment=arterial] .controls{display:grid;grid-template-columns:1fr auto;gap:6px 10px}
+ .experiment[data-experiment=arterial] .controls label:has(.adjust){grid-row:2;grid-column:1/-1;flex-wrap:nowrap}
+ .experiment[data-experiment=arterial] .site{justify-self:start}
+ .experiment[data-experiment=arterial] .plan-title{display:grid;grid-template-columns:auto auto 1fr;align-items:center}
+ .experiment[data-experiment=arterial] .plan-avg{text-align:right;line-height:1.35}
+ .experiment .plan-avg b{white-space:nowrap}
+ .experiment[data-experiment=uq] .history th{min-width:50px;white-space:nowrap}
+}
+@media screen and (max-width:375px){
+ .experiment[data-experiment=arterial] .plan-avg b{display:block}
+ .experiment[data-experiment=arterial] .route-caption{font-size:10px}
+ .experiment[data-experiment=arterial] .ticks{font-size:9px}
+ .experiment[data-experiment=fullCycle] .choices button{padding:5px;font-size:12px}
+}
+@media screen and (min-width:741px) and (max-width:1000px){
+ .experiment .route-grid .strip{aspect-ratio:auto;height:clamp(206px,26vw,242px)}
+ .experiment .route-caption{font-size:12px;gap:1px 6px}
+}
+@media screen{
+ .experiment[data-experiment=fullCycle] .plot{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+ .experiment[data-experiment=fullCycle] .plot svg+svg{font-size:inherit}
+ .experiment[data-experiment=residual] .chart svg{max-height:none}
+ .experiment[data-experiment=uq] .postpair .chart{margin-block:6px}
+ .experiment .plan-row+.plan-row{padding-top:12px}
+}
+@media print{
+ .experiment .paper-name{display:block}
+ .experiment .plan-title select,.experiment[data-experiment=arterial] .fine{display:none}
+ .experiment .plan-title,.experiment .plan-avg b{font-size:12px;padding:2px 3px}
+ .experiment .plan-row{padding:3px 0}
+ .experiment .route-caption{font-size:11px;padding-top:1px}
+ .experiment .route-grid{gap:10px}
+ .experiment .route-grid .strip{height:190px;margin:2px 6px 16px 20px;aspect-ratio:auto}
+ .experiment .route-grid .cross,.experiment .route-grid .ticks{font-size:10px}
+ .experiment[data-experiment=arterial] .observation{font-size:12px;padding:4px}
+ .experiment[data-experiment=carry] .chart svg{max-height:395px}
+ .experiment[data-experiment=residual] .chart svg{max-height:245px}
+}
+/* The same cell colours and reading order carry through to the arithmetic. */
+.experiment .edge-fig + .readline{margin:0 0 10px;background:#f1f7f7;padding:10px 14px}
+.experiment .rule{display:flex;gap:6px 18px;align-items:center;flex-wrap:wrap}
+.experiment .rule .chance{color:#00695e;font-size:18px;margin-left:auto}
+.experiment .symbolic{font-size:16px;font-family:"STIX Two Math","Cambria Math","Times New Roman",serif;color:#193e59;line-height:1.55}
+.experiment .symbolic sub{font-size:.77em;line-height:0}
+.experiment .sum-op{display:inline-flex;vertical-align:middle;align-items:center;flex-direction:column;margin:0 3px;line-height:1}
+.experiment .sum-op>span{font-size:1.27em}
+.experiment .sum-op small{font-size:.75em;margin-top:2px}
+.experiment .arithmetic{font-size:16px;line-height:2.05;overflow-wrap:normal;font-variant-numeric:tabular-nums;margin:4px 0 2px}
+.experiment .term,.experiment .result{display:inline-block;padding:1px 7px;border:1px solid;border-radius:4px;font-weight:550;line-height:1.42;white-space:nowrap}
+.experiment .term.queue{background:#fff6eb;color:#903c15;border-color:#d27c50}
+.experiment .term.arrival,.experiment .term.empty{background:#e8f2fc;color:#145782;border-color:#6697bc}
+.experiment .result{background:#dbf2eb;color:#006257;border-color:#409582}
+.experiment .qdist [data-factor].lit{stroke-width:4;fill:currentColor;fill-opacity:.12}
+.experiment .term:hover{box-shadow:0 0 0 1px currentColor}
+@media screen and (max-width:720px){
+ .experiment .rule{gap:4px 8px}
+ .experiment .symbolic{order:1;flex-basis:100%;font-size:16px}
+ .experiment .edge-fig + .readline{padding:9px 10px}
+ .experiment .arithmetic{font-size:14px}
+ .experiment .term,.experiment .result{padding:1px 4px}
+}
+@media print{
+ .experiment .edge-fig + .readline .rule{font-size:12px}
+ .experiment .rule .chance,.experiment .symbolic,.experiment .arithmetic{font-size:13px}
+ .experiment .edge-fig + .readline .arithmetic{line-height:1.58;margin:2px 0}
+ .experiment .edge-fig + .readline .term,.experiment .edge-fig + .readline .result{padding:0 5px}
+}
+
+.experiment .arithmetic .product,.experiment .arithmetic .equals{white-space:nowrap}
+.experiment .qdist [data-factor].lit{stroke:#a63704;stroke-width:4.2;fill:#ffd367;fill-opacity:.28}
+
+.experiment[data-experiment=residual] .slice-note{background:#f1f7f7;color:#20495e;margin:5px 0 10px;padding:8px 12px;font-size:14px;line-height:1.65}
+.experiment[data-experiment=residual] .phase-label{cursor:default}
+.experiment[data-experiment=residual] .phase-label.subdued{opacity:.62}
+.experiment[data-experiment=residual] :is(.phase-edges,.phase-leader,.phase-dot).subdued{opacity:.13}
+.experiment[data-experiment=residual] .stepNow{min-width:4.8em;text-align:right}
+@media screen{
+ .experiment[data-experiment=residual] .controls{column-gap:32px;row-gap:24px}
+ .experiment[data-experiment=residual] .controls label{min-width:min(100%,280px);flex-wrap:nowrap}
+ .experiment[data-experiment=residual] .demand{margin-top:6px}
+
+}
+@media print{
+ .experiment[data-experiment=residual] .slice-note{display:none}
+ .experiment[data-experiment=residual] .chart svg{max-height:305px}
+ .experiment[data-experiment=residual] .phase-label{opacity:1}
+}
+
+.experiment .route-caption>span{display:flex;gap:0 .85em;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.experiment .route-caption>span>i{font-style:normal;white-space:nowrap}
+.experiment .plan-avg{font-variant-numeric:tabular-nums}
+@media screen and (max-width:740px){
+ .experiment[data-experiment=arterial] .plan-title{grid-template-columns:auto 1fr}
+ .experiment[data-experiment=arterial] .plan-title select{justify-self:start}
+ .experiment[data-experiment=arterial] .plan-avg{grid-column:1/-1;text-align:left;margin:2px 0}
+ .experiment[data-experiment=arterial] .plan-avg b{display:inline}
+ .experiment .route-caption>span{display:block}
+ .experiment .route-caption>span>i{font-style:normal;display:block}
+}
+
+/* Each direction in a plan shares the baseline of the taller caption. */
+.experiment .direction-panel{display:grid;grid-template-rows:1fr auto;grid-template-columns:minmax(0,1fr)}
+.experiment .route-caption{align-content:flex-start}
+@media screen and (min-width:741px) and (max-width:930px){
+ .experiment .route-caption{display:block}
+ .experiment .route-caption>span{margin-top:2px}
+}
+
+@media screen {
+ .experiment[data-experiment=residual] .controls{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:24px 17px}
+ .experiment[data-experiment=residual] .controls label{min-width:0}
+ .experiment[data-experiment=residual] .controls input{min-width:0}
+ .experiment[data-experiment=residual] .controls .rate-axis{min-width:75px}
+}
+@media screen and (max-width:850px){
+ .experiment[data-experiment=residual] .controls{grid-template-columns:minmax(0,1fr) auto}
+ .experiment[data-experiment=residual] .controls label:first-child{grid-column:1/-1}
+ .experiment[data-experiment=residual] .controls label{font-size:14px;gap:6px}
+}
+@media print{.experiment[data-experiment=newell] .chart svg{max-height:343px}}
+
+@media print{.experiment[data-experiment=clockView] .chart svg{max-height:215px}}
