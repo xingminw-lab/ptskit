@@ -51,3 +51,16 @@ test('zero timestamp noise leaves fixed clocks exact; independent errors add twi
   assert.ok(Math.abs(group.v-2*sigma*sigma)<Math.max(.001,.20*sigma*sigma));
  }
 });
+
+test('the observed window stays fixed as the calibration sample grows',()=>{
+ const m=corridor(), first=feedbackCase(m,10,.5,.5);
+ for(const n of [80,130,240]){
+   const more=feedbackCase(m,n,.5,.5);
+   assert.deepEqual(more.raw,first.raw);
+   assert.ok(more.count>first.count);
+   assert.notDeepEqual(more.rows,first.rows);
+ }
+ const plan=m.wave(1);
+ assert.equal(m.band(plan,1).width,m.green);
+ for(let i=1;i<plan.length;i++)assert.equal(m.mod(plan[i]-plan[i-1]),m.links[i-1]);
+});

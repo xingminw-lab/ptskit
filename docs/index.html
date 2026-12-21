@@ -658,23 +658,35 @@ section > p:not(.ref):not(.bib):not(:has(> .katex-display)){text-indent:2em}
 .experiment .offset-rail{position:relative;grid-column:2;grid-row:2;background:#f1f7f9;border-radius:6px}
 .experiment .offset-rail label{position:absolute;transform:translateY(-50%);inset-inline:3px;min-width:0;gap:4px;font-size:13px;line-height:1.2;padding:0 3px}
 .experiment .offset-rail label:focus-within,.experiment .offset-rail label:hover{background:#d9f0ed;border-radius:5px}
-.experiment .offset-rail input[type=range]{margin:0;min-width:0;width:100%;height:32px;cursor:ew-resize;touch-action:none}
+.experiment .offset-rail input[type=range]{margin:0;min-width:0;width:100%;height:32px;cursor:pointer;touch-action:none}
 .experiment .offset-rail output{min-width:2ch;text-align:right}
 .experiment .strip canvas{border:0;outline:1px solid #dbe6ec}
+.experiment[data-experiment=overview]{--rail-width:clamp(130px,20cqw,180px);--rail-gap:12px}
+.experiment[data-experiment=overview] :is(.labhead,.route-key,.probe-tools,.estimate){margin-right:calc(var(--rail-width) + var(--rail-gap))}
 .experiment .route-key,.experiment .probe-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px}
-.experiment .probe-tools{background:#eff6f8;padding:7px 12px;margin:10px 0;font-size:14px}
+.experiment .probe-tools{background:#eff6f8;padding:6px 12px;margin:9px 0 10px;font-size:14px;border-radius:4px}
+.experiment .timing-tools{justify-content:flex-start;gap:6px 10px}
+.experiment .timing-tools button{padding:3px 9px}
+.experiment .timing-tools .apply-wave{background:#00796f;border-color:#00796f;color:white}
+.experiment .timing-tools .apply-wave:hover{background:#006159}
+.experiment .timing-status{font-size:13px;color:#385a70}
 .experiment .probe-tools label{min-width:196px;gap:5px}
 .experiment .probe-tools input[type=range]{width:70px;margin:0}
 .experiment .probe-tools output{min-width:3em}
 .experiment .corridor-step{padding-top:12px}
 .experiment .route-key span,.experiment .estimate{color:#496577;font-size:14px}
 .experiment .estimate{background:#eff6f8;padding:8px 12px;margin:8px 0}
-.experiment .route-frame{display:grid;grid-template-columns:minmax(0,1fr) clamp(130px,20cqw,180px);gap:12px;margin:10px 0 28px 24px;grid-template-rows:clamp(328px,49cqw,458px)}
+.experiment .route-frame{display:grid;grid-template-columns:minmax(0,1fr) var(--rail-width);gap:var(--rail-gap);margin:10px 0 28px 24px;grid-template-rows:clamp(328px,49cqw,458px)}
 .experiment .route-frame .strip{margin:0;height:100%;aspect-ratio:auto}
 .experiment .route-frame .offset-rail{grid-row:1}
 .experiment .corridor-step .cross{left:-21px;color:#254e66}
 @container (max-width:660px){
- .experiment .route-frame{grid-template-columns:minmax(0,1fr) 82px;gap:6px}
+ .experiment .corridor-step,.experiment[data-experiment=overview] :is(.labhead,.estimate){--rail-width:82px;--rail-gap:6px}
+ .experiment .timing-tools{gap:6px}
+ .experiment .timing-tools button{font-size:13px;padding:4px 8px}
+ .experiment .timing-status{flex-basis:100%;font-size:12px}
+ .experiment .probe-tools{padding:5px 7px}
+ .experiment .probe-tools label{min-width:0;font-size:13px}
  .experiment .route-grid{gap:5px;grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr);grid-template-rows:auto 308px}
  .experiment .route-grid .route-caption{font-size:11px}
  .experiment .route-grid .route-caption>span{display:block}
@@ -688,8 +700,9 @@ section > p:not(.ref):not(.bib):not(:has(> .katex-display)){text-indent:2em}
  .experiment .probe-tools label{flex-basis:100%}
 }
 @media print{
+ .experiment[data-experiment=overview] :is(.labhead,.route-key,.probe-tools,.estimate){margin-right:52px}
  .experiment .probe-tools,.experiment .offset-rail input[type=range]{display:none}
- .experiment .route-frame{grid-template-columns:1fr 44px;grid-template-rows:136px;margin:3px 4px 17px 21px}
+ .experiment .route-frame{grid-template-columns:1fr 44px;grid-template-rows:132px;margin:3px 4px 17px 21px}
  .experiment .corridor-step{padding-top:2px}
  .experiment .route-key,.experiment .route-key span,.experiment .estimate{font-size:12px;line-height:1.35}
  .experiment .estimate{padding:2px 4px;margin:3px 0}
@@ -797,8 +810,8 @@ body { margin:0 }
 <h2>从稀疏观测到信号优化</h2>
 <p>沿<a href="#arterial">第四章的干线</a>从 A 向北行驶，依次经过六个路口。信号周期为 90 秒。蓝色斜线表示行驶，橙色横线表示停车。横线离停止线越远，车停得越靠后。</p>
 <div class="experiment" data-experiment="overview"></div>
-<p>观测取自原方案下的合成车队。按同一时钟折叠轨迹，以各段上报次数除以观测周期数和渗透率，估计相应位置的行驶与等待概率。这里假定渗透率已知，每次来车机会的到达概率相同。<a href="#inverse">第三章</a>讨论如何从停车信息反推未知参数。</p>
-<p>拖动右侧 D 口滑块，将开绿时刻从 52 秒调到 62 秒，对照后两幅图，观察车队在 D、E 两处的等待如何变化。调整配时只改变预测，前两幅图保留原观测。</p><footer><span>王兴民　·　网联汽车与交通信号</span><span>02</span></footer></section><section id="map" data-part="前言与导读" data-label="交通观测与信号控制的闭环"><header><span>网联汽车与交通信号</span><span>前言与导读</span></header>
+<p>图 01 固定展示 270 秒。到达概率影响进入干线的车数，渗透率决定每辆车上报的概率。图 02 将多周期的合成轨迹按信号周期对齐。增加观测周期数会增加标定样本，图 01 保持不变。</p>
+<p>每段轨迹的上报次数除以观测周期数和渗透率，可估计该段的出现概率。图 03 用标定后的需求比较配时。「单向绿波」按路段行程时间依次安排下游开绿。这里假定渗透率已知，<a href="#inverse">第三章</a>讨论如何估计它。</p><footer><span>王兴民　·　网联汽车与交通信号</span><span>02</span></footer></section><section id="map" data-part="前言与导读" data-label="交通观测与信号控制的闭环"><header><span>网联汽车与交通信号</span><span>前言与导读</span></header>
 <h2>交通观测与信号控制的闭环</h2>
 <p>配时改变排队，排队又影响下一次观测。要判断调整是否有效，需要把在道路上观测到的结果，与调整前对候选方案的推算区分开。</p>
 <figure><button class="fullimg" type="button" title="点击放大"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgMzg0IiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjM4NCIgZm9udC1mYW1pbHk9IkFyaWFsLCBQaW5nRmFuZyBTQywgSGlyYWdpbm8gU2FucyBHQiwgc2Fucy1zZXJpZiI+PHJlY3Qgd2lkdGg9IjkwMCIgaGVpZ2h0PSIzODQiIGZpbGw9IiNmNGY4ZmIiLz48cmVjdCB4PSIyNSIgeT0iNDUiIHdpZHRoPSIyMDYiIGhlaWdodD0iODIiIHJ4PSI2IiBmaWxsPSIjZTFlZmZiIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHRleHQgeD0iMTI4LjAiIHk9IjgxLjAiIGZpbGw9IiMxYTY1OWYiIGZvbnQtc2l6ZT0iMjEiIGZvbnQtd2VpZ2h0PSI2NTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuWHuuihjOmcgOaxgjwvdGV4dD48dGV4dCB4PSIxMjguMCIgeT0iMTA4LjAiIGZpbGw9IiMxNTM5NTciIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI1MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuWQhOaWueWQkeeahOadpei9pjwvdGV4dD48cmVjdCB4PSIzMTUiIHk9IjQ1IiB3aWR0aD0iMjcwIiBoZWlnaHQ9IjgyIiByeD0iNiIgZmlsbD0iI2RjZjFlYyIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjEuNCIvPjx0ZXh0IHg9IjQ1MC4wIiB5PSI4MS4wIiBmaWxsPSIjMDQ3Yjc2IiBmb250LXNpemU9IjIxIiBmb250LXdlaWdodD0iNjUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7pgZPot6/kuqTpgJrns7vnu588L3RleHQ+PHRleHQgeD0iNDUwLjAiIHk9IjEwOC4wIiBmaWxsPSIjMTUzOTU3IiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNTAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7kv6Hlj7fkvZznlKjkuIvnmoTovabovobov5Dliqg8L3RleHQ+PHJlY3QgeD0iNjYzIiB5PSI0NSIgd2lkdGg9IjIxMiIgaGVpZ2h0PSI4MiIgcng9IjYiIGZpbGw9IiNlMWVmZmIiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48dGV4dCB4PSI3NjkuMCIgeT0iODEuMCIgZmlsbD0iIzFhNjU5ZiIgZm9udC1zaXplPSIyMSIgZm9udC13ZWlnaHQ9IjY1MCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+6L2o6L+56KeC5rWLPC90ZXh0Pjx0ZXh0IHg9Ijc2OS4wIiB5PSIxMDguMCIgZmlsbD0iIzE1Mzk1NyIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjUwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+5pe26Ze044CB5L2N572u44CB5YGc6L2mPC90ZXh0PjxwYXRoIGQ9Ik0yMzIgODYgTDMwNyA4NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWE2NTlmIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWRhc2hhcnJheT0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTI5OC4zNyA5MS4wNiBMMzA3IDg2IEwyOTguMzcgODAuOTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFhNjU5ZiIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1kYXNoYXJyYXk9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01ODYgODYgTDY1NiA4NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWE2NTlmIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWRhc2hhcnJheT0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTY0Ny4zNyA5MS4wNiBMNjU2IDg2IEw2NDcuMzcgODAuOTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFhNjU5ZiIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1kYXNoYXJyYXk9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjx0ZXh0IHg9IjQ1MCIgeT0iMjgiIGZpbGw9IiMwNDdiNzYiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI2NTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPumBk+i3r+i/kOihjDwvdGV4dD48cGF0aCBkPSJNNzY5IDEyOSBMNzY5IDIyMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWE2NTlmIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWRhc2hhcnJheT0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTc2My45NCAyMTMuMzcgTDc2OSAyMjIgTDc3NC4wNiAyMTMuMzciIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFhNjU5ZiIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1kYXNoYXJyYXk9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjx0ZXh0IHg9Ijc1MyIgeT0iMTY0IiBmaWxsPSIjNDk2ODgyIiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNTAwIiB0ZXh0LWFuY2hvcj0iZW5kIj7nqIDnlo/moLfmnKw8L3RleHQ+PHRleHQgeD0iNzUzIiB5PSIxOTAiIGZpbGw9IiM0OTY4ODIiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI1MDAiIHRleHQtYW5jaG9yPSJlbmQiPuW3suefpeS/oeWPtzwvdGV4dD48cmVjdCB4PSI2NjMiIHk9IjIyOCIgd2lkdGg9IjIxMiIgaGVpZ2h0PSI5MCIgcng9IjYiIGZpbGw9IiNlMWVmZmIiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48dGV4dCB4PSI3NjkuMCIgeT0iMjY4LjAiIGZpbGw9IiMxYTY1OWYiIGZvbnQtc2l6ZT0iMjEiIGZvbnQtd2VpZ2h0PSI2NTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPueKtuaAgeS8sOiuoTwvdGV4dD48dGV4dCB4PSI3NjkuMCIgeT0iMjk1LjAiIGZpbGw9IiMxNTM5NTciIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI1MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPumcgOaxguOAgea4l+mAj+eOh+OAgeaOkumYnzwvdGV4dD48cmVjdCB4PSIzMTUiIHk9IjIyOCIgd2lkdGg9IjI3MCIgaGVpZ2h0PSI5MCIgcng9IjYiIGZpbGw9IiNlMWVmZmIiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48dGV4dCB4PSI0NTAuMCIgeT0iMjY4LjAiIGZpbGw9IiMxYTY1OWYiIGZvbnQtc2l6ZT0iMjEiIGZvbnQtd2VpZ2h0PSI2NTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuamgueOh+aXtuepuuWbvuaooeWeizwvdGV4dD48dGV4dCB4PSI0NTAuMCIgeT0iMjk1LjAiIGZpbGw9IiMxNTM5NTciIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI1MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPue7meWumuaWueahiO+8jOaOqOeul+WBnOi9puS4juW7tuivrzwvdGV4dD48cmVjdCB4PSIyNSIgeT0iMjI4IiB3aWR0aD0iMjA2IiBoZWlnaHQ9IjkwIiByeD0iNiIgZmlsbD0iI2Y5ZTlkYSIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjEuNCIvPjx0ZXh0IHg9IjEyOC4wIiB5PSIyNjguMCIgZmlsbD0iI2FhNTAxYyIgZm9udC1zaXplPSIyMSIgZm9udC13ZWlnaHQ9IjY1MCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+5L+h5Y+35LyY5YyWPC90ZXh0Pjx0ZXh0IHg9IjEyOC4wIiB5PSIyOTUuMCIgZmlsbD0iIzE1Mzk1NyIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjUwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+5q+U6L6D5bm26YCJ5oup55u45L2N5beuPC90ZXh0PjxwYXRoIGQ9Ik02NjAgMjczIEw1OTIgMjczIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYTY1OWYiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtZGFzaGFycmF5PSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNjAwLjYzIDI2Ny45NCBMNTkyIDI3MyBMNjAwLjYzIDI3OC4wNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWE2NTlmIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWRhc2hhcnJheT0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTMxMiAyNjAgTDIzOSAyNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFhNjU5ZiIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1kYXNoYXJyYXk9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yNDcuNjMgMjU0Ljk0IEwyMzkgMjYwIEwyNDcuNjMgMjY1LjA2IiBmaWxsPSJub25lIiBzdHJva2U9IiMxYTY1OWYiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtZGFzaGFycmF5PSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMjMzIDI5NiBMMzA3IDI5NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYWE1MDFjIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWRhc2hhcnJheT0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTI5OC4zNyAzMDEuMDYgTDMwNyAyOTYgTDI5OC4zNyAyOTAuOTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2FhNTAxYyIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1kYXNoYXJyYXk9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0gMTI4IDIyNiBWIDE3MyBIIDQ0OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDQ3Yjc2IiBzdHJva2Utd2lkdGg9IjIuOCIgc3Ryb2tlLWRhc2hhcnJheT0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTQ0OCAxNzMgTDQ0OCAxMzQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzA0N2I3NiIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1kYXNoYXJyYXk9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00NTMuMDYgMTQyLjYzIEw0NDggMTM0IEw0NDIuOTQgMTQyLjYzIiBmaWxsPSJub25lIiBzdHJva2U9IiMwNDdiNzYiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtZGFzaGFycmF5PSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48dGV4dCB4PSIyNjMiIHk9IjE2MCIgZmlsbD0iIzA0N2I3NiIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjY1MCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+5a6e5pa96YCJ5a6a5pa55qGIPC90ZXh0PjxwYXRoIGQ9Ik0gMjcwIDMwMSBWIDM0NyBIIDI5OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYWE1MDFjIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWRhc2hhcnJheT0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHRleHQgeD0iMzA4IiB5PSIzNTQiIGZpbGw9IiNhYTUwMWMiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI1MDAiIHRleHQtYW5jaG9yPSJzdGFydCI+5YCZ6YCJ6YWN5pe25Y+N5aSN6K+E5Lyw77yM6ZyA5rGC5L+d5oyB5LiA6Ie0PC90ZXh0Pjwvc3ZnPg==" alt="上方是道路上发生的交通过程。下方利用相同的需求比较不同配时。只有实施方案、重新观测，才能检验预期的改善是否出现。"></button><figcaption>上方是道路上发生的交通过程。下方利用相同的需求比较不同配时。只有实施方案、重新观测，才能检验预期的改善是否出现。</figcaption></figure>
@@ -1690,27 +1703,37 @@ function feedbackCase(m,cycles,phi,rate){
 if(typeof module!=='undefined'&&module.exports)module.exports=feedbackCase;
 
 function overview(root){
- const m=arterialModel(),paint=routePainter(m,()=>false);
+ const m=arterialModel(),wave=m.wave(1),paint=routePainter(m,()=>true);
  const names=['稀疏观测轨迹','周期聚合轨迹','标定后的概率时空图'];
+ const tools=[
+   range('share','渗透率',5,100,5)+range('demand','到达概率',10,100,5),
+   range('periods','观测周期数',10,240,10),
+   '<button class="apply-wave" type="button">单向绿波</button><button class="restore-plan" type="button">重置配时</button><span class="timing-status"></span>'
+ ];
  const plot=k=>'<div class="corridor-step"><div class="route-key"><strong>0'+(k+1)+'　'+names[k]+'</strong><span></span></div>'+
+   '<div class="probe-tools'+(k===2?' timing-tools':'')+'">'+tools[k]+'</div>'+
    '<div class="route-frame"><div class="strip"><canvas class="route" role="img" aria-label="北向 A 至 F，'+names[k]+'"></canvas>'+
    m.sites.map((pos,i)=>'<b class="cross" style="top:'+100*(1-pos/m.length)+'%">'+'ABCDEF'[i]+'</b>').join('')+
    '<div class="ticks"><span>0</span><span>90</span><span>180</span><span>270 秒</span></div></div>'+(k===2?offsetRail(m,2):'')+'</div></div>';
  root.innerHTML=hd('北向干线　A → F')+
-   '<div class="probe-tools">'+range('periods','观测周期数',10,240,10)+range('share','渗透率',5,100,5)+range('demand','到达概率',10,100,5)+'</div>'+
    plot(0)+plot(1)+'<div class="estimate"></div>'+plot(2)+
    '<div class="numbers"></div><div class="note"></div>';
  const el=k=>root.querySelector('.'+k);
+ el('reset').textContent='全部重置';
  const labels=root.querySelectorAll('.route-key span');
  const panels=[...root.querySelectorAll('.route')].map(c=>({plan:m.base,plain:true,source:{value:0},canvases:[null,c]}));
- let sample,base,plan;
+ let sample,base,plan,showWave=false;
  function render(k,path){
    const panel=panels[k];
    panel.prediction={paths:[null,path]};
    paint(1,panel);
  }
  function scenario(){
+   const original=plan.every((v,i)=>v===m.base[i]);
    panels[2].plan=plan;
+   panels[2].plain=!showWave;
+   el('apply-wave').setAttribute('aria-pressed',String(showWave));
+   el('timing-status').textContent=showWave?'浅绿带内可按自由流速度连续通过六个路口。':original?'原方案 · 拖动右侧滑块调整配时。':'手动调整 · 观测和标定结果保持不变。';
    const now=sample.predict(plan);
    render(2,now||{rows:[]});
    syncRail(root,plan);
@@ -1723,18 +1746,22 @@ function overview(root){
    panels[0].traces=sample.raw;
    render(0);render(1,{rows:sample.rows});scenario();
  }
- function collect(){
+ function collect(e){
    const n=+el('periods').value,share=+el('share').value,p=+el('demand').value;
    el('periodsNow').textContent=n;el('shareNow').textContent=share+'%';el('demandNow').textContent=p+'%';
    sample=feedbackCase(m,n,share/100,p/100);
    base=sample.predict(m.base);
-   labels[0].textContent='连续 270 秒内可见 '+sample.raw.length+' 条轨迹';
-   labels[1].textContent=n+' 个周期 · '+sample.count+' 辆上报 · 同一周期重复展示三次';
+   labels[0].textContent='固定 270 秒 · '+sample.raw.length+' 条上报轨迹';
+   labels[1].textContent=sample.count+' 辆上报 · 聚合周期重复显示三次';
    el('estimate').textContent='每周期有 20 次来车机会。按渗透率折算，估计每周期到达 '+(20*sample.fit).toFixed(1)+' 辆，标定到达概率为 '+(100*sample.fit).toFixed(1)+'%。';
-   draw();
+   if(e?.target===el('periods')){
+     render(1,{rows:sample.rows});scenario();
+   }else draw();
  }
- bindRail(root,(i,t)=>{if(plan[i]!==t){plan[i]=t;scenario()}});
- const reset=()=>{plan=m.base.slice();el('periods').value=80;el('share').value=15;el('demand').value=60;collect()};
+ bindRail(root,(i,t)=>{if(plan[i]!==t){plan[i]=t;showWave=false;scenario()}});
+ el('apply-wave').onclick=()=>{plan=wave.slice();showWave=true;scenario()};
+ el('restore-plan').onclick=()=>{plan=m.base.slice();showWave=false;scenario()};
+ const reset=()=>{showWave=false;plan=m.base.slice();el('periods').value=80;el('share').value=15;el('demand').value=60;collect()};
  root.querySelectorAll('.probe-tools input').forEach(x=>x.oninput=collect);
  el('reset').onclick=reset;hooks.push(reset);reset();
  new ResizeObserver(draw).observe(el('strip'));

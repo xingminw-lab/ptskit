@@ -456,23 +456,35 @@
 .experiment .offset-rail{position:relative;grid-column:2;grid-row:2;background:#f1f7f9;border-radius:6px}
 .experiment .offset-rail label{position:absolute;transform:translateY(-50%);inset-inline:3px;min-width:0;gap:4px;font-size:13px;line-height:1.2;padding:0 3px}
 .experiment .offset-rail label:focus-within,.experiment .offset-rail label:hover{background:#d9f0ed;border-radius:5px}
-.experiment .offset-rail input[type=range]{margin:0;min-width:0;width:100%;height:32px;cursor:ew-resize;touch-action:none}
+.experiment .offset-rail input[type=range]{margin:0;min-width:0;width:100%;height:32px;cursor:pointer;touch-action:none}
 .experiment .offset-rail output{min-width:2ch;text-align:right}
 .experiment .strip canvas{border:0;outline:1px solid #dbe6ec}
+.experiment[data-experiment=overview]{--rail-width:clamp(130px,20cqw,180px);--rail-gap:12px}
+.experiment[data-experiment=overview] :is(.labhead,.route-key,.probe-tools,.estimate){margin-right:calc(var(--rail-width) + var(--rail-gap))}
 .experiment .route-key,.experiment .probe-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px}
-.experiment .probe-tools{background:#eff6f8;padding:7px 12px;margin:10px 0;font-size:14px}
+.experiment .probe-tools{background:#eff6f8;padding:6px 12px;margin:9px 0 10px;font-size:14px;border-radius:4px}
+.experiment .timing-tools{justify-content:flex-start;gap:6px 10px}
+.experiment .timing-tools button{padding:3px 9px}
+.experiment .timing-tools .apply-wave{background:#00796f;border-color:#00796f;color:white}
+.experiment .timing-tools .apply-wave:hover{background:#006159}
+.experiment .timing-status{font-size:13px;color:#385a70}
 .experiment .probe-tools label{min-width:196px;gap:5px}
 .experiment .probe-tools input[type=range]{width:70px;margin:0}
 .experiment .probe-tools output{min-width:3em}
 .experiment .corridor-step{padding-top:12px}
 .experiment .route-key span,.experiment .estimate{color:#496577;font-size:14px}
 .experiment .estimate{background:#eff6f8;padding:8px 12px;margin:8px 0}
-.experiment .route-frame{display:grid;grid-template-columns:minmax(0,1fr) clamp(130px,20cqw,180px);gap:12px;margin:10px 0 28px 24px;grid-template-rows:clamp(328px,49cqw,458px)}
+.experiment .route-frame{display:grid;grid-template-columns:minmax(0,1fr) var(--rail-width);gap:var(--rail-gap);margin:10px 0 28px 24px;grid-template-rows:clamp(328px,49cqw,458px)}
 .experiment .route-frame .strip{margin:0;height:100%;aspect-ratio:auto}
 .experiment .route-frame .offset-rail{grid-row:1}
 .experiment .corridor-step .cross{left:-21px;color:#254e66}
 @container (max-width:660px){
- .experiment .route-frame{grid-template-columns:minmax(0,1fr) 82px;gap:6px}
+ .experiment .corridor-step,.experiment[data-experiment=overview] :is(.labhead,.estimate){--rail-width:82px;--rail-gap:6px}
+ .experiment .timing-tools{gap:6px}
+ .experiment .timing-tools button{font-size:13px;padding:4px 8px}
+ .experiment .timing-status{flex-basis:100%;font-size:12px}
+ .experiment .probe-tools{padding:5px 7px}
+ .experiment .probe-tools label{min-width:0;font-size:13px}
  .experiment .route-grid{gap:5px;grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr);grid-template-rows:auto 308px}
  .experiment .route-grid .route-caption{font-size:11px}
  .experiment .route-grid .route-caption>span{display:block}
@@ -486,8 +498,9 @@
  .experiment .probe-tools label{flex-basis:100%}
 }
 @media print{
+ .experiment[data-experiment=overview] :is(.labhead,.route-key,.probe-tools,.estimate){margin-right:52px}
  .experiment .probe-tools,.experiment .offset-rail input[type=range]{display:none}
- .experiment .route-frame{grid-template-columns:1fr 44px;grid-template-rows:136px;margin:3px 4px 17px 21px}
+ .experiment .route-frame{grid-template-columns:1fr 44px;grid-template-rows:132px;margin:3px 4px 17px 21px}
  .experiment .corridor-step{padding-top:2px}
  .experiment .route-key,.experiment .route-key span,.experiment .estimate{font-size:12px;line-height:1.35}
  .experiment .estimate{padding:2px 4px;margin:3px 0}
